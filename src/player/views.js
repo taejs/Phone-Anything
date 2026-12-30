@@ -259,7 +259,7 @@ function chatList(app, items) {
       return h('li', { key: chat.id }, h('button', { 'data-do': open ? 'open' : 'pad', 'data-id': chat.id },
         face(chat),
         h('span', { class: 'chat-main' },
-          h('span', { class: 'chat-name' }, h('b', null, chat.name), chat.with.length > 1 && h('span', { class: 'dim' }, chat.with.length + 1), chat.pinned && h('span', { role: 'img', 'aria-label': words.pinned }, icon('pin'))),
+          h('span', { class: 'chat-name' }, h('b', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.length + 1), chat.pinned && h('span', { role: 'img', 'aria-label': words.pinned }, icon('pin'))),
           h('span', { class: `preview ${unread ? 'strong' : ''}` }, !open ? words.locked : s.chats[chat.id].typing ? words.typing : last?.text ?? last?.spot ?? (last?.img ? words.picture : words.newChat))),
         h('span', { class: 'chat-side' },
           h('span', { class: 'dim' }, when),
@@ -267,7 +267,10 @@ function chatList(app, items) {
     })))
 }
 
-const face = (chat) => h('span', { class: `face ${chat.with.length > 1 ? 'group' : ''}`, 'aria-hidden': 'true' }, chat.picture ? img(chat.picture, '') : [...chat.name][0])
+/** 방 이름이 with 안에 있으면 둘이서 쓰는 방이다. 폰을 바꿔 쥐어서 왼쪽에 두 사람이 나오는 경우다. */
+const isGroup = (chat) => chat.with.length > 1 && !chat.with.includes(chat.name)
+
+const face = (chat) => h('span', { class: `face ${isGroup(chat) ? 'group' : ''}`, 'aria-hidden': 'true' }, chat.picture ? img(chat.picture, '') : [...chat.name][0])
 
 function chatRoom(app, chat) {
   const { s, words, game, now, ui } = app
@@ -286,7 +289,7 @@ function chatRoom(app, chat) {
   const asked = choices(game, s).filter((c) => c.chat === chat.id && c.options.length)
   const free = canType(game, s, chat.id)
   return h('div', { class: `room ${chat.accent ? 'accented' : ''}` },
-    h('header', { class: 'app-head small' }, h('h1', null, chat.name), chat.with.length > 1 && h('span', { class: 'dim' }, chat.with.join(', '))),
+    h('header', { class: 'app-head small' }, h('h1', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.join(', '))),
     h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'data-stick': chat.id, tabindex: '0' },
       all.map((m, i) => {
         if (m.mid !== undefined) return h('p', { class: 'mid', key: `m${i}` }, m.mid)

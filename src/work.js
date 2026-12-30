@@ -74,7 +74,7 @@ export function playthrough(story, options) {
     if (ends.has(i)) return
     const line = ending.line ?? 1
     if (!text.includes(`"k":"ending","name":${JSON.stringify(ending.name)}`)) problems.push({ level: 'error', line, code: 'endingUnused', word: ending.name })
-    else problems.push({ level: 'error', line, code: complete ? 'endingUnreachable' : 'endingNotFound', word: ending.name, steps })
+    else problems.push(complete ? { level: 'error', line, code: 'endingUnreachable', word: ending.name } : { level: 'warn', line, code: 'endingNotFound', word: ending.name, steps })
   })
 
   const locks = [{ ...story.lock, id: '', name: story.lang === 'en' ? 'the phone' : '폰 잠금' }, ...game.items.values()].filter((item) => item.code)
@@ -87,8 +87,8 @@ export function playthrough(story, options) {
     }
   }
   const level = complete ? 'warn' : 'note'
-  for (const item of game.items.values()) if (item.line && !shown.has(item.id)) problems.push({ level, line: item.line, code: 'itemNever', word: item.name })
-  for (const event of story.events) if (!fired.has(event.id)) problems.push({ level, line: event.line ?? 1, code: 'eventNever', word: event.id })
+  for (const item of game.items.values()) if (item.line && !shown.has(item.id)) problems.push({ level, line: item.line, code: complete ? 'itemNever' : 'itemNotFound', word: item.name })
+  for (const event of story.events) if (!fired.has(event.id)) problems.push({ level, line: event.line ?? 1, code: complete ? 'eventNever' : 'eventNotFound', word: event.id })
   const visit = (steps) => {
     for (const step of steps ?? []) {
       if (step.k === 'choice') {

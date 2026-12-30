@@ -174,8 +174,6 @@ function open(id) {
   if (!isOpen(game, s, id)) return showPad(id)
   ui.dismissed = s.notices[s.notices.length - 1]?.n ?? ui.dismissed
   if (id.startsWith('calendar/')) ui.month = null
-  // 방을 먼저 바꿔야 나가고 들어온 일이 한 번만 적힌다
-  if (game.items.get(id).log === undefined && s.viewing) perform({ do: 'leave' })
   perform({ do: 'open', id })
   go(id)
 }
@@ -419,6 +417,7 @@ document.addEventListener('visibilitychange', save)
 // 글을 쓰면서 보거나, 영상을 찍거나, 자동으로 플레이할 때 쓰는 손잡이
 Object.assign(window, {
   lorephone: {
+    get story() { return stories[language] },
     get state() { return s },
     get now() { return now },
     get path() { return ui.path },

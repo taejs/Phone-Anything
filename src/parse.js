@@ -8,6 +8,9 @@ import { plain } from './text.js'
  * 조건. 'f'는 한번 서면 내려가지 않는 사실, 'n'은 숫자 비교, 't'는 플레이어가 직접 쓴 낱말.
  * @typedef {boolean | ['and'|'or', ...any[]] | ['not', any] | ['f', string] | ['n', string, string, number] | ['t', string[]]} Cond
  *
+ * 다음 선택지가 뜰 곳. rooms가 있으면 갈래마다 방이 달라서 분명하지 않다.
+ * @typedef {({chat: string} | {place: 'caption'}) & {rooms?: string[]}} Place
+ *
  * @typedef {{kind: 'say'|'act'|'type'|'wait', text?: string, words?: string[], ms?: number, cond?: Cond, body: Step[]}} Option
  *
  * 사건 안의 한 줄. k가 종류다.
@@ -490,7 +493,7 @@ export function parse(source, { trial = false } = {}) {
     if (verb === 'open') return fact(resolve(rest, line))
     if (verb === 'read') return fact(resolve(rest, line, isChat, 'notChat'))
     if (verb === 'typed') return ['t', splitWords(rest).map(plain)]
-    const name = unquote(rest)
+    const name = verb === 'said' ? unquote(rest).replace(/^\((.*)\)$/, '$1') : unquote(rest)
     const [pool, code] = verb === 'said' ? [optionTexts, 'unknownSaid'] : [callers, 'unknownCall']
     return fact(pool.has(name) ? name : error(line, code, { word: name, near: closest(name, pool) }))
   }
@@ -584,11 +587,12 @@ export function parse(source, { trial = false } = {}) {
   /**
    * 사건의 줄들.
    * @param {any[]} nodes
-   * @param {{chat?: string | null, place?: {chat: string} | {place: 'caption'}, call?: string}} outer
+   * @param {{chat?: string | null, place?: Place, call?: string}} outer
    *   chat은 `in`으로 고른 방(null이면 잘려 나간 방), place는 다음 선택지가 뜰 곳, call은 통화 상대
+   * @param {(Place | undefined)[]} [ends] 이 줄들이 끝났을 때의 place를 여기에 넣는다. 엔딩으로 끝나면 넣지 않는다
    * @returns {Step[]}
    */
-  function block(nodes, outer) {
+  function block(nodes, outer, ends = []) {
     const ctx = { ...outer }
     /** @type {Step[]} */
     const out = []
@@ -597,11 +601,18 @@ export function parse(source, { trial = false } = {}) {
       const { text, n: line } = node
       if (!text) continue
       if (/^>/.test(text) || (isIf(node) && onlyOptions(node))) {
-        const [options, next] = readOptions(nodes, i, ctx)
-        if (options.length) out.push({ k: 'choice', line, ...(ctx.call ? { place: 'call' } : ctx.place ?? { place: 'caption' }), options })
+        const after = []
+        const [options, next] = readOptions(nodes, i, ctx, after)
+        if (!ctx.call) sure(ctx, line)
+        if (options.length) out.push({ k: 'choice', line, ...(ctx.call ? { place: 'call' } : where(ctx.place)), options })
+        if (options.every((o) => o.cond !== undefined && o.cond !== true)) after.push(ctx.place)
+        meet(ctx, after)
         i = next - 1
       } else if (isIf(node)) {
-        const [step, next] = readIf(nodes, i, (kids) => block(kids, ctx))
+        const after = []
+        const [step, next] = readIf(nodes, i, (kids) => block(kids, ctx, after))
+        if (!step.other.length) after.push(ctx.place)
+        meet(ctx, after)
         out.push(step)
         i = next - 1
       } else if (/^(if|else)(\s|$)/.test(text) && !/[:：]/.test(text)) error(line, text.startsWith('if') ? 'emptyBranch' : 'strayElse')
@@ -609,33 +620,53 @@ export function parse(source, { trial = false } = {}) {
         const step = single(node, ctx)
         if (!step) continue
         out.push(step)
-        if (step.k === 'say') ctx.place = { chat: step.chat }
+        if (step.k === 'say' || step.k === 'mid') ctx.place = { chat: step.chat }
         if (step.k === 'think') ctx.place = { place: 'caption' }
         if (step.k === 'call') {
+          const after = []
           for (let j = i + 1; j < nodes.length; j++) {
             const which = /^>\s*(answer|decline)$/i.exec(nodes[j].text)?.[1].toLowerCase()
             if (which) {
-              step[which] = block(nodes[j].kids, which === 'answer' ? { ...ctx, call: step.from } : ctx)
+              step[which] = block(nodes[j].kids, which === 'answer' ? { ...ctx, call: step.from } : ctx, after)
               i = j
             } else if (nodes[j].text) break
           }
+          meet(ctx, [ctx.place, ...after])
         } else if (hasKids(node) && step.k !== 'say' && step.k !== 'voice') error(node.kids.find((k) => k.text).n, 'strayIndent')
       }
     }
+    if (!['ending', 'trial'].includes(out[out.length - 1]?.k)) ends.push(ctx.place)
     return out
   }
 
+  const where = (/** @type {Place | undefined} */ place) => (place && 'chat' in place ? { chat: place.chat } : { place: 'caption' })
+
+  /**
+   * 갈래들이 다시 만난 뒤의 자리. 모두 같은 곳에서 끝났으면 그곳을 이어받는다.
+   * 다르면 갈래 앞의 자리를 지키고, 서로 다른 방이었으면 다음에 자리를 쓸 때 알린다.
+   */
+  function meet(ctx, ends) {
+    const names = new Set(ends.map((end) => JSON.stringify(where(end))))
+    if (names.size === 1) ctx.place = ends[0]
+    const rooms = [...new Set([...ends, ctx.place].flatMap((end) => (end && 'chat' in end ? [end.chat] : [])))]
+    if (names.size > 1 && rooms.length > 1) ctx.place = { ...where(ctx.place), rooms }
+  }
+  /** 어느 방인지 갈래마다 다르면 알린다. */
+  function sure(ctx, line) {
+    if (ctx.place?.rooms) warn(line, 'whichRoom', { word: 'chat' in ctx.place ? byId.get(ctx.place.chat).name : '', list: ctx.place.rooms.map((id) => byId.get(id).name) })
+  }
+
   /** 이어진 `>` 줄과, `>`만 든 if를 한 묶음의 선택지로 읽는다. @returns {[Option[], number]} */
-  function readOptions(nodes, i, ctx) {
+  function readOptions(nodes, i, ctx, ends) {
     /** @type {Option[]} */
     const options = []
     let next = i
     for (let j = i; j < nodes.length; j++) {
       const node = nodes[j]
       if (!node.text) continue
-      if (/^>/.test(node.text)) options.push(option(node, ctx))
+      if (/^>/.test(node.text)) options.push(option(node, ctx, ends))
       else if (isIf(node) && onlyOptions(node)) {
-        const [step, after] = readIf(nodes, j, (kids) => readOptions(kids, 0, ctx)[0])
+        const [step, after] = readIf(nodes, j, (kids) => readOptions(kids, 0, ctx, ends)[0])
         const failed = []
         for (const { cond, body } of [...step.branches, { cond: true, body: step.other }]) {
           for (const o of body) options.push({ ...o, cond: join('and', [...failed, cond, o.cond ?? true]) })
@@ -649,9 +680,9 @@ export function parse(source, { trial = false } = {}) {
   }
 
   /** @returns {Option} */
-  function option(node, ctx) {
+  function option(node, ctx, ends) {
     const text = node.text.replace(/^>\s*/, '')
-    const body = block(node.kids, ctx)
+    const body = block(node.kids, ctx, ends)
     const typed = /^type\s*[:：]\s*(.*)$/i.exec(text)
     if (typed && (ctx.call || !(ctx.place && 'chat' in ctx.place))) error(node.n, 'typeWithoutChat')
     if (typed) return { kind: 'type', words: splitWords(typed[1]).map(plain), body }
@@ -692,6 +723,7 @@ export function parse(source, { trial = false } = {}) {
     const think = /^\((.*)\)$/.exec(text)
     if (think) return { k: 'think', text: think[1], line }
     const mid = /^\[(.*)\]$/.exec(text)
+    if ((mid || /^me\s*[:：]/i.test(text)) && ctx.chat === undefined && !ctx.call) sure(ctx, line)
     if (mid) return here ? { k: 'mid', text: mid[1], chat: here, line } : bad('midWithoutChat')
 
     const [, word, rest] = /^([A-Za-z]+)(?:\s+(.*))?$/.exec(text) ?? []
@@ -707,6 +739,7 @@ export function parse(source, { trial = false } = {}) {
       }
       case 'in':
         ctx.chat = resolve(arg, line, isChat, 'notChat')
+        ctx.place = ctx.chat ? { chat: ctx.chat } : undefined
         return null
       case 'call':
         if (ctx.call) return bad('callInCall')

@@ -204,13 +204,23 @@ export function choices(game, s) {
   })
 }
 
-/** 이 방에 아무 말이나 써서 보낼 수 있는가. 잠긴 폰에서는 선택지만 고를 수 있다. */
-export const canType = (game, s, chat) => isOpen(game, s, '') && (game.items.get(chat)?.input || choices(game, s).some((c) => c.chat === chat && c.typed.length > 0))
+/** 보고 있는 이 방에 아무 말이나 써서 보낼 수 있는가. 잠긴 폰에서는 선택지만 고를 수 있다. */
+export const canType = (game, s, chat) => s.viewing === chat && (game.items.get(chat)?.input || choices(game, s).some((c) => c.chat === chat && c.typed.length > 0))
 
-export const canPress = (game, s, id, i) => isShown(game, s, id) && isOpen(game, s, id) && !(`press:${id}>${i}` in s.facts) && reachable(s, game.items.get(id).body, game.buttons.get(id)[i])
+export const canPress = (game, s, id, i) => `open:${id}` in s.facts && isShown(game, s, id) && isOpen(game, s, id) && !(`press:${id}>${i}` in s.facts) && reachable(s, game.items.get(id).body, game.buttons.get(id)[i])
 const reachable = (s, body, button) => body.some((step) => step === button || (step.k === 'if' && reachable(s, branchOf(s, step), button)))
 /** 조건에 맞는 갈래의 본문 */
 export const branchOf = (s, step) => step.branches.find((b) => holds(s, b.cond))?.body ?? step.other
+
+/**
+ * 이것을 열면 함께 본 것이 되는 것들. 앨범 속 사진을 보면 앨범과 앱도 연 것이고,
+ * 딸린 글이 없는 통화 기록은 전화 앱을 열면 이미 다 보인다.
+ */
+export function seenWith(game, id) {
+  const item = game.items.get(id)
+  const bare = id === 'phone' ? item.items.filter((call) => !call.body?.length).map((call) => call.id) : []
+  return [...new Set([appOf(id), item.album ?? id, id, ...bare])]
+}
 
 /** 저절로 일어날 다음 일의 때. 없으면 null. */
 export function nextWake(s) {
@@ -237,29 +247,42 @@ export function advance(game, state, ms) {
 
 /** 할 수 없는 행동이면 받은 상태를 그대로 돌려준다. @param {Game} game @param {State} state @param {Action} action @returns {State} */
 export function act(game, state, action) {
-  if (state.ending !== null) return state
+  if (state.ending !== null || !inReach(game, state, action)) return state
   const s = copy(state)
   if (!apply(game, s, action)) return state
   settle(game, s)
   return s
 }
 
+const CALLING = ['answer', 'decline', 'hangup']
+
+/** 시간이 건너뛰는 화면에서는 아무것도 누를 수 없고, 전화가 오면 전화 화면만 누를 수 있다. */
+function inReach(game, s, action) {
+  if (s.passage) return false
+  if (!s.call || CALLING.includes(action.do)) return true
+  return action.do === 'choose' && choices(game, s).some((c) => c.event === action.event && c.place === 'call')
+}
+
 function apply(game, s, action) {
   switch (action.do) {
     case 'unlock':
       if (action.id !== '' && (!isOpen(game, s, '') || !isShown(game, s, action.id))) return false
+      s.viewing = null
       return !isOpen(game, s, action.id) && know(s, `unlock:${action.id}`)
     case 'open': {
       const { id } = action
       if (!isOpen(game, s, '') || !isShown(game, s, id) || !isOpen(game, s, id)) return false
-      // 앨범 속 사진을 보면 앨범과 앱도 연 것이다
-      let news = [appOf(id), game.items.get(id).album ?? id, id].map((one) => know(s, `open:${one}`)).includes(true)
+      let news = seenWith(game, id).filter((one) => isShown(game, s, one)).map((one) => know(s, `open:${one}`)).includes(true)
       if (id === 'phone' && s.notices.some((n) => !n.chat)) {
         s.notices = s.notices.filter((n) => n.chat)
         news = true
       }
-      const chat = s.chats[id]
-      if (!chat || s.viewing === id) return news
+      if (s.viewing === id) return news
+      if (!s.chats[id]) {
+        const left = s.viewing !== null
+        s.viewing = null
+        return news || left
+      }
       s.viewing = id
       read(s, id)
       return true
@@ -272,7 +295,7 @@ function apply(game, s, action) {
       const run = s.runs.find((r) => r.waiting === 'choice' && r.event === action.event)
       const op = run && game.programs.get(run.event)[run.pc]
       const option = op?.options.find((o) => o.text !== undefined && o.text === action.text) ?? op?.options[action.i]
-      if (!option || !['say', 'act'].includes(option.kind) || !holds(s, option.cond)) return false
+      if (!option || !['say', 'act'].includes(option.kind) || !holds(s, option.cond) || !canAnswer(game, s, op)) return false
       if (op.place === 'call') s.call?.lines.push({ from: 'me', text: option.text })
       else if (option.kind === 'say') send(s, op.chat, { from: 'me', text: option.text })
       know(s, `said:${option.text}`)
@@ -316,6 +339,9 @@ function apply(game, s, action) {
     }
   }
 }
+
+/** 대화방의 선택지는 그 방에서, 또는 잠금화면의 알림에서 고른다. */
+const canAnswer = (game, s, choice) => !choice.chat || s.viewing === choice.chat || !isOpen(game, s, '')
 
 function know(s, fact) {
   if (fact in s.facts) return false
@@ -532,15 +558,20 @@ export function replay(game, log, until = 0) {
   return advance(game, s, until - s.t)
 }
 
-/** 지금 할 수 있는 새로운 행동을 모두 준다. 이미 열어 본 것을 다시 여는 것처럼 아무것도 바꾸지 않는 행동은 뺀다. @returns {Action[]} */
+/** 지금 화면에서 할 수 있는 새로운 행동을 모두 준다. 이미 본 것을 다시 여는 것처럼 아무것도 바꾸지 않는 행동은 뺀다. @returns {Action[]} */
 export function moves(game, s) {
-  if (s.ending !== null) return []
+  if (s.ending !== null || s.passage) return []
   /** @type {Action[]} */
   const out = []
-  if (s.call) out.push(...(s.call.active ? [{ do: 'hangup' }] : [{ do: 'answer' }, { do: 'decline' }]))
+  if (s.call) {
+    out.push(...(s.call.active ? [{ do: 'hangup' }] : [{ do: 'answer' }, { do: 'decline' }]))
+    for (const c of choices(game, s)) if (c.place === 'call') out.push(...c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text })))
+    return out
+  }
   for (const c of choices(game, s)) {
+    if (!canAnswer(game, s, c)) continue
     out.push(...c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text })))
-    if (isOpen(game, s, '')) out.push(...c.typed.map((o) => ({ do: 'type', chat: c.chat, text: o.words[0] ?? '…' })))
+    if (c.chat && canType(game, s, c.chat)) out.push(...c.typed.map((o) => ({ do: 'type', chat: c.chat, text: o.words[0] ?? '…' })))
   }
   if (!isOpen(game, s, '')) return [...out, { do: 'unlock', id: '' }]
   for (const [id] of game.items) {
@@ -549,7 +580,8 @@ export function moves(game, s) {
       out.push({ do: 'unlock', id })
       continue
     }
-    if (!(`open:${id}` in s.facts) || s.chats[id]?.unread) out.push({ do: 'open', id })
+    if (id.startsWith('phone/') && !game.items.get(id).body?.length) continue
+    if (s.chats[id] ? s.viewing !== id : seenWith(game, id).some((one) => !(`open:${one}` in s.facts) && isShown(game, s, one))) out.push({ do: 'open', id })
     game.buttons.get(id)?.forEach((_, i) => canPress(game, s, id, i) && out.push({ do: 'press', id, i }))
   }
   if (s.viewing) out.push({ do: 'leave' })

@@ -1,6 +1,6 @@
 // 이야기를 스스로 플레이해서 닿을 수 있는 곳을 모두 찾는다. 화면과 같은 엔진을 쓴다.
 
-import { act, advance, begin, holds, isShown, load, moves, nextWake, replay } from './engine.js'
+import { act, advance, begin, choices, holds, isShown, load, moves, nextWake, replay, seenWith } from './engine.js'
 
 /**
  * @typedef {import('./engine.js').State} State
@@ -70,21 +70,28 @@ export function explore(story, { budget = 24000 } = {}) {
     [...counted].map((name) => s.stats[name]).join(),
     s.runs.map((r) => `${r.event}:${forks.get(r.event)[r.pc]}:${r.waiting === 'choice'}`).sort().join('|'),
     s.call ? s.call.active : '',
-    readable.map((id) => `${s.chats[id].unread > 0}${s.viewing === id}`).join(),
+    readable.map((id) => s.chats[id].unread > 0).join(),
+    s.viewing !== null && (readable.includes(s.viewing) || talking(s, s.viewing)) ? s.viewing : '',
     s.ending,
   ].join('/')
+
+  /** 지금 답할 것이 있거나, 써야 할 말이 남은 방인가 */
+  const talking = (s, chat) => choices(game, s).some((c) => c.chat === chat) || (openRooms.includes(chat) && typed.some((c) => !holds(s, c)))
 
   /** 이야기를 바꿀 수 있는 일만. @returns {(Action | 'wait')[]} */
   function movesAt(s) {
     const out = moves(game, s).filter((a) => {
       if (a.do === 'unlock') return (game.items.get(a.id)?.clue ?? []).every((id) => `open:${id}` in s.facts)
-      // 아무 조건도 보지 않는 항목은 열어도 이야기가 달라지지 않는다
-      if (a.do === 'open') return (facts.has(`open:${a.id}`) && !(`open:${a.id}` in s.facts)) || readable.includes(a.id)
+      // 아무 조건도 보지 않고 답할 것도 버튼도 없는 항목은 열어도 이야기가 달라지지 않는다
+      if (a.do === 'open') {
+        return seenWith(game, a.id).some((id) => (facts.has(`open:${id}`) || game.buttons.get(id)?.length) && !(`open:${id}` in s.facts))
+          || readable.includes(a.id) || talking(s, a.id)
+      }
       if (a.do === 'leave') return readable.includes(s.viewing ?? '')
       return true
     })
     if (`unlock:` in s.facts || !story.lock?.code) {
-      for (const chat of openRooms) for (const c of typed) if (!holds(s, c)) out.push({ do: 'type', chat, text: c[1][0] })
+      for (const c of typed) if (openRooms.includes(s.viewing ?? '') && !holds(s, c)) out.push({ do: 'type', chat: s.viewing, text: c[1][0] })
     }
     return nextWake(s) === null ? out : [...out, 'wait']
   }
@@ -117,15 +124,16 @@ export function explore(story, { budget = 24000 } = {}) {
       if (found.length < 12) found.push(known ? { ...cell, s, from, by } : cell)
       ends.set(s.ending, found)
     }
+    // 아는 칸이라도 온 길이 다르면 그 길에서 고른 것과 일어난 일은 처음일 수 있다
+    for (const fact in s.facts) {
+      if (fact.startsWith('event:')) fired.add(fact.slice(6))
+      else if (fact.startsWith('unlock:')) opened.add(fact.slice(7))
+      else if (fact.startsWith('said:')) chosen.add(fact.slice(5))
+    }
     if (known) return known
     cells.set(key, cell)
     cell.todo = cell.moves.slice()
     if (cell.todo.length) open.push(cell)
-    for (const fact in s.facts) {
-      if (fact.startsWith('event:')) fired.add(fact.slice(6))
-      if (fact.startsWith('unlock:')) opened.add(fact.slice(7))
-      if (fact.startsWith('said:')) chosen.add(fact.slice(5))
-    }
     for (const id of game.items.keys()) if (!shown.has(id) && isShown(game, s, id)) shown.add(id)
     return cell
   }
@@ -150,19 +158,36 @@ export function explore(story, { budget = 24000 } = {}) {
     return to
   }
 
+  /** 이 일을 하면 곧바로 바뀌는 숫자들 */
+  function gains(move) {
+    if (move === 'wait' || (move.do !== 'choose' && move.do !== 'press')) return []
+    const ops = game.programs.get(move.do === 'press' ? `${move.id}>${move.i}` : move.event)
+    const first = move.do === 'press' ? 0 : ops.find((op) => op.k === 'choice' && op.options[move.i]?.text === move.text)?.options[move.i].to ?? ops.length
+    const out = []
+    for (let i = first; ops[i] && !['goto', 'unless', 'choice', 'ending'].includes(ops[i].k); i++) {
+      if (ops[i].k === 'stat' && ops[i].op !== '=') out.push([ops[i].name, ops[i].op === '+' ? ops[i].value : -ops[i].value])
+    }
+    return out
+  }
+
   // 먼저 사람처럼 처음부터 끝까지 여러 판을 해 본다. 가만히 있는 사람부터 쉬지 않고 누르는 사람까지 섞는다.
+  // 판마다 숫자를 올리거나 내리려는 성격도 달리한다. "믿음 4 이상, 들킴 2 이하" 같은 곳은 아무렇게나 골라서는 잘 닿지 않는다.
   const root = arrive(begin(game), null, null)
-  for (let round = 0; round < 300 && steps < budget / 3; round++) {
+  function playOnce(round) {
     const eager = [0, 3, 12, 40, 100][round % 5]
+    const mood = Object.fromEntries([...counted].map((name) => [name, roll(3) - 1]))
+    const liking = (move) => gains(move).reduce((sum, [name, n]) => sum + (mood[name] ?? 0) * n, 0)
     let cell = root
     for (let i = 0; i < 400 && cell.moves.length; i++) {
       const active = cell.moves.filter((move) => move !== 'wait')
       const news = active.filter((move) => !tried.has(nameOf(move)))
-      const pool = news.length ? news : active
+      const best = Math.max(...active.map(liking))
+      const pool = news.length ? news : active.some((move) => liking(move) < best) ? active.filter((move) => liking(move) === best) : active
       const rest = active.length < cell.moves.length && (!active.length || roll(100) >= eager)
       cell = go(cell, rest ? 'wait' : pool[roll(pool.length)])
     }
   }
+  for (let round = 0; round < 300 && steps < budget / 3; round++) playOnce(round)
   // 그다음 남은 일을 하나씩 다 해 본다. 작은 이야기는 여기서 빈틈없이 끝난다. 큰 이야기는 찾을 것을 다 찾았으면 멈춘다.
   const missing = () => ends.size < story.endings.length || fired.size < story.events.length || shown.size < game.items.size
   let cell = root
@@ -178,6 +203,8 @@ export function explore(story, { budget = 24000 } = {}) {
     }
     cell = go(cell, cell.todo[roll(cell.todo.length)])
   }
+  // 그래도 못 찾은 엔딩이 있으면 몇 초 더 들여 여러 판을 더 해 본다.
+  for (let round = 0; round < 5000 && open.length && ends.size < story.endings.length && steps < budget * 4; round++) playOnce(round)
   const complete = open.every((c) => !c.todo.length)
 
   const routeTo = (/** @type {Cell | null} */ end) => {
@@ -213,7 +240,7 @@ export function explore(story, { budget = 24000 } = {}) {
 const effort = (/** @type {Route} */ route) => route.reduce((sum, [, a]) => sum + (a.do === 'type' ? 4 : a.do === 'hangup' || a.do === 'decline' ? 2 : 1), 0)
 
 /** 비밀번호는 단서를 본 뒤에만 푼다. */
-const isFair = (game, route) => route.every(([, a], i) => a.do !== 'unlock' || (game.items.get(a.id)?.clue ?? []).every((id) => route.slice(0, i).some(([, b]) => b.do === 'open' && b.id === id)))
+const isFair = (game, route) => route.every(([, a], i) => a.do !== 'unlock' || (game.items.get(a.id)?.clue ?? []).every((id) => route.slice(0, i).some(([, b]) => b.do === 'open' && seenWith(game, b.id).includes(id))))
 
 /** 없어도 같은 엔딩에 닿는 행동을 덜어 내고, 할 수 있게 되는 대로 하도록 시간을 당긴다. @param {Route} route @returns {{route: Route, ms: number}} */
 export function shorten(game, route, ending, until) {

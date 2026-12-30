@@ -6,6 +6,7 @@ import { build } from './build.js'
 import { dev } from './dev.js'
 import { init } from './init.js'
 import { tell } from './messages.js'
+import { script } from './script.js'
 import { format, hasErrors, playthrough, readWork, WorkError } from './work.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -23,6 +24,7 @@ const HELP = {
   init   --lang ko|en        어느 언어의 예제로 시작할지
   dev    --port 4173
   check  --routes            엔딩마다 가는 길을 보여 준다
+         --read              엔딩마다 플레이한 화면을 대본으로 보여 준다
          --json              결과를 JSON으로 준다
   build  --out 폴더          내보낼 곳 (기본값: 작품 폴더 안의 dist)
          --theme 파일        다른 테마 파일로 만든다
@@ -42,6 +44,7 @@ const HELP = {
   init   --lang ko|en        Language of the starter story
   dev    --port 4173
   check  --routes            Show one way to each ending
+         --read              Show what players see on the way to each ending, as a script
          --json              Print the result as JSON
   build  --out folder        Where to write (default: dist inside the story folder)
          --theme file        Use another theme file
@@ -73,7 +76,7 @@ export async function main(argv) {
     ;({ values, positionals } = parseArgs({
       args: rest, allowPositionals: true,
       options: {
-        lang: { type: 'string' }, port: { type: 'string' }, routes: { type: 'boolean' }, json: { type: 'boolean' },
+        lang: { type: 'string' }, port: { type: 'string' }, routes: { type: 'boolean' }, read: { type: 'boolean' }, json: { type: 'boolean' },
         out: { type: 'string' }, theme: { type: 'string' }, url: { type: 'string' }, trial: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
       },
     }))
@@ -160,6 +163,13 @@ function runCheck(dir, values, asked) {
     console.log(lang === 'ko'
       ? `${one.name}: 엔딩 ${total}개 중 ${reached}개에 닿았습니다. ${complete ? '할 수 있는 일을 다 해 보았습니다' : `이야기가 커서 ${steps}걸음까지만 해 보았습니다`}.`
       : `${one.name}: reached ${reached} of ${total} endings. ${complete ? 'Tried every possible move' : `The story is large, so this stopped after ${steps} moves`}.`)
+    if (values.read) {
+      console.log(script(game, [], lang, lang === 'ko' ? '아무것도 하지 않으면' : 'If the player does nothing'))
+      one.story.endings.forEach((ending, i) => {
+        const found = ends.get(i)?.()
+        if (found) console.log(script(game, found.route, lang, ending.name))
+      })
+    }
     if (!values.routes) continue
     one.story.endings.forEach((ending, i) => {
       const found = ends.get(i)?.()
