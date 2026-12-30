@@ -250,7 +250,7 @@ function chatList(app, items) {
     const past = chat.log.filter((m) => m.from).slice(-1)[0]
     const last = live ?? past
     const day = live ? shortDay(story.lang, live.at) : chat.day !== undefined ? shortDay(story.lang, chat.day) : ''
-    return { chat, last, when: live ? time(live.at) : day === today || !day ? past?.at ?? '' : day, order: (chat.pinned ? 1e12 : 0) + (live?.t ?? -1 - i) }
+    return { chat, last, when: day && day !== today ? day : live ? time(live.at) : past?.at ?? '', order: (chat.pinned ? 1e12 : 0) + (live?.t ?? -1 - i) }
   })
   return h('div', { class: 'chat-list' }, title(words.apps.messages),
     h('ul', null, rows.sort((a, b) => b.order - a.order).map(({ chat, last, when }) => {
@@ -303,8 +303,8 @@ function chatRoom(app, chat) {
               : m.spot ? h('button', { class: 'bubble spot', 'data-do': 'open', 'data-id': `map/${m.spot}` }, icon('place'), m.spot)
                 : h('p', { class: 'bubble' }, lines(m.text)),
             h('span', { class: 'meta' },
-              m.unseen && h('span', { class: 'one', 'aria-label': words.notReadYet }, '1'),
-              fading.has(i) && h('span', { class: 'one fading', 'aria-hidden': 'true' }, '1'),
+              m.unseen && (words.sentMark === '1' || !all[i + 1]?.unseen) && h('span', { class: 'one', 'aria-label': words.notReadYet }, words.sentMark),
+              fading.has(i) && h('span', { class: 'one fading', 'aria-hidden': 'true' }, words.newMark),
               last && m.clock && h('span', null, m.clock))))
       }),
       room.typing && h('div', { class: 'message first', key: 'typing' },
@@ -518,7 +518,7 @@ function endingScreen(app) {
   return h('main', { class: 'ending', key: 'ending', tabindex: '-1', inert: Boolean(ui.sheet), 'data-stage': true, 'data-ending': s.ending },
     ending.picture && h('div', { class: 'ending-picture' }, img(ending.picture, '')),
     h('div', { class: 'ending-text' },
-      h('p', { class: 'dim' }, words.ending(s.ending + 1, story.endings.length)),
+      h('p', { class: 'dim' }, words.ending(s.ending + 1)),
       h('h1', { class: 'letter' }, ending.name),
       ending.body.map((line) => h('p', { class: `letter ${line ? '' : 'gap'}` }, line))),
     h('div', { class: 'ending-buttons' },

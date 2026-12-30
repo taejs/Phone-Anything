@@ -33,6 +33,13 @@ test('입력 중이 먼저 보이고, 보고 있지 않으면 알림과 배지�
   assert.equal(s.notices.length, 0)
 })
 
+test('보고 있는 방에 온 말은 바로 읽은 것이 되고 "1"이 뜨지 않는다', () => {
+  const g = make('## when start\nwait 5s\n은재: 있어?\n## when read 은재\n(읽었다)\n')
+  const s = advance(g, act(g, begin(g), open('messages/은재')), 7500)
+  assert.deepEqual([s.chats['messages/은재'].unread, s.chats['messages/은재'].readCount, s.notices.length], [0, 0, 0])
+  assert.equal(s.caption.text, '읽었다')
+})
+
 test('사건의 me:는 알림도 배지도 만들지 않는다', () => {
   const g = make('## when start\nin 은재\nme: 나야\n')
   const s = advance(g, begin(g), 10000)

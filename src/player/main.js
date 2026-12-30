@@ -17,7 +17,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 // ── 저장 ──
 
-const KEY = `lorephone ${location.pathname.replace(/[^/]*$/, '')} ${stories[0].title}`
+// 쓰는 중에는 제목을 고쳐도 하던 자리가 남아야 한다
+const KEY = `lorephone ${location.pathname.replace(/[^/]*$/, '')} ${dev ? 'dev' : stories[0].title}`
 const store = {
   works: true,
   read() {
@@ -65,7 +66,7 @@ function moveTo(to, save) {
 }
 
 const floor = (t) => Math.floor(t / TICK) * TICK
-const snapshot = () => ({ lang: stories[language].lang, t: s.ending === null ? floor(now) : s.t, log, found: [...found], speed: ui.speed })
+const snapshot = () => ({ lang: stories[language].lang, t: s.ending === null ? floor(now) : s.t, log, found: [...found], speed: ui.speed, path: ui.path })
 
 function save() {
   if (ui.on) store.write(snapshot())
@@ -76,8 +77,16 @@ function restore(save) {
   log = save.log
   s = replay(games[language], log, save.t)
   now = s.t
-  Object.assign(ui, { path: s.viewing, pad: null, reply: null, month: null, dismissed: s.seq })
+  Object.assign(ui, { path: s.viewing ?? stillThere(save.path), pad: null, reply: null, month: null, dismissed: s.seq })
   noteEnding()
+}
+
+/** 보던 화면이 지금도 열 수 있는 곳이면 그대로, 아니면 홈. */
+function stillThere(path) {
+  const game = games[language]
+  const [app] = (path ?? '').split('/')
+  const open = (id) => game.items.has(id) && isShown(game, s, id) && isOpen(game, s, id)
+  return s.ending === null && isOpen(game, s, '') && open(app) && (path === 'notes/~deleted' || open(path)) ? path : null
 }
 
 function noteEnding() {
@@ -115,6 +124,7 @@ function settle(next) {
   if (s.call && !s.call.active) ui.pad = null
   if (s.ending !== null && before.ending === null) {
     noteEnding()
+    said = ''
     Object.assign(ui, { path: null, pad: null, reply: null })
     save()
   }
@@ -142,15 +152,35 @@ function perform(action) {
 function draw() {
   const game = games[language]
   const story = game.story
-  const sticky = new Map([...root.querySelectorAll('[data-stick]')].map((el) => [/** @type {HTMLElement} */ (el).dataset.stick, el.scrollHeight - el.scrollTop - el.clientHeight < 80]))
   render(root, view({
     game, story, s, ui, now, stories, found, dev, said, words: WORDS[story.lang],
     saved: Boolean(kept?.log?.length || kept?.t > 3000), storage: store.works, code: () => encode(snapshot(), language),
   }))
-  for (const el of root.querySelectorAll('[data-stick]')) if (sticky.get(/** @type {HTMLElement} */ (el).dataset.stick) ?? true) el.scrollTop = el.scrollHeight
+  follow()
   document.documentElement.lang = story.lang
   document.title = story.title
 }
+
+// 대화는 맨 아래를 따라간다. 플레이어가 위로 올려 읽는 동안에만 멈추고, 다시 내려오면 이어서 따라간다.
+/** @type {WeakMap<Element, {top: number, away: boolean}>} */
+const reading = new WeakMap()
+function follow() {
+  for (const el of root.querySelectorAll('[data-stick]')) {
+    if (reading.get(el)?.away) continue
+    el.scrollTop = el.scrollHeight
+    reading.set(el, { top: el.scrollTop, away: false })
+  }
+}
+root.addEventListener('scroll', ({ target }) => {
+  const el = /** @type {HTMLElement} */ (target)
+  if (!el.dataset?.stick) return
+  const { top = 0, away = false } = reading.get(el) ?? {}
+  const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+  reading.set(el, { top: el.scrollTop, away: !atEnd && (away || el.scrollTop < top - 4) })
+}, true)
+// 그림이 늦게 와서 길이가 늘거나 자판이 올라와 창이 줄어도 마지막 말이 보여야 한다
+root.addEventListener('load', follow, true)
+addEventListener('resize', follow)
 
 /** 화면이 바뀌면 낭독기와 키보드가 새 화면의 처음에서 시작하게 한다. */
 function land() {
@@ -451,7 +481,8 @@ if (location.hash.startsWith('#code=')) {
   }
 }
 store.write(store.read())
-draw()
+if (dev && kept) resume(kept)
+else draw()
 requestAnimationFrame((at) => {
   lastFrame = at
   frame(at)

@@ -372,8 +372,9 @@ function send(s, id, message) {
   if (mid !== undefined) return void chat.log.push({ mid, t: s.t })
   chat.log.push({ from, text, img, alt, spot, at: clock(s), t: s.t })
   if (from === 'me') return
+  // 보고 있는 방에 온 말은 오자마자 읽은 것이다. "1"이 떴다 사라지지 않는다.
+  if (s.viewing === id) return void know(s, `read:${id}`)
   chat.unread++
-  if (s.viewing === id) return read(s, id)
   s.notices.push({ n: s.seq++, chat: id, from, text: text ?? spot ?? alt ?? '', img: Boolean(img), at: clock(s), t: s.t })
 }
 

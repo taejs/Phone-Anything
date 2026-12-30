@@ -35,15 +35,28 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
       await flow(100)
     }
   }
-  /** 누른다. 아직 없으면 나타날 때까지 이야기 시간을 흘린다. 클릭이 경로보다 조금씩 늦어지기 때문이다. */
+  /**
+   * 누른다. 아직 없거나 전화와 시간 넘김에 가려 있으면, 누를 수 있을 때까지 이야기 시간을 흘린다.
+   * 클릭은 경로보다 조금씩 늦어지므로, 누르려는 사이에 전화가 와서 가릴 수도 있다. 그러면 다시 기다린다.
+   */
   async function tap(selector) {
-    await until(`document.querySelector(${JSON.stringify(selector)}) !== null`, 60000)
+    const ready = `(() => {
+      const el = document.querySelector(${JSON.stringify(selector)})
+      return el !== null && el.closest('[inert]') === null && s.passage === null
+    })()`
     const target = page.locator(selector).first()
-    await target.waitFor({ state: 'visible', timeout: 5000 })
-    await target.scrollIntoViewIfNeeded()
-    if (pace) await page.waitForTimeout(pace)
-    await onTap?.(target)
-    await target.click({ timeout: 5000 })
+    for (let left = 3; ; left--) {
+      await until(ready, 60000)
+      await target.scrollIntoViewIfNeeded()
+      if (pace) await page.waitForTimeout(pace)
+      if (!(await read(ready))) continue
+      await onTap?.(target)
+      try {
+        return await target.click({ timeout: 2000 })
+      } catch (cause) {
+        if (!left) throw cause
+      }
+    }
   }
   const q = (text) => JSON.stringify(String(text))
   const item = (id) => page.evaluate((id) => {

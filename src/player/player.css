@@ -9,6 +9,7 @@ button:disabled { cursor: default }
 ul, ol { list-style: none }
 img { display: block; max-width: 100% }
 b, h1, h2, h3 { font-weight: 650 }
+::placeholder { color: var(--muted); opacity: 1 }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
 [tabindex='-1']:focus-visible { outline: none }
 
@@ -234,7 +235,8 @@ button.main { min-height: 48px; padding: 0 20px; border-radius: var(--radius-con
 .paper-date { margin-top: 8px; color: var(--muted); font-family: var(--font-ui); font-size: 12px }
 .paper-lock { display: flex; align-items: center; gap: 5px; color: var(--muted); font-family: var(--font-ui); font-size: 13px }
 .paper-lock .icon { width: 15px; height: 15px }
-.mini-check::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1px solid currentColor }
+.mini-check { padding-left: 17px }
+.mini-check::before { content: ''; display: inline-block; width: 9px; height: 9px; margin: 0 6px 0 -17px; border: 1px solid currentColor }
 .mini-check.done { color: var(--muted); text-decoration: line-through }
 .mini-check.done::before { background: currentColor }
 .trash-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: var(--space); padding: 0 calc(var(--space) * 2); border-top: 1px solid var(--line) }
