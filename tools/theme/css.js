@@ -10,8 +10,8 @@ const MAX_CSS = 6 * 1024 * 1024
 export async function readSite(url, options = {}) {
   const page = await get(url, { ...options, accept: 'text/html' })
   if (page.type && !/html/i.test(page.type)) throw new ThemeError('not-html', page.type)
-  const base = parseUrl(/<base\b[^>]*\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(page.text)?.[1] ?? page.url, page.url).href
-  const sheets = [...page.text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1])
+  const { tags, styles: sheets } = scan(page.text)
+  const base = parseUrl(tags.find((tag) => tag.name === 'base' && tag.attrs.href)?.attrs.href ?? page.url, page.url).href
   const queue = []
   const enqueue = (href, from) => {
     try {
@@ -21,9 +21,8 @@ export async function readSite(url, options = {}) {
       /* data:나 깨진 주소에는 테마가 없다 */
     }
   }
-  for (const [tag] of page.text.matchAll(/<link\b[^>]*>/gi)) {
-    const attrs = attributes(tag)
-    if (/\bstylesheet\b/i.test(attrs.rel ?? '') && attrs.href && !/print|dark/i.test(attrs.media ?? '')) enqueue(attrs.href, base)
+  for (const { name, attrs } of tags) {
+    if (name === 'link' && /\bstylesheet\b/i.test(attrs.rel ?? '') && attrs.href && !/print|dark/i.test(attrs.media ?? '')) enqueue(attrs.href, base)
   }
   let total = sheets.reduce((sum, css) => sum + css.length, 0)
   for (let i = 0; i < queue.length && total < MAX_CSS; i++) {
@@ -43,9 +42,32 @@ const entity = (text) =>
     .replace(/&#39;/g, "'")
 function attributes(tag) {
   const attrs = {}
-  for (const [, key, a, b, c] of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) attrs[key.toLowerCase()] = entity(a ?? b ?? c ?? '')
+  for (const [, key, a, b, c] of tag.matchAll(/([\w:-]{1,60})\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) attrs[key.toLowerCase()] = entity(a ?? b ?? c ?? '')
   return attrs
 }
+
+// 태그와 <style>의 글을 모은다. 앞으로만 가므로 망가진 HTML이 아무리 길어도 한 번 훑고 끝난다.
+function scan(html) {
+  const lower = html.toLowerCase()
+  const tags = []
+  const styles = []
+  for (let at = html.indexOf('<'); at >= 0; at = html.indexOf('<', at + 1)) {
+    const name = /^[a-z][\w-]*/.exec(lower.slice(at + 1, at + 40))?.[0]
+    if (!name) continue
+    let end = at
+    while (end < html.length && html[end] !== '>') end = html[end] === '"' || html[end] === "'" ? html.indexOf(html[end], end + 1) + 1 || html.length : end + 1
+    tags.push({ name, attrs: attributes(html.slice(at, Math.min(end, at + 8000))) })
+    at = end
+    if (!['script', 'style', 'svg', 'template'].includes(name)) continue
+    const close = lower.indexOf(`</${name}`, end)
+    if (close < 0) break
+    if (name === 'style') styles.push(html.slice(end + 1, close))
+    at = close
+  }
+  return { tags, styles }
+}
+
+const withoutComments = (css) => css.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?(?:\*\/|$)/g, (part) => (part[0] === '/' ? ' ' : part))
 
 // 규칙마다 { selector, body }를 낸다. @media, @supports, @layer와 중첩 규칙 안까지 들어간다.
 export function* rules(css, parent = '', depth = 0) {
@@ -54,12 +76,6 @@ export function* rules(css, parent = '', depth = 0) {
   let own = ''
   while (at < css.length) {
     const c = css[at]
-    if (c === '/' && css[at + 1] === '*') {
-      const end = css.indexOf('*/', at + 2)
-      const next = end < 0 ? css.length : end + 2
-      css = css.slice(0, at) + ' '.repeat(Math.min(1, next - at)) + css.slice(next)
-      continue
-    }
     if (c === '"' || c === "'") {
       at = closing(css, at, c)
     } else if (c === '(') {
@@ -126,24 +142,23 @@ function declarations(body) {
   return found
 }
 
-function readTags(html) {
+function count(html) {
   const tags = new Map()
   const classes = new Map()
   const ids = new Set()
-  const roots = []
+  const roots = [
+    { name: 'html', classes: [], attrs: {} },
+    { name: 'body', classes: [], attrs: {} },
+  ]
   const add = (map, key) => map.set(key, (map.get(key) ?? 0) + 1)
-  const body = html.replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, '')
-  for (const [tag, rawName] of body.matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)) {
-    const name = rawName.toLowerCase()
-    const attrs = attributes(tag)
+  for (const { name, attrs } of scan(html).tags) {
     const own = (attrs.class ?? '').split(/\s+/).filter(Boolean)
     add(tags, name)
     for (const one of new Set(own)) add(classes, one)
     if (attrs.id) ids.add(attrs.id)
-    if (name === 'html' || name === 'body') roots.push({ name, classes: own, attrs })
+    const root = roots.find((one) => one.name === name)
+    if (root) Object.assign(root, { classes: own, attrs })
   }
-  if (!roots.some((root) => root.name === 'html')) roots.push({ name: 'html', classes: [], attrs: {} })
-  if (!roots.some((root) => root.name === 'body')) roots.push({ name: 'body', classes: [], attrs: {} })
   return { tags, classes, ids, roots }
 }
 
@@ -231,15 +246,15 @@ function length(text) {
 const CONTROL = /btn|button|cta\b/i
 
 export function fromCss(pageHtml, sheets) {
-  const html = readTags(pageHtml)
+  const html = count(pageHtml)
   const all = []
   const rootVars = new Map()
   const otherVars = new Map()
   for (const css of sheets) {
-    for (const { selector, body } of rules(css)) {
+    for (const { selector, body } of rules(withoutComments(css))) {
       const decls = declarations(body)
       const selectors = selector.split(/,(?![^([]*[)\]])/)
-      const isRoot = selectors.some((one) => /^\s*(?::root|:host|html|body|\*)/.test(one) || rootOf(one, html)) && selectors.some((one) => one.trim() === '*' || rootOf(one, html))
+      const isRoot = selectors.some((one) => one.trim() === '*' || rootOf(one, html))
       for (const [key, value] of decls) {
         if (!key.startsWith('--')) continue
         if (isRoot) rootVars.set(key, value)

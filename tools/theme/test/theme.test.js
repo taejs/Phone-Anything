@@ -63,6 +63,12 @@ test('이름, 로고, 그림, 글꼴 파일, 주소는 결과에 남지 않는�
   }
 })
 
+test('클래스 이름에 >가 있어도 태그를 끝까지 읽는다', () => {
+  const html = '<body><div class="[&>svg]:size-4 panel">a</div><div class="panel">b</div><button class="[&>i]:mr-1 go-btn">c</button>'
+  const theme = toTheme(fromCss(html, ['.go-btn{background:#0a6b52}.gone-btn{background:#ff0000}']))
+  assert.equal(theme.color.accent, '#0a6b52')
+})
+
 test('전용 글꼴은 종류만 남긴다', () => {
   assert.deepEqual(readFont('"Shopname Text", Georgia, serif'), { kind: 'serif', family: null })
   assert.deepEqual(readFont('Inter, "Shopname Text", sans-serif'), { kind: 'sans', family: 'Inter' })
@@ -103,6 +109,21 @@ test('망가진 CSS와 아주 깊은 중첩에서도 끝난다', () => {
     const start = performance.now()
     toTheme(fromCss('<body>', [css]))
     assert.ok(performance.now() - start < 2000, css.slice(0, 20))
+  }
+  const long = 1_000_000
+  for (const [html, css] of [
+    ['<a'.repeat(long), ''],
+    ['<svg>'.repeat(long), ''],
+    [`<a ${'b'.repeat(long)}`, ''],
+    [`<a "`.repeat(long), ''],
+    ['<style>'.repeat(long), ''],
+    ['', '/**/'.repeat(long)],
+    ['', '"'.repeat(long)],
+    ['', 'a{b:var('.repeat(long / 4)],
+  ]) {
+    const start = performance.now()
+    toTheme(fromCss(html, [css]))
+    assert.ok(performance.now() - start < 4000, `${html.slice(0, 8)}${css.slice(0, 8)}`)
   }
   assert.deepEqual(
     [...rules('a{color:red;b &{color:blue}}')].map((rule) => rule.selector),
