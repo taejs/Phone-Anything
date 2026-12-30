@@ -7,6 +7,7 @@ import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { dev } from '../src/dev.js'
+import { parse } from '../src/parse.js'
 import { contrast, parseTheme, variables } from '../src/theme.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -147,5 +148,17 @@ test('앱마다 다른 테마를 입힌다. 없는 파일과 흐린 색은 그 �
     assert.equal(status, 1)
     assert.match(out, says)
     assert.match(out, new RegExp(`story\\.ko\\.md:${line}\\b`))
+  }
+})
+
+test('형식 문서는 두 언어이고, 문서의 예제는 오류 없이 읽힌다', () => {
+  const [ko, en] = ['ko', 'en'].map((lang) => run('format', '--lang', lang).out)
+  assert.match(ko, /^# 글 파일 형식/)
+  assert.match(en, /^# The story file format/)
+  const settings = (text) => [...text.matchAll(/^\| `([a-z]+)` \|/gm)].map((m) => m[1])
+  assert.deepEqual(settings(en), settings(ko))
+  for (const text of [ko, en]) {
+    const story = [...text.matchAll(/^```\n(#[\s\S]*?)^```$/gm)].map((m) => m[1]).join('\n')
+    assert.deepEqual(parse(story).problems, [])
   }
 })

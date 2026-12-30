@@ -1,0 +1,263 @@
+# The story file format
+
+[한국어](FORMAT.md)
+
+One story is one folder. A story file (`story.md`) is enough to run it.
+
+```
+my-story/
+  story.md          The story file. For two languages: story.ko.md and story.en.md
+  theme.json        Colors, fonts, corners, spacing (optional)
+  images/           Pictures (svg, png, jpg, webp)
+```
+
+There are four rules.
+
+1. `#` is the title of the story, `##` is an app or an event, and `###` is a chat, a note or an album inside it.
+2. Settings go right below a heading as `name: value`. The only setting names are the ones in the tables below.
+3. A message is `Name: what they say`. The owner of the phone (the bubbles on the right) is always `me:`.
+4. A line indented by two spaces belongs to the line above it.
+
+A line that starts with `//` is a note to yourself and never appears on screen. `lorephone check` lists the lines that are wrong, with their line numbers.
+
+## About the story
+
+```
+# Left Behind
+
+lang: en
+by: Your name
+about: Someone left a phone at the window seat in the library.
+start: 2026-04-10 20:05
+battery: 31%
+stats: trust 0, nosy 0
+cover: images/cover.png
+```
+
+| Setting | Meaning |
+|---|---|
+| `lang` | `ko` or `en`. Buttons and dates on screen follow this language |
+| `start` | The date and time the story begins. The clock of the phone runs from here |
+| `battery` | The battery at the start. Change it in an event with `battery 11%` |
+| `stats` | Numbers the player never sees, with their starting values. Use them for things like trust, or how many lies were told |
+| `cover` | The picture shown when someone shares the link (png or jpg). Optional |
+
+## What is on the phone
+
+There are six apps. An app you leave out does not appear on the home screen.
+
+```
+## lock
+picture: images/cat.svg
+code: 0314
+hint: Barley's birthday
+
+## home
+picture: images/window.svg
+
+## messages
+
+### Sua
+pinned: yes
+[Thursday, April 9 21:14]
+me: I'm going to the library tomorrow
+Sua: again?
+  do you live there now
+Sua: ![Umbrella](images/umbrella.svg)
+[unread]
+Sua: where are you
+
+## calendar
+- 2026-04-11 14:00 Club @ Yarn shop
+  Bring the crochet hook
+- 2026-04-18 ★
+
+## photos
+
+### Barley
+![Nap](images/nap.svg) Twenty hours a day
+
+### Hidden album
+code: 0418
+hint: The day
+clue: ★
+![Red yarn](images/yarn.svg) Started over three times
+
+## notes
+
+### To do
+date: April 8
+- [x] Buy yarn
+- [ ] Don't get caught
+
+### To Sua
+deleted: April 9
+show: answer Payphone
+I'm not avoiding you.
+
+## map
+- Yarn shop @ 62, 40
+  Closes late on Saturdays.
+
+## phone
+- Mom, yesterday 12:30, in, 3 min
+- Payphone, today 19:50, missed
+- Sua, April 8 23:10, voicemail
+  You asleep? Never mind if you are.
+```
+
+- `[text]` appears small in the middle of the chat. A time at the end (`21:14`) becomes the time of the messages below it. Messages below `[unread]` have not been read yet.
+- To break a line inside one bubble, indent the next line. `Sua: @ Yarn shop` sends a location that leads to the pin on the map.
+- A calendar line is `- date time title @ place`. `2026-04-18`, `4/18` and `April 18` all work as dates. The time and the place are optional. If the place has the same name as a pin on the map, the two are linked.
+- A photo is `![name](file) description`.
+- A place on the map is `- name @ across, down`. The top left is 0, 0 and the bottom right is 100, 100. Put `picture:` below `## map` to use a map you drew yourself.
+- A call is `- name, when, kind`. The kinds are `in` (answered), `out` (made from this phone), `missed` and `voicemail`.
+
+| Setting | Where | Meaning |
+|---|---|---|
+| `code` | `lock`, apps, chats, albums, notes | The passcode. Digits bring up a number pad, letters bring up a text field |
+| `hint` | Anything with a `code`, endings | The hint shown at the passcode or in the list of endings |
+| `clue` | Anything with a `code` | Where the answer can be found. Never shown on screen. `check` uses it to make sure the chain of clues is not broken |
+| `show` | Apps, `###` headings, `-` lines (indented) | Appears once the condition is true. See the table of conditions below |
+| `theme` | Apps | A theme file for this app only (`themes/yellow.json`). It colors the app, its icon on the home screen and its notifications. Without it, the app follows the `theme.json` of the phone |
+| `picture` | `lock`, `home`, `map`, chats, endings | Wallpaper, map, profile picture or illustration |
+| `pinned` | Chats, notes | `yes` keeps it at the top |
+| `with` | Chats | The people who talk in this chat. Needed for group chats, or when the chat has a different name from the person |
+| `accent` | Chats | `yes` puts the accent color on the other person's bubbles |
+| `input` | Chats | `yes` lets the player type and send anything at any time |
+| `date` | Notes, albums | The date shown in the list |
+| `deleted` | Notes | Moves the note to Recently deleted. The value is the date it was deleted |
+
+## Events
+
+Below `## when condition`, write what happens, in order. It happens once, the first time the condition is true. The typing dots, the notifications and the pauses between messages come from the length of the text.
+
+```
+## when unlock Hidden album
+nosy +1
+wait 2s
+call Payphone
+> answer
+  Payphone: That's my phone you've got. Did you see the photos?
+  > I did
+    trust +1
+  > No
+    trust -1
+> decline
+  (You hung up. The ringing stays in your ears.)
+time 21:00 The library is closing
+Sua: did you find out what's going on with Nuri?
+> Ask Nuri yourself
+  ending The window seat
+> type: scarf, birthday
+  Sua: what? my birthday?
+  ending Spoiler
+> type:
+  Sua: what does that mean?
+> (Don't answer)
+> wait 40s
+  Sua: you must be busy
+if nosy >= 2
+  Sua: um, hello?
+else
+  Sua: thank you
+```
+
+| Line | What happens |
+|---|---|
+| `Sua: text` | A message arrives. During a call, it is spoken on the call |
+| `me: text` | A message goes out from this phone. It makes no notification and no badge |
+| `(text)` | What the player thinks, or a stage direction. Shown as a caption at the bottom of the screen |
+| `[text]` | Small text in the middle of the chat |
+| `in chat name` | From the next message or choice on, things appear in this chat. Use it when the same person is in several chats, or when the branches above end in different chats |
+| `wait 3s` | Waits for 3 seconds |
+| `typing Sua 4s` | Shows the typing dots for 4 seconds, then they go away |
+| `call name` | The phone rings. Write what follows below `> answer` and `> decline`. After 25 seconds without an answer it counts as `decline`. If the player hangs up during the call, the rest of the lines below `> answer` are skipped |
+| `trust +1`, `-1`, `= 0` | Changes a number from `stats` |
+| `time 02:10 text` | Moves the story to the next 02:10. The text appears on the screen in between. A date works too (`time 2026-05-01 09:00`). `time +20m` moves the clock without a word |
+| `battery 11%` | Changes the battery |
+| `unlock name` | Opens a lock without the passcode. For the phone itself, write only `unlock` |
+| `if condition`, `else if condition`, `else` | Only the matching part happens |
+| `ending name` | Goes to that ending |
+
+A choice starts with `>`. When the player picks it, its text is sent as a message and the indented lines below it follow. After that, the story goes on with the next line that is not indented.
+
+- Choices in a chat appear in that chat. While the phone is locked, the player can answer from the notification on the lock screen.
+- `> (in parentheses)` is something the player does without sending a message. Choices that come right after a caption `(text)` appear at the bottom of the screen instead of in a chat, and never send a message, even without parentheses.
+- `> type: word, word` is for when the player types a message with one of those words in it. `> type:` is for any other message.
+- `> wait 40s` is for when the player picks nothing for 40 seconds.
+- Other events keep happening while choices are open. If new choices appear in the same chat, the old ones go away and their event ends there.
+- Indent a `>` below `if condition` to show that choice only when the condition is true. If that changes while the choices are open, it appears or disappears right away.
+- `> Send` inside the text of a note, photo, calendar entry, place or call becomes a button. Pressing it runs the indented lines below it.
+
+## Conditions
+
+`when`, `if` and `show` all use the same conditions. Join them with `and`, `or` and `not`. `not` binds first, then `and`, then `or`. There are no parentheses. Once a condition has been true it stays true, except for numbers.
+
+| Condition | True when |
+|---|---|
+| `start` | The story begins |
+| `unlock` / `unlock Hidden album` | The phone was unlocked / that lock was opened |
+| `open To do` | That chat, note, photo, calendar entry, place or call was opened. Apps work too, as in `open map` |
+| `read Sua` | The unread messages in that chat were read. This includes messages that arrive during the story |
+| `said I did` | That choice or button was picked. For `> (in parentheses)`, leave the parentheses out |
+| `typed scarf, birthday` | The player typed a message with one of those words in it |
+| `answer Payphone` / `decline Payphone` | That call was answered / not answered |
+| `trust >= 2` | Compares a number: `>=` `<=` `>` `<` `=` |
+
+If two apps have something with the same name, put the app in front, as in `open notes/Sua`. A call is always `phone/name`. Put a name in quotes if it has `and` or `or` in it.
+
+## Endings and the trial
+
+```
+## ending The window seat
+hint: Some secrets should come from their owner.
+picture: images/window.svg
+The next day there was a note on the window seat.
+
+## ending Spoiler
+hint: What if you tell everything you found?
+Sua didn't write back for a long time.
+
+## trial
+That is the end of the trial. You can find the rest of the story at ○○.
+```
+
+Endings are numbered in the order you write them. Until the player reaches an ending, the list shows only its `hint`.
+Everything below `## trial` is left out of the trial made with `build --trial`. The same app heading can appear twice, once above `## trial` and once below it.
+
+## Two languages
+
+Put `story.ko.md` and `story.en.md` side by side and one site offers both languages. If the chats, notes, events and choices come in the same order and number, players can switch in the middle of the story and keep their place. If they differ, `check` tells you where.
+
+## theme.json
+
+```json
+{
+  "name": "Default",
+  "color": {
+    "background": "#eceee8",
+    "surface": "#f8f9f5",
+    "text": "#1c2420",
+    "muted": "#59635c",
+    "line": "#cdd3c9",
+    "accent": "#0b6448",
+    "accentText": "#ffffff",
+    "bubble": "#d5ddcf",
+    "bubbleText": "#1c2420"
+  },
+  "font": {
+    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
+    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+  },
+  "radius": { "control": 8, "bubble": 14, "card": 3 },
+  "space": 8
+}
+```
+
+- Only `background`, `text` and `accent` are required. Colors you leave out are worked out from these three. Write colors as `#rrggbb`.
+- `surface` is for bars and panels, `muted` for less important text and `line` for dividers. `accent` is used only for unread badges and the one thing to press now. `bubble` is the bubble of messages sent from this phone.
+- `font.ui` is for the whole screen. `font.letter` is for notes, captions and endings. To include a font file, add `"files": { "Font name": "fonts/file.woff2" }` inside `font`. Web addresses are not allowed.
+- `radius` goes from 0 to 28 and `space` from 6 to 12, in px. A larger `space` widens the spacing of the whole phone.
+- `check` tells you when the contrast between text and its background is below 4.5:1.
+- To give one app its own look, write `theme: themes/yellow.json` below the heading of the app. The file has the same format as `theme.json`, and its font files are also looked up from the story folder. `lorephone theme <source> > themes/yellow.json` saves a theme straight into such a file. `examples/moving` is an example.

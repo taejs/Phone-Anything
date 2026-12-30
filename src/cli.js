@@ -66,10 +66,6 @@ export async function main(argv) {
     const { run } = await import('../tools/theme/cli.js')
     return run(rest)
   }
-  if (command === 'format') {
-    process.stdout.write(fs.readFileSync(path.join(root, 'docs/FORMAT.md'), 'utf8'))
-    return 0
-  }
 
   let values, positionals
   try {
@@ -85,7 +81,7 @@ export async function main(argv) {
     return 1
   }
   const asked = values.lang === 'ko' || values.lang === 'en' ? values.lang : null
-  const commands = { init: runInit, dev: runDev, check: runCheck, build: runBuild }
+  const commands = { init: runInit, dev: runDev, check: runCheck, build: runBuild, format: runFormat }
   if (values.help || !(command in commands)) {
     const known = values.help || !command || ['help', '--help', '-h'].includes(command)
     ;(known ? console.log : console.error)(HELP[asked ?? system])
@@ -98,6 +94,11 @@ export async function main(argv) {
     console.error((asked ?? system) === 'ko' ? cause.ko : cause.message)
     return 1
   }
+}
+
+function runFormat(dir, values, asked, system) {
+  process.stdout.write(fs.readFileSync(path.join(root, (asked ?? system) === 'ko' ? 'docs/FORMAT.md' : 'docs/FORMAT.en.md'), 'utf8'))
+  return 0
 }
 
 function runInit(dir, values, asked, system) {
