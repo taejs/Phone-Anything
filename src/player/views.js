@@ -69,7 +69,7 @@ function phone(app, screen) {
     h('div', { class: 'body', key: 'body', inert: covered },
       (locked || screen === 'home') && h('div', { class: 'wallpaper', key: `wall-${screen}` }, picture && img(picture, '')),
       statusBar(app),
-      h('main', { class: `stage ${appOf(ui.path) ?? ''}`, key: screen, tabindex: '-1', 'data-stage': true },
+      h('main', { class: `stage in-${appOf(ui.path) ?? 'home'}`, key: screen, tabindex: '-1', 'data-stage': true },
         locked ? lockScreen(app) : screen === 'home' ? homeScreen(app) : APPS_VIEW[appOf(screen)](app, screen)),
       caption(app),
       locked
@@ -561,9 +561,9 @@ const SHEETS = {
       h('span', { class: 'gallery-number' }, i + 1),
       h('span', null, h('b', null, found.has(i) ? ending.name : words.notFound), ending.hint && h('span', { class: 'dim' }, ending.hint)))))
   },
-  card({ words, ui }) {
+  card({ words, ui, story, found }) {
     return [
-      ui.card && h('img', { class: 'card', src: ui.card, alt: '' }),
+      ui.card && h('img', { class: 'card', src: ui.card, alt: `${story.title}. ${words.cardLine(found.size, story.endings.length)}` }),
       h('p', { class: 'dim' }, words.cardHelp),
       h('div', { class: 'row' }, h('button', { class: 'main', 'data-do': 'save-card' }, words.saveCard), ui.canShare && h('button', { 'data-do': 'share-card' }, words.shareCard)),
     ]

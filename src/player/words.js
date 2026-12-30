@@ -10,7 +10,7 @@ export const WORDS = {
     typing: '입력 중', typingBy: (name) => `${name} 입력 중`, write: '메시지 쓰기', send: '보내기', nothingToSay: '지금은 보낼 말이 없다', newChat: '아직 나눈 대화가 없다', picture: '사진', seeOnMap: '지도에서 보기',
     prevMonth: '지난달', nextMonth: '다음 달', noEvents: '일정 없음', allDay: '종일', today: '오늘',
     prev: '이전', next: '다음', photoCount: (n) => `${n}장`,
-    deleted: '최근 삭제함', deletedOn: (day) => `${day}에 삭제`, notesCount: (n) => `메모 ${n}개`, done: '함', todo: '안 함',
+    deleted: '최근 삭제함', deletedOn: (day) => `${day}에 삭제`, notesCount: (n) => `${n}개`, done: '함', todo: '안 함',
     places: '저장한 장소',
     calls: { in: '받은 전화', out: '건 전화', missed: '부재중 전화', voicemail: '음성 메시지' },
     ringing: '전화가 왔습니다', onCall: '통화 중', answer: '받기', decline: '거절', hangup: '끊기',

@@ -131,7 +131,7 @@ button.main { min-height: 48px; padding: 0 20px; border-radius: var(--radius-con
 .chat-side { display: grid; justify-items: end; align-content: start; gap: 3px; min-height: 42px; font-size: 12px }
 .chat-side .icon { width: 17px; height: 17px; color: var(--muted) }
 
-.stage.messages { display: flex; flex-direction: column }
+.in-messages { display: flex; flex-direction: column }
 .room { flex: 1; min-height: 0; display: flex; flex-direction: column }
 .log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space) calc(var(--space) * 1.5) calc(var(--space) * 1.5) }
 .mid { margin: calc(var(--space) * 1.5) 0 var(--space); color: var(--muted); font-size: 12px; text-align: center }
@@ -240,7 +240,7 @@ button.main { min-height: 48px; padding: 0 20px; border-radius: var(--radius-con
 .trash-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: var(--space); padding: 0 calc(var(--space) * 2); border-top: 1px solid var(--line) }
 .trash-row .dim { margin-left: auto }
 .deleted .paper { border-style: dashed; background: transparent }
-.stage.notes { background: var(--background) }
+.in-notes { background: var(--background) }
 .note { min-height: 100%; padding: 14px calc(var(--space) * 2.5) 60px; background: var(--surface) linear-gradient(transparent 31px, var(--line) 31px) 0 14px / 100% 32px; font-family: var(--font-letter); font-size: 17px; line-height: 32px }
 .note h1 { font-size: 21px; line-height: 32px }
 .note-date { height: 32px; color: var(--muted); font-family: var(--font-ui); font-size: 12px }
