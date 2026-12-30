@@ -101,13 +101,19 @@ function runFormat(dir, values, asked, system) {
   return 0
 }
 
+/** 방금 친 사람이 그대로 다시 칠 수 있는 명령. npx로 받아 쓰면 lorephone이라는 명령은 깔려 있지 않다. */
+function again() {
+  if (process.env.npm_command !== 'exec') return 'lorephone'
+  return root.split(path.sep).includes('_npx') ? 'npx --allow-git=root github:taejs/lorephone' : 'npx lorephone'
+}
+
 function runInit(dir, values, asked, system) {
   const lang = asked ?? system
   init(dir, lang)
   const shown = path.relative(process.cwd(), dir) || '.'
   console.log(lang === 'ko'
-    ? `${shown}에 새 작품을 만들었습니다.\n\n  story.md     이 파일을 고치면 이야기가 바뀝니다\n  theme.json   색, 글꼴, 모서리, 간격\n  images/      그림\n\n이어서: lorephone dev ${shown}`
-    : `Made a new story in ${shown}.\n\n  story.md     Edit this file to change the story\n  theme.json   Colors, fonts, corners, spacing\n  images/      Pictures\n\nNext: lorephone dev ${shown}`)
+    ? `${shown}에 새 작품을 만들었습니다.\n\n  story.md     이 파일을 고치면 이야기가 바뀝니다\n  theme.json   색, 글꼴, 모서리, 간격\n  images/      그림\n\n이어서: ${again()} dev ${shown}`
+    : `Made a new story in ${shown}.\n\n  story.md     Edit this file to change the story\n  theme.json   Colors, fonts, corners, spacing\n  images/      Pictures\n\nNext: ${again()} dev ${shown}`)
   return 0
 }
 
