@@ -43,7 +43,6 @@ J ♥: after that im not covering for you
 ### Sol
 with: Sol, You
 picture: images/face-me.svg
-accent: yes
 input: yes
 [Sunday, January 4 23:12]
 You: home yet?

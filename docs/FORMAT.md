@@ -126,7 +126,7 @@ show: answer 공중전화
 | `accent` | 대화방 | `yes`면 상대 말풍선에 강조색을 씁니다 |
 | `input` | 대화방 | `yes`면 플레이어가 언제든 아무 말이나 써서 보낼 수 있습니다 |
 | `date` | 메모, 사진첩 | 목록에 보이는 날짜 |
-| `deleted` | 메모 | 최근 삭제함에 들어갑니다. 값은 지운 날짜입니다 |
+| `deleted` | 메모 | 최근 삭제된 항목에 들어갑니다. 값은 지운 날짜입니다 |
 
 ## 사건
 
@@ -234,29 +234,28 @@ hint: 아는 것을 다 말해 버리면.
 
 ```json
 {
-  "name": "기본",
   "color": {
-    "background": "#eceee8",
-    "surface": "#f8f9f5",
-    "text": "#1c2420",
-    "muted": "#59635c",
-    "line": "#cdd3c9",
-    "accent": "#0b6448",
+    "background": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#000000",
+    "muted": "#6c6c72",
+    "line": "#d1d1d6",
+    "accent": "#0070eb",
     "accentText": "#ffffff",
-    "bubble": "#d5ddcf",
-    "bubbleText": "#1c2420"
+    "bubble": "#0070eb",
+    "bubbleText": "#ffffff"
   },
   "font": {
-    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
-    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+    "ui": "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard, 'Noto Sans KR', system-ui, sans-serif"
   },
-  "radius": { "control": 8, "bubble": 14, "card": 3 },
+  "radius": { "control": 12, "bubble": 18, "card": 12 },
   "space": 8
 }
 ```
 
 - `background`, `text`, `accent`만 있으면 됩니다. 나머지 색은 비워 두면 이 셋에서 계산합니다. 색은 `#rrggbb`로 적습니다.
-- `surface`는 막대와 판, `muted`는 덜 중요한 글, `line`은 구분선입니다. `accent`는 안 읽은 배지와 지금 누를 것 하나에만 쓰입니다. `bubble`은 이 폰에서 보낸 말풍선입니다.
+- 위의 값이 기본 테마입니다. 아이폰의 기본 앱처럼 보이고, 캘린더는 빨강, 메모는 노랑처럼 앱마다 자기 색을 씁니다. 색을 하나라도 바꾸면 폰 전체가 적은 `accent`를 따르고 앱 아이콘도 그 색으로 칠해집니다.
+- `surface`는 카드와 판, `muted`는 덜 중요한 글, `line`은 구분선입니다. `accent`는 누를 수 있는 글과 단추, 안 읽음 점에 쓰입니다. `bubble`은 이 폰에서 보낸 말풍선입니다.
 - `font.ui`는 화면 전체, `font.letter`는 메모와 자막, 엔딩 글입니다. 글꼴 파일을 함께 넣으려면 `"files": { "글꼴 이름": "fonts/file.woff2" }`를 `font` 안에 적습니다. 바깥 주소는 쓸 수 없습니다.
 - `radius`는 0에서 28, `space`는 6에서 12 사이의 px 값입니다. `space`를 키우면 폰 전체의 여백이 같이 커집니다.
 - `check`는 글자와 바탕의 대비가 4.5:1보다 낮으면 알려 줍니다.

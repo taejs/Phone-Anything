@@ -65,6 +65,8 @@ lorephone is not on npm, and npm 12 refuses packages from GitHub by default. `--
 
 ## Give each app its own look
 
+Out of the box, the phone looks like the built-in apps of an iPhone. Add a theme and any app can look different.
+
 ![The home screen and five apps of one phone, each with different colors and fonts](docs/assets/themes.en.png)
 
 Write one line under the name of an app:
@@ -115,7 +117,7 @@ Then describe your story in two sentences. You get a draft that passes `check`. 
 ## Rules for stories
 
 - **No real people.** That includes celebrities and people you know. A fake chat with a real name on it can be passed around as a real one.
-- **No real brands.** Do not add the logos, names or screens of real services. The built-in apps have plain names like "Messages" for this reason.
+- **No real brands.** Do not add the logos, names or icon files of real services. The built-in apps have plain names like "Messages" for this reason. The default screens follow the layout and colors of an iPhone, but every icon was drawn for this project, which has no connection to Apple.
 - **No login, identity or payment screens.** Someone will type real information into them.
 
 ## Similar tools

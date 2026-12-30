@@ -2,7 +2,7 @@
 
 import { act, advance, begin, clock, codeFits, isOpen, isShown, load, nextWake, replay } from '../engine.js'
 import { decode, encode, mismatch, translate } from '../save.js'
-import { appThemes, variables } from '../theme.js'
+import { appThemes, isStock, variables } from '../theme.js'
 import { drawCard } from './card.js'
 import { render } from './dom.js'
 import { view } from './views.js'
@@ -418,6 +418,15 @@ function handle(target, event) {
 }
 
 root.addEventListener('click', (event) => handle(event.target, event))
+// 홈 막대는 눌러도 되고 쓸어 올려도 된다
+let swipe = 0
+root.addEventListener('pointerdown', (event) => { swipe = /** @type {Element} */ (event.target).closest('.foot') ? event.clientY : 0 })
+root.addEventListener('pointerup', (event) => {
+  if (!swipe || swipe - event.clientY < 30) return
+  swipe = 0
+  if (!ui.on || s.ending !== null || ui.pad) return
+  isOpen(games[language], s, '') ? ui.path !== null && go(null) : showPad('')
+})
 root.addEventListener('submit', (event) => handle(event.target, event))
 addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
@@ -463,6 +472,7 @@ Object.assign(window, {
       // index.html의 :root 규칙을 고친다. 테마를 입은 앱 안의 자막(.skin-0)도 같은 규칙을 쓴다.
       const rules = /** @type {CSSStyleRule[]} */ ([...document.querySelector('style').sheet.cssRules])
       const phone = rules.find((rule) => rule.selectorText?.startsWith(':root'))
+      document.documentElement.classList.toggle('stock', isStock(theme))
       for (const [name, value] of Object.entries(variables(theme))) phone.style.setProperty(name, value)
     },
     load: useCode,

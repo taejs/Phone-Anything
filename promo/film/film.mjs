@@ -67,11 +67,14 @@ async function lockScreen(film, [first, second, third], length) {
 }
 
 /** 영화표를 보고 0921을 눌러 연다. */
-async function unlock(film, bottom, top) {
+async function unlock(film, ticket, foot, top) {
   film.say(WORDS.hint)
-  film.pan(bottom, 700)
-  await film.play(1300)
+  film.pan(ticket, 550)
+  await film.play(1350)
+  film.pan(foot, 400)
+  await film.play(400)
   await film.tap('[data-do=pad]')
+  film.pan({ y: 440 }, 300)
   await film.play(400)
   await film.type('0921', 130)
   await film.play(200)
@@ -84,10 +87,10 @@ await film.open()
 const times = noticeTimes(fileOf(works.swapped).story, 3)
 
 if (kind === 'gif') {
-  film.cut({ x: 180, y: 240, scale: 1.5 })
+  film.cut({ x: 180, y: 500, scale: 1.5 })
   await film.stage('bare')
   await lockScreen(film, times, 4900)
-  await unlock(film, { y: 500 }, { y: 370 })
+  await unlock(film, { y: 270 }, { y: 520 }, { y: 370 })
   await film.play(1300)
   const out = path.join(root, `docs/assets/hook.${lang}.gif`)
   fs.mkdirSync(path.dirname(out), { recursive: true })
@@ -99,9 +102,9 @@ if (kind === 'gif') {
 
   // 폰이 바뀌었고, 열지 말라고 한다
   film.say(WORDS.swapped)
-  film.cut({ x: 180, y: 206, scale: 2.2 })
+  film.cut({ x: 180, y: 510, scale: 2.2 })
   await lockScreen(film, times, 4900)
-  await unlock(film, { y: 540 }, { y: 400 })
+  await unlock(film, { y: 270 }, { y: 540 }, { y: 540 })
   await film.play(750)
 
   // J와의 대화
@@ -121,7 +124,7 @@ if (kind === 'gif') {
   film.cut({ y: 200 })
   await film.play(200)
   await film.tap(`[data-id=${JSON.stringify(codes.albumId)}]`)
-  film.cut({ y: 540 })
+  film.cut({ y: 440 })
   await film.play(350)
   await film.type('0118', 120)
   await film.play(170)

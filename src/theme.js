@@ -11,18 +11,19 @@
  * }} Theme
  */
 
-const UI = "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif"
-const LETTER = "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+// 아이폰과 맥에서는 그 기기의 글꼴이, 다른 곳에서는 가장 비슷한 글꼴이 나온다
+const UI = "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard, 'Noto Sans KR', system-ui, sans-serif"
+const LETTER = UI
 
 /** @type {Theme} */
 export const DEFAULT_THEME = {
   name: 'lorephone',
   color: {
-    background: '#eceee8', surface: '#f8f9f5', text: '#1c2420', muted: '#59635c', line: '#cdd3c9',
-    accent: '#0b6448', accentText: '#ffffff', bubble: '#d5ddcf', bubbleText: '#1c2420',
+    background: '#ffffff', surface: '#ffffff', text: '#000000', muted: '#6c6c72', line: '#d1d1d6',
+    accent: '#0070eb', accentText: '#ffffff', bubble: '#0070eb', bubbleText: '#ffffff',
   },
   font: { ui: UI, letter: LETTER },
-  radius: { control: 8, bubble: 14, card: 3 },
+  radius: { control: 12, bubble: 18, card: 12 },
   space: 8,
 }
 
@@ -66,10 +67,13 @@ export function complete(theme) {
       bubbleText: theme.color.bubbleText ?? text,
     },
     font: { ui: theme.font?.ui ?? UI, letter: theme.font?.letter ?? LETTER, files: theme.font?.files ?? {} },
-    radius: { control: 8, bubble: 14, card: 3, ...theme.radius },
+    radius: { ...DEFAULT_THEME.radius, ...theme.radius },
     space: theme.space ?? 8,
   }
 }
+
+/** 색을 고치지 않은 폰인가. 그러면 앱마다 원래의 강조색(캘린더는 빨강, 메모는 노랑)을 쓴다. @param {Theme} theme */
+export const isStock = (theme) => Object.entries(DEFAULT_THEME.color).every(([key, value]) => complete(theme).color[key] === value)
 
 /** 화면이 쓰는 CSS 변수. @param {Theme} theme @returns {Record<string, string>} */
 export function variables(theme) {
@@ -79,7 +83,8 @@ export function variables(theme) {
     '--background': color.background, '--surface': color.surface, '--text': color.text, '--muted': color.muted, '--line': color.line,
     '--accent': color.accent, '--accent-text': color.accentText, '--bubble': color.bubble, '--bubble-text': color.bubbleText,
     '--accent-ink': readable(color.accent, color.text, [color.background, color.surface]),
-    '--sunk': mix(color.background, color.text, 0.06),
+    '--sunk': mix(color.background, color.text, 0.052),
+    '--other': mix(color.background, color.text, 0.09),
     '--night': mix(dark, '#000000', 0.25), '--day': pale,
     '--scheme': light(color.background) < light(color.text) ? 'dark' : 'light',
     '--font-ui': font.ui, '--font-letter': font.letter,

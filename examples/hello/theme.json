@@ -1,19 +1,18 @@
 {
   "color": {
-    "background": "#eceee8",
-    "surface": "#f8f9f5",
-    "text": "#1c2420",
-    "muted": "#59635c",
-    "line": "#cdd3c9",
-    "accent": "#0b6448",
+    "background": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#000000",
+    "muted": "#6c6c72",
+    "line": "#d1d1d6",
+    "accent": "#0070eb",
     "accentText": "#ffffff",
-    "bubble": "#d5ddcf",
-    "bubbleText": "#1c2420"
+    "bubble": "#0070eb",
+    "bubbleText": "#ffffff"
   },
   "font": {
-    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
-    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+    "ui": "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard, 'Noto Sans KR', system-ui, sans-serif"
   },
-  "radius": { "control": 8, "bubble": 14, "card": 3 },
+  "radius": { "control": 12, "bubble": 18, "card": 12 },
   "space": 8
 }

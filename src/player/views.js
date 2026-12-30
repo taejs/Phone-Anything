@@ -3,8 +3,8 @@
 
 import { branchOf, canPress, canType, choices, clock, isOpen, isShown } from '../engine.js'
 import { h } from './dom.js'
-import { icon } from './icons.js'
-import { dayName, monthName, parts, shortDay, time, weekdays } from './words.js'
+import { appIcon, icon } from './icons.js'
+import { dayName, monthName, parts, shortDay, time, weekdays, yearName } from './words.js'
 
 const src = (file) => file.split('/').map(encodeURIComponent).join('/')
 const img = (file, alt, props = {}) => h('img', { src: src(file), alt, draggable: 'false', ...props })
@@ -26,14 +26,27 @@ export function view(app) {
   const screen = !ui.on ? 'start' : s.ending !== null ? 'ending' : !isOpen(app.game, s, '') ? 'lock' : ui.path ?? 'home'
   return [
     side(app),
-    h('div', { class: `phone ${screen === 'lock' ? 'on-picture' : ''} ${screen === 'home' ? 'on-shelf' : ''}`, 'data-screen': screen, lang: app.story.lang },
+    h('div', { class: `phone ${screen === 'lock' || screen === 'home' ? 'on-picture' : ''}`, 'data-screen': screen, lang: app.story.lang },
       screen === 'start' ? startScreen(app)
         : screen === 'ending' ? endingScreen(app)
           : phone(app, screen),
       ui.sheet && sheet(app),
+      h('div', { class: 'island', 'aria-hidden': 'true' }),
       h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' }, app.said)),
   ]
 }
+
+/** 색이 있는 앱 아이콘. 테마를 따로 입힌 앱은 그 테마의 강조색으로 칠한다. */
+const tile = (app, id) => {
+  const at = parts(clock(app.s))
+  return h('span', { class: `app-icon icon-${id} ${skin(app, id)}` }, appIcon(id, { day: at.d, week: weekdays(app.story.lang)[at.w] }))
+}
+
+/** 화면 맨 위의 줄. 왼쪽에 어디로 돌아가는지 적는다. */
+const nav = (app, backTo, middle, right) => h('header', { class: 'nav' },
+  h('button', { class: 'nav-back', 'data-do': 'back', 'aria-label': `${app.words.back}, ${backTo}` }, icon('back'), h('span', null, backTo)),
+  h('div', { class: 'nav-title' }, middle),
+  h('div', { class: 'nav-right' }, right))
 
 // ── 폰 바깥 ──
 
@@ -81,10 +94,12 @@ function phone(app, screen) {
         locked ? lockScreen(app) : screen === 'home' ? homeScreen(app) : APPS_VIEW[appOf(screen)](app, screen)),
       caption(app),
       locked
-        ? h('div', { class: 'foot', key: 'foot-lock' }, h('button', { class: 'unlock', 'data-do': 'pad', 'data-id': '' }, icon('lock'), words.unlock))
+        ? h('div', { class: 'foot lock-foot', key: 'foot-lock' },
+          h('span', { class: 'round', 'aria-hidden': 'true' }, icon('torch')),
+          h('button', { class: 'unlock', 'data-do': 'pad', 'data-id': '' }, words.unlock, h('i', { class: 'bar' })),
+          h('span', { class: 'round', 'aria-hidden': 'true' }, icon('camera')))
         : h('nav', { class: 'foot', key: 'foot' },
-          h('button', { 'data-do': 'back', 'aria-label': words.back, disabled: ui.path === null }, icon('back')),
-          h('button', { 'data-do': 'home', 'aria-label': words.home, disabled: ui.path === null }, icon('home'))),
+          h('button', { class: 'home-bar', 'data-do': 'home', 'aria-label': words.home, disabled: ui.path === null }, h('i', { class: 'bar' }))),
       ui.pad && keypad(app),
       !locked && banner(app)),
     s.call && callScreen(app),
@@ -95,16 +110,16 @@ function phone(app, screen) {
   ]
 }
 
+/** 오른쪽 묶음을 누르면 이야기 메뉴가 열린다. 홈 화면의 설정 아이콘도 같은 곳으로 간다. */
 function statusBar({ s, words }) {
   return h('header', { class: 'status', key: 'status' },
     h('span', { class: 'status-time' }, time(clock(s))),
     h('span', { class: 'grow' }),
-    h('span', { class: `battery ${s.battery <= 15 ? 'low' : ''}`, role: 'img', 'aria-label': words.battery(s.battery) },
-      h('span', { 'aria-hidden': 'true' }, `${s.battery}%`),
-      h('svg', { viewBox: '0 0 26 13', 'aria-hidden': 'true' },
-        h('path', { d: 'M1 1h21v11H1z M23.5 4.5v4', class: 'battery-line' }),
-        h('path', { d: `M3 3h${(17 * s.battery / 100).toFixed(1)}v7H3z`, class: 'battery-fill' }))),
-    h('button', { class: 'icon-button', 'data-do': 'sheet', 'data-sheet': 'menu', 'aria-label': words.menu }, icon('menu')))
+    h('button', { class: 'status-right', 'data-do': 'sheet', 'data-sheet': 'menu', 'aria-label': `${words.menu}. ${words.battery(s.battery)}` },
+      h('svg', { class: 'signal', viewBox: '0 0 18 12', 'aria-hidden': 'true' }, h('path', { d: 'M1.500 11V9 M6.500 11V6.500 M11.500 11V4 M16.500 11V1.500' })),
+      h('svg', { class: 'wifi', viewBox: '0 0 17 12', 'aria-hidden': 'true' }, h('path', { d: 'M1.200 4.300a10.500 10.500 0 0 1 14.600 0 M3.900 7.200a6.600 6.600 0 0 1 9.200 0' }), h('path', { class: 'solid', d: 'M8.500 11.600L6.300 9.400a3.100 3.100 0 0 1 4.400 0z' })),
+      h('span', { class: `battery ${s.battery <= 20 ? 'low' : ''}`, 'aria-hidden': 'true' },
+        h('i', { style: `width:${s.battery}%` }), h('b', null, s.battery))))
 }
 
 function caption(app) {
@@ -127,7 +142,7 @@ function banner(app) {
   if (!note || now - note.t > 5200 || note.n <= ui.dismissed || appOf(ui.path) === (note.chat ?? 'phone')) return null
   const title = note.chat ? game.items.get(note.chat).name : note.from
   return h('button', { class: `banner ${over(app, note.chat ?? 'phone')}`, key: `banner-${note.n}`, 'data-do': 'open', 'data-id': note.chat ?? 'phone' },
-    h('span', { class: 'banner-icon' }, icon(note.chat ? 'messages' : 'missed')),
+    tile(app, note.chat ? 'messages' : 'phone'),
     h('span', { class: 'banner-text' }, h('b', null, title), h('span', null, noticeText(app, note))),
     h('span', { class: 'dim' }, words.now))
 }
@@ -143,8 +158,8 @@ function lockScreen(app) {
   const asked = choices(game, s).filter((c) => c.chat && c.options.length)
   for (const c of asked) if (!rooms.includes(c.chat)) rooms.push(c.chat)
   return h('div', { class: 'lock' },
-    h('h1', { class: 'lock-time' }, time(at)),
     h('p', { class: 'lock-day' }, dayName(story.lang, at)),
+    h('h1', { class: 'lock-time' }, time(at)),
     h('ul', { class: 'notices', 'aria-live': 'polite' }, rooms.map((room) => {
       const notes = s.notices.filter((n) => (n.chat ?? `call ${n.from}`) === room)
       const choice = asked.find((c) => c.chat === room)
@@ -153,6 +168,7 @@ function lockScreen(app) {
       const mine = s.chats[room]?.log.filter((m) => m.from === 'me').slice(-1)[0]
       return h('li', { key: room, class: `notice ${skin(app, s.chats[room] ? room : 'phone')}`, 'data-id': room },
         h('button', { class: 'notice-body', 'data-do': 'notice', 'data-id': s.chats[room] ? room : 'phone' },
+          tile(app, s.chats[room] ? 'messages' : 'phone'),
           h('span', { class: 'notice-head' }, h('b', null, name), last && h('span', { class: 'dim' }, time(last.at))),
           notes.slice(-3).map((n) => h('span', { key: String(n.n) }, noticeText(app, n)))),
         mine && (!last || mine.t >= last.t) && h('p', { key: 'mine', class: 'dim' }, `${words.me}: ${mine.text}`),
@@ -172,13 +188,27 @@ function homeScreen(app) {
     messages: Object.entries(s.chats).filter(([id]) => isShown(game, s, id)).reduce((sum, [, chat]) => sum + chat.unread, 0),
     phone: s.notices.filter((n) => !n.chat).length,
   }
-  return h('div', { class: 'home' },
-    h('h1', null, dayName(story.lang, at)),
-    h('ul', null, visible(app, story.apps).map(({ id }) =>
-      h('li', { key: id }, h('button', { 'data-do': 'open', 'data-id': id },
-        h('span', { class: 'app-tile' }, h('span', { class: `app-icon ${skin(app, id)}` }, icon(id)), badges[id] > 0 && h('span', { class: 'badge', 'aria-hidden': 'true' }, badges[id])),
-        h('span', null, words.apps[id]),
-        badges[id] > 0 && id === 'messages' && h('span', { class: 'sr-only' }, words.unread(badges[id])))))))
+  const shown = visible(app, story.apps).map(({ id }) => id)
+  const dock = ['phone', 'messages', 'photos', 'notes'].filter((id) => shown.includes(id))
+  const one = (id) => h('li', { key: id }, h('button', { 'data-do': 'open', 'data-id': id },
+    h('span', { class: 'app-tile' }, tile(app, id), badges[id] > 0 && h('span', { class: 'badge', 'aria-hidden': 'true' }, badges[id])),
+    h('span', { class: 'app-name' }, words.apps[id]),
+    badges[id] > 0 && id === 'messages' && h('span', { class: 'sr-only' }, words.unread(badges[id]))))
+  const { y, m, d, hh, mm } = parts(at)
+  const hand = (turn, to) => h('path', { d: `M50 50V${to}`, transform: `rotate(${turn} 50 50)` })
+  return h('div', { class: 'home' }, h('h1', { class: 'sr-only' }, dayName(story.lang, at)),
+    h('div', { class: 'widgets', 'aria-hidden': 'true' },
+      h('div', { class: 'widget day-widget' }, h('b', null, monthName(story.lang, m)),
+        h('div', null, weekdays(story.lang).map((name, i) => h('i', { key: `w${i}` }, story.lang === 'ko' ? name : name[0])),
+          Array.from({ length: parts(Date.UTC(y, m, 1) / 60000).w }, (_, i) => h('i', { key: `b${i}` })),
+          Array.from({ length: parts(Date.UTC(y, m + 1, 0) / 60000).d }, (_, i) => h('i', { key: `d${i}`, class: i + 1 === d ? 'now' : '' }, i + 1)))),
+      h('div', { class: `widget clock-widget ${isNight(at) ? 'night' : ''}` }, h('svg', { viewBox: '0 0 100 100' },
+        h('circle', { cx: 50, cy: 50, r: 47 }),
+        Array.from({ length: 12 }, (_, i) => h('text', { x: 50 + 37 * Math.sin((i + 1) * Math.PI / 6), y: 50 - 37 * Math.cos((i + 1) * Math.PI / 6) }, i + 1)),
+        h('g', { class: 'hands' }, hand(hh * 30 + mm / 2, 28), hand(mm * 6, 14)), h('circle', { class: 'hub', cx: 50, cy: 50, r: 2.4 })))),
+    h('ul', { class: 'apps' }, shown.filter((id) => !dock.includes(id)).map(one),
+      h('li', { key: 'settings' }, h('button', { 'data-do': 'sheet', 'data-sheet': 'menu' }, h('span', { class: 'app-tile' }, h('span', { class: 'app-icon icon-settings' }, appIcon('settings'))), h('span', { class: 'app-name' }, words.settings)))),
+    h('ul', { class: 'dock' }, dock.map(one)))
 }
 
 function keypad(app) {
@@ -187,23 +217,27 @@ function keypad(app) {
   const item = id === '' ? story.lock : game.items.get(id)
   const digits = /^\d+$/.test(item.code)
   const title = id === '' ? words.code : item.name ?? words.apps[id]
-  return h('section', { class: `pad ${id === '' ? '' : over(app, id)}`, key: 'pad', role: 'dialog', 'aria-label': `${title} ${words.code}` },
-    h('div', { class: 'pad-head' },
-      h('div', null, h('h2', null, title), item.hint && h('p', { class: 'hint' }, words.hint(item.hint))),
-      h('button', { class: 'icon-button', 'data-do': 'close-pad', 'aria-label': words.close }, icon('close'))),
+  const letters = ['', '', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ']
+  return h('section', { class: `pad ${over(app)}`, key: 'pad', role: 'dialog', 'aria-label': `${title} ${words.code}` },
+    h('div', { class: 'pad-head' }, icon('lock'),
+      h('h2', null, id === '' ? words.enterPasscode : title),
+      item.hint && h('p', { class: 'hint' }, words.hint(item.hint))),
     digits
       ? [
         h('div', { class: `slots ${wrong && !input ? 'wrong' : ''}`, key: `slots-${wrong}`, 'aria-label': `${input.length} / ${item.code.length}`, role: 'img' },
-          [...item.code].map((_, i) => h('span', { class: i < input.length ? 'on' : '' }, input[i] ?? ''))),
+          [...item.code].map((_, i) => h('span', { class: i < input.length ? 'on' : '' }))),
         h('p', { class: 'pad-note', role: 'alert' }, wrong && !input ? words.wrong : ''),
-        h('div', { class: 'keys' }, [...'123456789'].map((n) => h('button', { key: n, 'data-do': 'key', 'data-key': n }, n)),
-          h('span'), h('button', { key: '0', 'data-do': 'key', 'data-key': '0' }, '0'),
-          h('button', { key: 'erase', 'data-do': 'key', 'data-key': 'erase', 'aria-label': words.erase }, icon('erase'))),
+        h('div', { class: 'keys' }, [...'123456789'].map((n) => h('button', { key: n, 'data-do': 'key', 'data-key': n, 'aria-label': n }, n, h('small', null, letters[n] || '\u00a0'))),
+          h('span'), h('button', { key: '0', 'data-do': 'key', 'data-key': '0' }, '0')),
+        h('div', { class: 'pad-foot' }, input
+          ? h('button', { key: 'erase', 'data-do': 'key', 'data-key': 'erase' }, words.erase)
+          : h('button', { key: 'cancel', 'data-do': 'close-pad' }, words.cancel)),
       ]
-      : h('form', { class: 'pad-form', 'data-do': 'code' },
+      : [h('form', { class: 'pad-form', 'data-do': 'code' },
         h('input', { name: 'code', 'aria-label': words.code, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', autofocus: true }),
         h('button', { class: 'main' }, words.ok),
-        h('p', { class: 'pad-note', role: 'alert' }, wrong ? words.wrong : '')))
+        h('p', { class: 'pad-note', role: 'alert' }, wrong ? words.wrong : '')),
+      h('div', { class: 'pad-foot' }, h('button', { 'data-do': 'close-pad' }, words.cancel))])
 }
 
 // ── 앱마다 다른 화면 ──
@@ -231,7 +265,7 @@ const title = (text, ...more) => h('header', { class: 'app-head' }, h('h1', null
 
 /** 잠긴 앱은 이름만 보인다. */
 function gate(app, id, name) {
-  return h('div', { class: 'gate' }, icon('lock'), h('h1', null, name), h('button', { class: 'main', 'data-do': 'pad', 'data-id': id }, app.words.unlock))
+  return [id.includes('/') && nav(app, app.words.apps[appOf(id)]), h('div', { class: 'gate' }, icon('lock'), h('h1', null, name), h('button', { class: 'main', 'data-do': 'pad', 'data-id': id }, app.words.unlock))]
 }
 const guarded = (draw) => (app, path) => {
   const id = appOf(path)
@@ -260,18 +294,24 @@ function chatList(app, items) {
     const day = live ? shortDay(story.lang, live.at) : chat.day !== undefined ? shortDay(story.lang, chat.day) : ''
     return { chat, last, when: day && day !== today ? day : live ? time(live.at) : past?.at ?? '', order: (chat.pinned ? 1e12 : 0) + (live?.t ?? -1 - i) }
   })
+  rows.sort((a, b) => b.order - a.order)
+  const how = (chat) => ({ 'data-do': isOpen(game, s, chat.id) ? 'open' : 'pad', 'data-id': chat.id })
+  const pins = rows.filter(({ chat }) => chat.pinned)
   return h('div', { class: 'chat-list' }, title(words.apps.messages),
-    h('ul', null, rows.sort((a, b) => b.order - a.order).map(({ chat, last, when }) => {
+    pins.length > 0 && h('ul', { class: 'pins', 'aria-label': words.pinned }, pins.map(({ chat }) => {
+      const { unread } = s.chats[chat.id]
+      return h('li', { key: chat.id }, h('button', how(chat), face(chat),
+        h('span', { class: 'pin-name' }, unread > 0 && h('i', { class: 'unread', role: 'img', 'aria-label': words.unread(unread) }), !isOpen(game, s, chat.id) && icon('lock'), h('b', null, chat.name))))
+    })),
+    h('ul', { class: 'rows' }, rows.filter(({ chat }) => !chat.pinned).map(({ chat, last, when }) => {
       const { unread } = s.chats[chat.id]
       const open = isOpen(game, s, chat.id)
-      return h('li', { key: chat.id }, h('button', { 'data-do': open ? 'open' : 'pad', 'data-id': chat.id },
+      return h('li', { key: chat.id }, h('button', how(chat),
+        h('span', { class: 'chat-dot' }, unread > 0 && h('i', { class: 'unread', role: 'img', 'aria-label': words.unread(unread) })),
         face(chat),
         h('span', { class: 'chat-main' },
-          h('span', { class: 'chat-name' }, h('b', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.length + 1), chat.pinned && h('span', { role: 'img', 'aria-label': words.pinned }, icon('pin'))),
-          h('span', { class: `preview ${unread ? 'strong' : ''}` }, !open ? words.locked : s.chats[chat.id].typing ? words.typing : last?.text ?? last?.spot ?? (last?.img ? words.picture : words.newChat))),
-        h('span', { class: 'chat-side' },
-          h('span', { class: 'dim' }, when),
-          !open ? icon('lock') : unread > 0 && h('span', { class: 'badge', 'aria-label': words.unread(unread) }, unread))))
+          h('span', { class: 'chat-name' }, h('b', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.length + 1), h('span', { class: 'chat-when' }, when, icon(open ? 'next' : 'lock'))),
+          h('span', { class: 'preview' }, !open ? words.locked : s.chats[chat.id].typing ? words.typing : last?.text ?? last?.spot ?? (last?.img ? words.picture : words.newChat)))))
     })))
 }
 
@@ -297,25 +337,29 @@ function chatRoom(app, chat) {
   const asked = choices(game, s).filter((c) => c.chat === chat.id && c.options.length)
   const free = canType(game, s, chat.id)
   return h('div', { class: `room ${chat.accent ? 'accented' : ''}` },
-    h('header', { class: 'app-head small' }, h('h1', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.join(', '))),
+    nav(app, words.apps.messages, h('div', { class: 'nav-face' }, face(chat), h('h1', null, chat.name), isGroup(chat) && h('span', { class: 'dim' }, chat.with.join(', ')))),
     h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'data-stick': chat.id, tabindex: '0' },
       all.map((m, i) => {
-        if (m.mid !== undefined) return h('p', { class: 'mid', key: `m${i}` }, m.mid)
+        // 날짜 줄 바로 뒤의 말이면 그 말의 시각을 날짜 옆에 붙인다
+        const after = all[i + 1]?.clock
+        if (m.mid !== undefined) return h('p', { class: 'mid', key: `m${i}` }, m.mid, after && after !== all[i - 1]?.clock && !m.mid.includes(after) && ` ${after}`)
         const joined = (other) => other && other.from === m.from && other.clock === m.clock && other.mid === undefined
         const last = !joined(all[i + 1])
+        // 시각은 말풍선마다 적지 않고, 바뀔 때 가운데에 한 번 적는다
+        const before = all[i - 1]
+        const stamp = m.clock && before?.mid === undefined && before?.clock !== m.clock
         const mine = m.from === 'me'
-        return h('div', { class: `message ${mine ? 'mine' : ''} ${joined(all[i - 1]) ? '' : 'first'} ${m.t !== undefined && now - m.t < 400 ? 'new' : ''}`, key: `m${i}` },
+        return [stamp && h('p', { class: 'mid', key: `at${i}` }, m.clock), h('div', { class: `message ${last ? 'last' : ''} ${mine ? 'mine' : ''} ${joined(all[i - 1]) ? '' : 'first'} ${m.t !== undefined && now - m.t < 400 ? 'new' : ''}`, key: `m${i}` },
           !mine && chat.with.length > 1 && !joined(all[i - 1]) && h('span', { class: 'speaker' }, m.from),
-          h('div', { class: 'line' },
+          h('div', { class: `line ${words.sentMark === '1' ? '' : 'under'}` },
             m.img ? h('figure', { class: 'bubble picture' }, img(m.img, m.alt), m.text && h('figcaption', null, m.text))
               : m.spot ? h('button', { class: 'bubble spot', 'data-do': 'open', 'data-id': `map/${m.spot}` }, icon('place'), m.spot)
                 : h('p', { class: 'bubble' }, lines(m.text)),
             h('span', { class: 'meta' },
               m.unseen && (words.sentMark === '1' || !all[i + 1]?.unseen) && h('span', { class: 'one', 'aria-label': words.notReadYet }, words.sentMark),
-              fading.has(i) && h('span', { class: 'one fading', 'aria-hidden': 'true' }, words.newMark),
-              last && m.clock && h('span', null, m.clock))))
+              fading.has(i) && h('span', { class: 'one fading', 'aria-hidden': 'true' }, words.newMark))))]
       }),
-      room.typing && h('div', { class: 'message first', key: 'typing' },
+      room.typing && h('div', { class: 'message first last', key: 'typing' },
         chat.with.length > 1 && h('span', { class: 'speaker' }, room.typing),
         h('p', { class: 'bubble typing', 'aria-label': words.typingBy(room.typing) }, dots()))),
     h('div', { class: 'reply' },
@@ -331,11 +375,13 @@ function callLog(app, path, { items }) {
   const today = shortDay(story.lang, clock(s))
   const live = s.calls.map((call, i) => ({ id: `live${i}`, name: call.from, kind: call.kind, when: shortDay(story.lang, call.at) === today ? time(call.at) : `${shortDay(story.lang, call.at)} ${time(call.at)}`, length: call.ms ? `${Math.floor(call.ms / 60000)}:${String(Math.floor(call.ms / 1000) % 60).padStart(2, '0')}` : '' })).reverse()
   const row = (call) => [
-    h('span', { class: 'call-kind', role: 'img', 'aria-label': words.calls[call.kind] }, icon(call.kind)),
-    h('span', { class: 'call-name' }, call.name),
-    h('span', { class: 'dim' }, [call.when, call.length].filter(Boolean).join(' · ')),
+    h('span', { class: 'face', 'aria-hidden': 'true' }, [...call.name][0]),
+    h('span', { class: 'call-main' },
+      h('span', { class: 'call-name' }, call.name),
+      h('span', { class: 'dim call-kind' }, icon(call.kind), [words.calls[call.kind], call.length].filter(Boolean).join(' · '))),
+    h('span', { class: 'dim call-when' }, call.when),
   ]
-  return h('div', { class: 'calls' }, title(words.apps.phone),
+  return h('div', { class: 'calls' }, path !== 'phone' && nav(app, words.recents), title(words.recents),
     h('ol', null,
       live.map((call) => h('li', { key: call.id, class: call.kind }, h('div', { class: 'call-row' }, row(call)))),
       visible(app, items).map((call) => {
@@ -361,15 +407,16 @@ function calendar(app, path, { items }) {
   const { s, ui, words, story } = app
   const now = clock(s)
   const today = parts(now)
-  const picked = app.game.items.get(path)
+  const picked = path === 'calendar' ? null : app.game.items.get(path)
   const { y, m } = ui.month ?? (picked?.at !== undefined ? parts(picked.at) : today)
   const events = visible(app, items).filter((e) => parts(e.at).y === y && parts(e.at).m === m).sort((a, b) => a.at - b.at)
   const first = parts(Date.UTC(y, m, 1) / 60000).w
   const days = parts(Date.UTC(y, m + 1, 0) / 60000).d
   const cells = Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, i) => i - first + 1)
   return h('div', { class: 'calendar-app' },
+    picked && nav(app, words.apps.calendar),
     h('header', { class: 'month-head' },
-      h('h1', null, h('span', { class: 'month-number' }, monthName(story.lang, m)), h('span', { class: 'dim' }, y)),
+      h('h1', null, h('span', { class: 'month-number' }, monthName(story.lang, m)), h('span', { class: 'month-year' }, yearName(story.lang, y))),
       h('button', { class: 'icon-button', 'data-do': 'month', 'data-by': '-1', 'aria-label': words.prevMonth }, icon('back')),
       h('button', { class: 'icon-button', 'data-do': 'month', 'data-by': '1', 'aria-label': words.nextMonth }, icon('next'))),
     h('div', { class: 'grid', 'data-month': `${y}-${m + 1}` },
@@ -378,7 +425,7 @@ function calendar(app, path, { items }) {
         if (d < 1 || d > days) return h('span', { class: 'cell' })
         const here = events.filter((e) => parts(e.at).d === d)
         const isToday = today.y === y && today.m === m && today.d === d
-        const kids = [h('span', { class: `date ${isToday ? 'today' : ''}`, 'aria-label': isToday ? `${words.today} ${d}` : undefined }, d), here.slice(0, 2).map((e) => h('span', { class: 'chip' }, e.name)), here.length > 2 && h('span', { class: 'chip' }, `+${here.length - 2}`)]
+        const kids = [h('span', { class: `date ${isToday ? 'today' : ''}`, 'aria-label': isToday ? `${words.today} ${d}` : undefined }, d), here.length > 0 && h('span', { class: 'marks' }, here.slice(0, 3).map(() => h('i')))]
         return here.length
           ? h('button', { class: `cell has ${here.some((e) => e.id === path) ? 'picked' : ''}`, 'data-do': 'open', 'data-id': here[0].id }, kids)
           : h('span', { class: 'cell' }, kids)
@@ -390,8 +437,9 @@ function calendar(app, path, { items }) {
         const hasPin = e.spot && app.game.items.has(`map/${e.spot}`) && isShown(app.game, s, `map/${e.spot}`)
         return h('li', { key: e.id, class: open ? 'open' : '' },
           h('button', { 'data-do': 'open', 'data-id': e.id, 'aria-expanded': String(open) },
-            h('span', { class: 'agenda-day' }, parts(e.at).d),
-            h('span', null, h('b', null, e.name), h('span', { class: 'dim' }, [e.allDay ? words.allDay : time(e.at), e.spot !== e.name && e.spot].filter(Boolean).join(' · ')))),
+            h('span', { class: 'agenda-day' }, shortDay(story.lang, e.at)),
+            h('span', { class: 'agenda-main' }, h('b', null, e.name), e.spot && e.spot !== e.name && h('span', { class: 'dim' }, e.spot)),
+            h('span', { class: 'dim' }, e.allDay ? words.allDay : time(e.at))),
           open && h('div', { class: 'agenda-body' }, prose(app, e), hasPin && h('button', { class: 'text-button', 'data-do': 'open', 'data-id': `map/${e.spot}` }, icon('place'), words.seeOnMap)))
       })))
 }
@@ -412,53 +460,59 @@ function albums(app, items) {
 function album(app, one) {
   if (!isOpen(app.game, app.s, one.id)) return gate(app, one.id, one.name)
   return h('div', { class: 'album' },
-    h('header', { class: 'app-head small' }, h('h1', null, one.name), h('span', { class: 'dim' }, one.date ?? app.words.photoCount(visible(app, one.photos).length))),
+    nav(app, app.words.apps.photos),
+    title(one.name, h('span', { class: 'dim' }, one.date ?? app.words.photoCount(visible(app, one.photos).length))),
     h('ul', { class: 'tiles' }, visible(app, one.photos).map((p) =>
       h('li', { key: p.id }, h('button', { 'data-do': 'open', 'data-id': p.id }, img(p.file, p.name, { loading: 'lazy' }))))))
 }
 
 function photo(app, one) {
-  const { words, game } = app
-  const list = visible(app, game.items.get(one.album).photos)
-  const at = list.indexOf(one)
-  const step = (by, name, label) => h('button', { class: 'icon-button', 'data-do': 'open', 'data-id': list[at + by]?.id, 'aria-label': label, disabled: !list[at + by] }, icon(name))
+  const { game } = app
+  const { name, photos } = game.items.get(one.album)
+  const list = visible(app, photos)
   return h('div', { class: 'viewer' },
+    nav(app, name, h('h1', null, one.name)),
     h('div', { class: 'frame', key: one.id }, img(one.file, one.name)),
-    h('div', { class: 'viewer-text' }, h('h1', null, one.name), one.text && h('p', null, one.text), prose(app, one)),
-    h('div', { class: 'viewer-foot' }, step(-1, 'back', words.prev), h('span', { class: 'dim' }, `${at + 1} / ${list.length}`), step(1, 'next', words.next)))
+    h('div', { class: 'viewer-text' }, one.text && h('p', null, one.text), prose(app, one)),
+    h('ul', { class: 'strip' }, list.map((p) => h('li', { key: p.id }, h('button', { 'data-do': 'open', 'data-id': p.id, 'aria-label': p.name, 'aria-current': p === one ? 'true' : undefined }, img(p.file, ''))))))
 }
 
+/** 목록에 보일 첫 줄 */
 const opening = (app, item) => {
-  const flat = (body) => body.flatMap((step) => (step.k === 'if' ? flat(branchOf(app.s, step)) : step.k === 'button' || step.k === 'image' || !step.text ? [] : [step]))
-  return flat(item.body ?? []).slice(0, 5).map((step) => (step.k === 'check' ? h('span', { class: `mini-check ${step.done ? 'done' : ''}` }, step.text) : h('span', null, step.text)))
+  const flat = (body) => body.flatMap((step) => (step.k === 'if' ? flat(branchOf(app.s, step)) : step.k === 'button' || step.k === 'image' || !step.text ? [] : [step.text]))
+  return flat(item.body ?? [])[0] ?? ''
 }
 
 function noteList(app, items) {
-  const { words, game, s } = app
+  const { words } = app
   const notes = visible(app, items)
-  const kept = notes.filter((n) => n.deleted === undefined).sort((a, b) => Number(b.pinned) - Number(a.pinned))
+  const kept = notes.filter((n) => n.deleted === undefined)
   const deleted = notes.length - kept.length
-  return h('div', { class: 'note-list' }, title(words.apps.notes, h('span', { class: 'dim' }, words.notesCount(kept.length))),
-    h('ul', { class: 'papers' }, kept.map((one) => paper(app, one))),
-    deleted > 0 && h('button', { class: 'trash-row', 'data-do': 'go', 'data-id': 'notes/~deleted' }, icon('trash'), words.deleted, h('span', { class: 'dim' }, deleted)))
+  const pinned = kept.filter((n) => n.pinned), rest = kept.filter((n) => !n.pinned)
+  return h('div', { class: 'note-list' }, title(words.apps.notes),
+    pinned.length > 0 && [h('h2', { class: 'group-name' }, words.pinned), h('ul', { class: 'papers' }, pinned.map((one) => paper(app, one)))],
+    rest.length > 0 && [pinned.length > 0 && h('h2', { class: 'group-name' }, words.apps.notes), h('ul', { class: 'papers' }, rest.map((one) => paper(app, one)))],
+    deleted > 0 && h('div', { class: 'papers' }, h('button', { class: 'trash-row', 'data-do': 'go', 'data-id': 'notes/~deleted' }, icon('trash'), words.deleted, h('span', { class: 'dim' }, deleted), icon('next'))),
+    h('p', { class: 'total' }, words.notesTotal(kept.length)))
 }
 
 function paper(app, one) {
   const open = isOpen(app.game, app.s, one.id)
+  const day = one.deleted !== undefined ? app.words.deletedOn(one.deleted) : one.date
   return h('li', { key: one.id }, h('button', { class: 'paper', 'data-do': open ? 'open' : 'pad', 'data-id': one.id },
-    h('b', null, one.name, one.pinned && icon('pin')),
-    open ? opening(app, one) : h('span', { class: 'paper-lock' }, icon('lock'), app.words.locked),
-    (one.deleted ?? one.date) && h('span', { class: 'paper-date' }, one.deleted !== undefined ? app.words.deletedOn(one.deleted) : one.date)))
+    h('b', null, one.name),
+    h('span', { class: 'paper-line' }, !open && icon('lock'), day && h('span', { class: 'paper-date' }, day), h('span', { class: 'dim' }, open ? opening(app, one) : app.words.locked))))
 }
 
 function deletedNotes(app, items) {
-  return h('div', { class: 'note-list deleted' }, title(app.words.deleted),
+  return h('div', { class: 'note-list deleted' }, nav(app, app.words.apps.notes), title(app.words.deleted),
     h('ul', { class: 'papers' }, visible(app, items).filter((n) => n.deleted !== undefined).map((one) => paper(app, one))))
 }
 
 function note(app, one) {
   if (!isOpen(app.game, app.s, one.id)) return gate(app, one.id, one.name)
   return h('article', { class: `note ${one.deleted !== undefined ? 'torn' : ''}` },
+    nav(app, one.deleted !== undefined ? app.words.deleted : app.words.apps.notes),
     h('p', { class: 'note-date' }, one.deleted !== undefined ? app.words.deletedOn(one.deleted) : one.date),
     h('h1', null, one.name),
     prose(app, one))
@@ -474,8 +528,8 @@ function map(app, path, own) {
       pins.map((p) => h('button', { key: p.id, class: `pin ${p === picked ? 'picked' : ''} ${p.x > 62 ? 'left' : ''}`, style: `left:${p.x}%;top:${p.y}%`, 'data-do': 'open', 'data-id': p.id }, icon('place'), h('span', null, p.name)))),
     h('div', { class: 'place' },
       picked
-        ? [h('h2', null, picked.name), prose(app, picked)]
-        : [h('h2', null, words.places), h('p', { class: 'dim' }, pins.map((p) => p.name).join(', '))]))
+        ? [h('div', { class: 'place-head' }, h('h2', null, picked.name), h('button', { class: 'round-close', 'data-do': 'back', 'aria-label': words.close }, icon('close'))), prose(app, picked)]
+        : [h('h2', null, words.places), h('ul', { class: 'places' }, pins.map((p) => h('li', { key: p.id }, h('button', { 'data-do': 'open', 'data-id': p.id }, h('span', { class: 'place-dot' }, icon('place')), p.name))))]))
 }
 
 /** 직접 그린 지도가 없을 때 쓰는 거리. 제목에서 만들어서 작품마다 다르고 늘 같다. */
@@ -509,8 +563,8 @@ function callScreen(app) {
     h('div', { class: 'voices', 'aria-live': 'polite', 'data-stick': 'call' }, said.map((line, i) => h('p', { key: `v${i}`, class: `letter ${line.from === 'me' ? 'mine' : ''} ${i === said.length - 1 ? 'latest' : ''}` }, line.text))),
     asked.map(optionButtons),
     h('div', { class: 'call-buttons' }, active
-      ? h('button', { 'data-do': 'hangup' }, icon('hangup'), words.hangup)
-      : [h('button', { 'data-do': 'decline' }, icon('hangup'), words.decline), h('button', { class: 'main', 'data-do': 'answer' }, icon('phone'), words.answer)]))
+      ? h('button', { class: 'red', 'data-do': 'hangup' }, h('i', null, icon('hangup')), words.hangup)
+      : [h('button', { class: 'red', 'data-do': 'decline' }, h('i', null, icon('hangup')), words.decline), h('button', { class: 'green', 'data-do': 'answer' }, h('i', null, icon('phone')), words.answer)]))
 }
 
 // ── 엔딩, 도감, 메뉴 ──
@@ -582,6 +636,6 @@ function sheet(app) {
   const { ui, words } = app
   const names = { menu: words.menu, code: words.enterCode, gallery: words.gallery, card: words.card }
   return h('section', { class: 'sheet', key: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': names[ui.sheet] },
-    h('header', { class: 'app-head small' }, h('h2', null, names[ui.sheet]), h('button', { class: 'icon-button', 'data-do': 'close-sheet', 'aria-label': words.close }, icon('close'))),
+    h('header', { class: 'sheet-head' }, h('h2', null, names[ui.sheet]), h('button', { class: 'round-close', 'data-do': 'close-sheet', 'aria-label': words.close }, icon('close'))),
     h('div', { class: 'sheet-body', key: ui.sheet }, SHEETS[ui.sheet](app)))
 }

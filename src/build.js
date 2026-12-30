@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from './parse.js'
-import { appThemes, variables } from './theme.js'
+import { appThemes, isStock, variables } from './theme.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -64,7 +64,7 @@ export function page(stories, theme, options = {}) {
     ...(options.url ? [['property', 'og:url', options.url], ...(story.cover ? [['property', 'og:image', absolute(story.cover)]] : [])] : []),
   ]
   return `<!doctype html>
-<html lang="${story.lang}">
+<html lang="${story.lang}"${isStock(theme) ? ' class="stock"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

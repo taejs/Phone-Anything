@@ -234,29 +234,28 @@ Put `story.ko.md` and `story.en.md` side by side and one site offers both langua
 
 ```json
 {
-  "name": "Default",
   "color": {
-    "background": "#eceee8",
-    "surface": "#f8f9f5",
-    "text": "#1c2420",
-    "muted": "#59635c",
-    "line": "#cdd3c9",
-    "accent": "#0b6448",
+    "background": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#000000",
+    "muted": "#6c6c72",
+    "line": "#d1d1d6",
+    "accent": "#0070eb",
     "accentText": "#ffffff",
-    "bubble": "#d5ddcf",
-    "bubbleText": "#1c2420"
+    "bubble": "#0070eb",
+    "bubbleText": "#ffffff"
   },
   "font": {
-    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
-    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+    "ui": "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Pretendard, 'Noto Sans KR', system-ui, sans-serif"
   },
-  "radius": { "control": 8, "bubble": 14, "card": 3 },
+  "radius": { "control": 12, "bubble": 18, "card": 12 },
   "space": 8
 }
 ```
 
 - Only `background`, `text` and `accent` are required. Colors you leave out are worked out from these three. Write colors as `#rrggbb`.
-- `surface` is for bars and panels, `muted` for less important text and `line` for dividers. `accent` is used only for unread badges and the one thing to press now. `bubble` is the bubble of messages sent from this phone.
+- The values above are the default theme. It looks like the built-in apps of an iPhone, and each app keeps its own color: red for Calendar, yellow for Notes. Change any color and the whole phone follows your `accent`, app icons included.
+- `surface` is for cards and sheets, `muted` for less important text, `line` for dividers. `accent` is for text you can press, buttons and unread dots. `bubble` is the messages sent from this phone.
 - `font.ui` is for the whole screen. `font.letter` is for notes, captions and endings. To include a font file, add `"files": { "Font name": "fonts/file.woff2" }` inside `font`. Web addresses are not allowed.
 - `radius` goes from 0 to 28 and `space` from 6 to 12, in px. A larger `space` widens the spacing of the whole phone.
 - `check` tells you when the contrast between text and its background is below 4.5:1.

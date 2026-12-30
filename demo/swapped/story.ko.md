@@ -43,7 +43,6 @@ J ♥: 그 담엔 나도 몰라
 ### 솔
 with: 솔, 나
 picture: images/face-me.svg
-accent: yes
 input: yes
 [1월 4일 일요일 23:12]
 나: 도착했어?

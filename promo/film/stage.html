@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <style>
-:root { --night: #1a0f0d; --ink: #2a1a17; --line: #513730; --paper: #f3e7d2; --dim: #bfa58f; --coral: #ef6a54 }
+:root { --night: #000; --ink: #1c1c1e; --line: #3a3a3c; --paper: #fff; --dim: #98989f; --coral: #4da3ff }
 * { box-sizing: border-box; margin: 0; padding: 0 }
-body { width: 100vw; height: 100vh; overflow: hidden; background: var(--night); color: var(--paper); font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif; word-break: keep-all }
-#view { position: absolute; inset: 0 0 190px; overflow: hidden }
-#phone { position: absolute; left: 0; top: 0; width: 366px; height: 746px; transform-origin: 0 0; border: 3px solid var(--line); border-radius: 26px; background: var(--ink); overflow: hidden }
+body { width: 100vw; height: 100vh; overflow: hidden; background: var(--night); color: var(--paper); font-family: Pretendard, 'Apple SD Gothic Neo', system-ui, sans-serif; letter-spacing: -.02em; word-break: keep-all }
+#view { position: absolute; inset: 0 0 190px; overflow: hidden; background: #d9dbe1 }
+#phone { position: absolute; left: 0; top: 0; width: 366px; height: 746px; transform-origin: 0 0; border: 3px solid #56565b; border-radius: 44px; background: var(--ink); overflow: hidden }
 #phone iframe { display: block; width: 360px; height: 740px; border: 0 }
-#finger { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid rgb(243 231 210 / .95); background: rgb(243 231 210 / .4); box-shadow: 0 0 0 1px rgb(42 26 23 / .5); opacity: 0; pointer-events: none; z-index: 5 }
+#finger { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .95); background: rgb(120 120 128 / .45); box-shadow: 0 1px 5px rgb(0 0 0 / .4); opacity: 0; pointer-events: none; z-index: 5 }
 #band { position: absolute; inset: 890px 0 0; background: var(--paper); color: var(--ink) }
 #caption { position: absolute; left: 48px; right: 48px; top: 20px; height: 122px; display: flex; flex-direction: column; justify-content: center; font-size: 50px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; white-space: pre-line }
-#small { position: absolute; left: 48px; bottom: 12px; font-size: 22px; color: #6d5146 }
+#small { position: absolute; left: 48px; bottom: 12px; font-size: 22px; color: #6c6c72 }
 #code { position: absolute; left: 0; top: 0; width: 552px; height: 890px; padding: 44px 0 0 34px; background: var(--ink); border-right: 3px solid var(--line); display: none }
 #code h2 { font-size: 27px; font-weight: 700; color: var(--dim); margin: 0 0 22px 52px }
 #code p { display: flex; height: 57px; align-items: center; font-size: 35px; white-space: pre; letter-spacing: -.01em; border-radius: 0 }
-#code p i { width: 52px; flex: none; font-size: 21px; font-style: normal; color: #8d7263; font-variant-numeric: tabular-nums }
+#code p i { width: 52px; flex: none; font-size: 21px; font-style: normal; color: #8e8e93; font-variant-numeric: tabular-nums }
 #code.wide p { font-size: 28px }
-#code p.on { background: #5b3b32 }
+#code p.on { background: #0a4a8f }
 #code b { color: var(--coral); font-weight: 700 }
 #code u { color: var(--dim); text-decoration: none }
 #chip { position: absolute; left: 34px; top: 34px; padding: 18px 26px 20px; background: var(--ink); border: 3px solid var(--line); font-size: 34px; line-height: 1.45; white-space: pre; display: none; z-index: 6 }

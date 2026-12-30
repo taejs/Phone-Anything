@@ -28,7 +28,7 @@ for (const lang of ['ko', 'en']) {
   await page.evaluate((code) => window['lorephone'].load(code), seen)
   for (let i = 0; i < 600 && !(await page.locator('.options').count()); i++) await advance(100)
   await page.waitForTimeout(600)
-  await page.screenshot({ path: path.join(assets, `chat.${lang}.png`), clip: { x: 0, y: 330, width: 360, height: 362 } })
+  await page.screenshot({ path: path.join(assets, `chat.${lang}.png`), clip: { x: 0, y: 350, width: 360, height: 362 } })
 
   // 앱마다 한 장씩 찍어 나란히 놓는다
   const inside = ko
