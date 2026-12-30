@@ -157,9 +157,15 @@ call Payphone
 battery 12%
 time 20:50 The library is about to close
 Sua: hey, did you find out what's going on with Nuri?
+if nosy >= 2
+  Sua: you're slow to answer. you saw something
 > Ask Nuri yourself
   Sua: ...okay. I will
   ending The window seat
+if trust >= 2
+  > Nuri isn't avoiding you. Give it a few days
+    Sua: okay. I'll trust you on that
+    ending The window seat
 if open Scarf
   > Nuri is knitting a scarf
     ending Spoiler
