@@ -23,6 +23,8 @@
 | 미안할 때 | 바로 사과한다 / 딴 얘기를 한다 / 사진을 보낸다 |
 | 화날 때 | 말이 짧아진다 / 존댓말이 된다 / 길게 쓴다 |
 
+영어는 웃음(`ha` / `lol` / `HAHA` / 안 웃음), 대문자(모두 소문자 / 문장 첫 글자만 / 흥분하면 전부 대문자), 물음표(생략 / `??`), 마침표(없음 / 늘 찍음), 줄임말(`u`, `rn`을 씀 / 한 번도 안 씀)로 나눈다.
+
 말버릇은 인물마다 두 개만 꾸준히 지킨다. 모든 줄에 넣으면 흉내가 된다. 중요한 순간에 한 번 어기면 그것이 신호다. 늘 ㅋㅋ를 붙이던 사람이 "응."이라고 보낸다.
 
 ## AI가 쓴 티가 나는 말
@@ -107,6 +109,19 @@ Jay: nvm
 Jay: ok so your plant is still alive. thought you should know
 ```
 
+영어, 다정한 말을 못 하는 사람과 마침표를 찍는 사람.
+
+```
+Bad
+Joss: I really appreciate you being there for me during this difficult time.
+Pell: Unfortunately, we are unable to extend your rental period.
+
+Good
+Joss: slept through twice this week
+Joss: if i go quiet shout at me
+Pell: Three weeks. Nobody gets longer than three weeks.
+```
+
 ## 플레이어가 고르는 말
 
 - 선택지도 톡이다. 15자를 넘기지 않고, 고른 글이 그대로 나간다는 것을 잊지 않는다.
@@ -122,7 +137,9 @@ Jay: ok so your plant is still alive. thought you should know
 원고를 끝낸 뒤 한 줄씩 한다.
 
 1. 이름을 가리고 아무 데나 열 줄을 읽는다. 누구인지 모르겠으면 말버릇을 더한다.
-2. 30자가 넘는 말풍선을 모두 찾아 나누거나 줄인다. 남길 것은 세 개 이하. 눈으로 세지 않는다: `grep -nE '^ *[^#:/-]{1,12}: .{30,}' story.md`
+2. 30자가 넘는 말풍선을 모두 찾아 나누거나 줄인다. 중심 인물의 것은 세 개 이하만 남긴다. 가게나 택배의 안내 문자는 길어도 된다. 눈으로 세지 않는다.
+   - 한국어: `grep -nE '^ *[^#:/-]{1,12}: .{30,}' story.md`
+   - 영어(12낱말부터): `grep -nE '^ *[^#:/-]{1,14}: ([^ ]+ +){11}' story.md`
 3. 설명하는 대사를 찾아 지운다. 지워도 이야기가 이어지면 그대로 둔다.
 4. 대화방마다 마지막 줄을 지워 본다. 대개 더 낫다.
 5. 위의 표에 있는 말투가 남아 있으면 고친다.
