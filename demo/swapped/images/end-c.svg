@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+<rect x="0" y="0" width="800" height="600" fill="#472d26"/>
+<rect x="90" y="0" width="620" height="356" fill="#b98f70"/>
+<path d="M90 230C240 200 420 236 710 180V356H90Z" fill="#d8c1a3"/>
+<g transform="translate(560 92) rotate(68) scale(.62)"><path d="M0-34C5-34 7-26 7-18V-8L34 10V17L7 9V24L15 31V36L0 32L-15 36V31L-7 24V9L-34 17V10L-7-8V-18C-7-26-5-34 0-34Z" fill="#f3e7d2"/></g>
+<path d="M528 104C420 146 300 164 150 170" fill="none" stroke="#f3e7d2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 15"/>
+<path d="M90 356V300H150V270H214V318H280V284H330V330H420V292H486V322H560V274H620V310H710V356Z" fill="#5b3b32"/>
+<path d="M90 0V356H710V0M400 0V356" fill="none" stroke="#2a1a17" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="372" width="800" height="228" fill="#5b3b32"/>
+<rect x="0" y="372" width="800" height="14" fill="#6d483d"/>
+<path d="M128 398H222L212 492H138Z" fill="#f3e7d2"/>
+<path d="M128 398H222L220 414H130Z" fill="#2a1a17"/>
+<path d="M222 418c32-4 32 44-4 44" fill="none" stroke="#f3e7d2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M110 498C150 514 214 514 248 498L212 490H138Z" fill="#472d26"/>
+<path d="M318 580L352 404C354 394 362 390 370 390H592C600 390 606 396 608 404L650 580C652 594 644 600 634 600H334C322 600 316 592 318 580Z" fill="#2a1a17"/>
+<path d="M346 578L376 416C377 410 380 408 386 408H578C584 408 587 411 588 416L622 578Z" fill="#f3e7d2"/>
+<path d="M470 474H566C574 474 578 478 580 484L588 516C590 526 584 532 576 532H470C462 532 456 526 457 518L460 484C461 478 464 474 470 474Z" fill="#ef6a54"/>
+<path d="M434.5 495.1Q434.8 495 435.3 495L440 495Q440.3 495 440.5 495.2Q440.6 495.4 440.6 495.6L440.6 529.4Q440.6 529.6 440.5 529.8Q440.3 530 440 530L435.4 530Q435.2 530 435 529.8Q434.8 529.6 434.8 529.4L434.8 501.2Q434.8 501.1 434.8 501Q434.7 500.9 434.6 500.9L430.5 501.8L430.3 501.8Q429.8 501.8 429.8 501.2L429.6 497.9Q429.6 497.4 430 497.1" fill="#ef6a54"/>
+<path d="M480 494H556M480 512H530" fill="none" stroke="#2a1a17" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M392 436H470L468 452H389Z" fill="#d8c1a3"/>
+</svg>
