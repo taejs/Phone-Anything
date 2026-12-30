@@ -1,0 +1,16 @@
+{
+  "name": "골판지",
+  "color": {
+    "background": "#f3f0ea",
+    "surface": "#fcfaf6",
+    "text": "#26221d",
+    "muted": "#645c52",
+    "line": "#d8d1c5",
+    "accent": "#2f5d50",
+    "accentText": "#ffffff",
+    "bubble": "#e2dbcf",
+    "bubbleText": "#26221d"
+  },
+  "radius": { "control": 10, "bubble": 14, "card": 4 },
+  "space": 8
+}

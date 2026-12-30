@@ -1,0 +1,20 @@
+{
+  "name": "문방구",
+  "color": {
+    "background": "#fbf4f1",
+    "surface": "#ffffff",
+    "text": "#3a2529",
+    "muted": "#7d5c62",
+    "line": "#ecd5d3",
+    "accent": "#c42e56",
+    "accentText": "#ffffff",
+    "bubble": "#fbd3d3",
+    "bubbleText": "#3a2529"
+  },
+  "font": {
+    "ui": "'Gowun Dodum', Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
+    "letter": "'Gowun Dodum', 'Nanum Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
+  },
+  "radius": { "control": 20, "bubble": 20, "card": 14 },
+  "space": 10
+}
