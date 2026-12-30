@@ -27,6 +27,13 @@ test('모든 엔딩에 닿으면 가는 길을 준다. 그 길은 다시 해도 
   assert.deepEqual(result.ends.get(1)().route.map(([, a]) => a), [{ do: 'open', id: 'notes/달력 메모' }, { do: 'unlock', id: 'notes/일기' }])
 })
 
+test('가는 길에는 그때 할 수 있는 행동만 있다. 잠긴 앨범 속 단서를 보려면 앨범부터 푼다', () => {
+  const album = '## photos\n### 상자\ncode: 1234\nhint: 넷\n![쪽지](images/a.png) 0418\n'
+  const { result } = check(CHAT + album + NOTES.replace('clue: 달력 메모', 'clue: 쪽지') + BOTH)
+  const { route } = result.ends.get(1)()
+  assert.deepEqual(route.map(([, a]) => `${a.do} ${a.id}`), ['unlock photos/상자', 'open photos/쪽지', 'unlock notes/일기'])
+})
+
 test('닿을 수 없는 엔딩과 쓰지 않은 엔딩은 오류다', () => {
   const { codes, found } = check(`${CHAT}## when read 수아 and not open 수아\nending 끝\n## when open 수아\n수아: 응\n`)
   assert.ok(codes.includes('error endingUnreachable'))

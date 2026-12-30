@@ -117,7 +117,7 @@ I'm not avoiding you.
 |---|---|---|
 | `code` | `lock`, apps, chats, albums, notes | The passcode. Digits bring up a number pad, letters bring up a text field |
 | `hint` | Anything with a `code`, endings | The hint shown at the passcode or in the list of endings |
-| `clue` | Anything with a `code` | Where the answer can be found. Never shown on screen. `check` uses it to make sure the chain of clues is not broken |
+| `clue` | Anything with a `code` | Where the answer can be found. Never shown on screen. `check` uses it to make sure the chain of clues is not broken. Separate several places with commas |
 | `show` | Apps, `###` headings, `-` lines (indented) | Appears once the condition is true. See the table of conditions below |
 | `theme` | Apps | A theme file for this app only (`themes/yellow.json`). It colors the app, its icon on the home screen and its notifications. Without it, the app follows the `theme.json` of the phone |
 | `picture` | `lock`, `home`, `map`, chats, endings | Wallpaper, map, profile picture or illustration |
@@ -174,7 +174,7 @@ else
 | `typing Sua 4s` | Shows the typing dots for 4 seconds, then they go away |
 | `call name` | The phone rings. Write what follows below `> answer` and `> decline`. After 25 seconds without an answer it counts as `decline`. If the player hangs up during the call, the rest of the lines below `> answer` are skipped |
 | `trust +1`, `-1`, `= 0` | Changes a number from `stats` |
-| `time 02:10 text` | Moves the story to the next 02:10. The text appears on the screen in between. A date works too (`time 2026-05-01 09:00`). `time +20m` moves the clock without a word |
+| `time 02:10 text` | Moves the story to the next 02:10. The text appears on the screen in between. A date works too (`time 2026-05-01 09:00`). `time +20m` moves the clock without a word. The screen in between also shows the date, but no date line is added to the chats. Write one if you need it, like `[Thursday, March 5]` |
 | `battery 11%` | Changes the battery |
 | `unlock name` | Opens a lock without the passcode. For the phone itself, write only `unlock` |
 | `if condition`, `else if condition`, `else` | Only the matching part happens |
@@ -198,11 +198,11 @@ A choice starts with `>`. When the player picks it, its text is sent as a messag
 |---|---|
 | `start` | The story begins |
 | `unlock` / `unlock Hidden album` | The phone was unlocked / that lock was opened |
-| `open To do` | That chat, note, photo, calendar entry, place or call was opened. Apps work too, as in `open map` |
+| `open To do` | That chat, note, photo, calendar entry, place or call was opened. Apps work too, as in `open map`. A photo counts only when the photo itself is opened, not just its album |
 | `read Sua` | The unread messages in that chat were read. This includes messages that arrive during the story |
 | `said I did` | That choice or button was picked. For `> (in parentheses)`, leave the parentheses out |
 | `typed scarf, birthday` | The player typed a message with one of those words in it |
-| `answer Payphone` / `decline Payphone` | That call was answered / not answered |
+| `answer Payphone` / `decline Payphone` | That call was answered / not answered. If the player answers and then hangs up, it is still `answer` |
 | `trust >= 2` | Compares a number: `>=` `<=` `>` `<` `=` |
 
 If two apps have something with the same name, put the app in front, as in `open notes/Sua`. A call is always `phone/name`. Put a name in quotes if it has `and` or `or` in it.

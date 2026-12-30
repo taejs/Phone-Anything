@@ -243,9 +243,20 @@ const effort = (/** @type {Route} */ route) => route.reduce((sum, [, a]) => sum 
 /** 비밀번호는 단서를 본 뒤에만 푼다. */
 const isFair = (game, route) => route.every(([, a], i) => a.do !== 'unlock' || (game.items.get(a.id)?.clue ?? []).every((id) => route.slice(0, i).some(([, b]) => b.do === 'open' && seenWith(game, b.id).includes(id))))
 
+/** 길을 그대로 따라간 끝. 그때 할 수 없는 행동이 섞여 있으면 사람이 따라갈 수 없는 길이므로 null이다. @param {Route} route */
+function follow(game, route, until) {
+  let s = begin(game)
+  for (const [t, action] of route) {
+    const before = advance(game, s, t - s.t)
+    s = act(game, before, action)
+    if (s === before) return null
+  }
+  return advance(game, s, until - s.t)
+}
+
 /** 없어도 같은 엔딩에 닿는 행동을 덜어 내고, 할 수 있게 되는 대로 하도록 시간을 당긴다. @param {Route} route @returns {{route: Route, ms: number}} */
 export function shorten(game, route, ending, until) {
-  const ends = (r, t) => isFair(game, r) && replay(game, r, t).ending === ending
+  const ends = (r, t) => isFair(game, r) && follow(game, r, t)?.ending === ending
   let best = route
   for (let i = best.length - 1; i >= 0; i--) {
     const without = best.filter((_, j) => j !== i)

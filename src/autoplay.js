@@ -26,6 +26,13 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   const read = (/** @type {string} */ what) => page.evaluate(`(() => { const p = window.lorephone, s = p.state; return ${what} })()`)
   const flow = (ms) => (manual ? page.evaluate((n) => window['lorephone'].advance(n), ms) : page.waitForTimeout(Math.min(ms, 100)))
 
+  /** 이야기 시간이 t가 될 때까지 기다린다. 수동 시계는 넘치지 않게 딱 그때까지만 흘린다. */
+  async function reach(t) {
+    for (let now = await read('p.now'); now < t; now = await read('p.now')) {
+      if ((await read('s.ending')) !== null) throw new Error(`the story ended before ${t} ms`)
+      await flow(Math.min(100, t - now))
+    }
+  }
   /** 조건이 될 때까지 이야기 시간을 흘린다. */
   async function until(what, story = 600000) {
     const limit = (await read('p.now')) + story
@@ -38,11 +45,12 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   /**
    * 누른다. 아직 없거나 전화와 시간 넘김에 가려 있으면, 누를 수 있을 때까지 이야기 시간을 흘린다.
    * 클릭은 경로보다 조금씩 늦어지므로, 누르려는 사이에 전화가 와서 가릴 수도 있다. 그러면 다시 기다린다.
+   * text를 주면 그 글이 적힌 단추일 때만 누른다.
    */
-  async function tap(selector) {
+  async function tap(selector, text = null) {
     const ready = `(() => {
       const el = document.querySelector(${JSON.stringify(selector)})
-      return el !== null && el.closest('[inert]') === null && s.passage === null
+      return el !== null && el.closest('[inert]') === null && s.passage === null && [null, el.textContent].includes(${JSON.stringify(text)})
     })()`
     const target = page.locator(selector).first()
     for (let left = 3; ; left--) {
@@ -112,8 +120,10 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   }, action)
 
   if (await page.locator('[data-do="start"]').count()) await tap('[data-do="start"]')
+  // 앞의 클릭이 경로보다 늦었으면 그 뒤의 이야기도 그만큼 늦게 온다. 남은 행동도 같이 늦춘다.
+  let late = 0
   for (const [index, [t, action]] of route.entries()) {
-    await until(`p.now >= ${t}`)
+    await reach(t + late)
     await until('s.passage === null')
     if (!['choose', 'answer', 'decline', 'hangup'].includes(action.do)) await until('s.call === null')
     await onStep?.(action, index)
@@ -147,13 +157,14 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
           if ((await page.locator('.phone').getAttribute('data-screen')) === 'lock') await tap(`[data-do="reply"][data-id=${q(chat)}]`)
           else await go(chat)
         }
-        await tap(option)
+        await tap(option, action.text)
         break
       }
       default:
         await until(action.do === 'hangup' ? 's.call?.active === true' : 's.call?.active === false')
         await tap(`[data-do="${action.do}"]`)
     }
+    late = Math.max(late, (await read('p.log.at(-1)[0]')) - t)
   }
   // 마지막 행동 뒤에도 한참 기다려야 닿는 엔딩이 있다
   const limit = (await read('p.now')) + 1800000
