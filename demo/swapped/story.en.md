@@ -513,10 +513,16 @@ call J ♥
 if answer J ♥
   J ♥: bottom of the notes app. recently deleted
   J ♥: you didnt hear it from me
+if talk <= 4
+  talk = 5
 
 // The story goes on even if the deleted note is never opened.
 ## when answer J ♥ or decline J ♥
 wait 70s
+talk = 9
+
+// Bringing up the album first, after the call, moves things along.
+## when typed 23B, plane, lisbon, saw the album, opened the album, ticket, back of my head, my back and talk >= 5
 talk = 9
 
 ## when open would it be selfish to ask you to come or talk >= 9
@@ -642,6 +648,13 @@ else
     Sol: i'll leave your phone at your door in the morning
     ending Wrong Guess
 
+## when typed come with you, go with you, i'll go, i'll come, selfish, tell me now, just tell me, just ask me and act = 3
+typing Sol 4s
+Sol: i haven't asked you yet
+Sol: i'm asking you in person
+if lies = 0
+  Sol: i had the whole thing written. i deleted it
+
 ## when typed password, passcode, code, hint
 if not unlock
   Sol: why would i tell you that lol
@@ -668,7 +681,7 @@ picture: images/end-a.svg
 You traded phones back at eight.
 Both of them were at 3%.
 
-On January 18, seat 23B had a name on it.
+On January 18, 23B had a name on it.
 Sol was asleep before takeoff.
 This time you took the picture.
 
@@ -694,8 +707,8 @@ The 1 is still there.
 ## ending Wrong Guess
 hint: Ask before you've seen everything.
 picture: images/end-d.svg
-On the afternoon of January 18, an unknown number sent you a photo.
-It was Sol from behind, walking to the gate. Alone.
+On January 18 an unknown number sent you a photo.
+Sol, walking to the gate. Alone.
 
 “this is Jay. the TWIN.
 if this was because of me i am so so sorry”
