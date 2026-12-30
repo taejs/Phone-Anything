@@ -2,7 +2,7 @@
 
 export const WORDS = {
   ko: {
-    apps: { messages: '메시지', phone: '전화', calendar: '캘린더', photos: '사진', notes: '메모', map: '지도' }, settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
+    apps: { messages: '메시지', phone: '전화', calendar: '캘린더', photos: '사진', notes: '메모', map: '지도', insta: '아웃스타그램', tweets: 'Y', ai: '채찍피티', browser: '사바나' }, settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
     start: '폰 켜기', resume: '이어서 하기', restart: '처음부터', menu: '이야기 메뉴', close: '닫기', back: '뒤로', home: '홈',
     by: (name) => `글 ${name}`, battery: (n) => `배터리 ${n}%`,
     unlock: '잠금 풀기', code: '비밀번호', hint: (text) => `힌트: ${text}`, wrong: '맞지 않아요', erase: '지우기', ok: '확인', locked: '잠겨 있음',
@@ -23,9 +23,15 @@ export const WORDS = {
     enterCode: '코드로 이어서 하기', codeBox: '이어하기 코드 붙여 넣기', load: '불러오기', badCode: '읽을 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인하세요.',
     restartSure: '한 번 더 누르면 처음부터 시작합니다', noStorage: '이 브라우저는 저장을 막고 있어요. 나가기 전에 이어하기 코드를 복사해 두세요.',
     trialEnd: '체험판은 여기까지입니다', writer: '작가 화면', newMessage: '새 메시지',
+    search: '검색', library: '보관함', collections: '모음', albums: '앨범', contacts: '연락처', keypad: '키패드', mobile: '휴대전화', emergency: '응급 상황', todayTab: '오늘',
+    wallpaper: '배경화면', wallpaperHelp: '잠금화면을 길게 눌러도 바꿀 수 있어요.', customize: '사용자화', add: '추가', doneEdit: '완료', fontColor: '서체 및 색상', glass: '글래스', solid: '솔리드', ownPaper: '원래 배경', myPhoto: '내 사진', paper: (n) => `배경 ${n}`, clockSize: '시계 크기', clockFont: (n) => `시계 서체 ${n}`, clockColor: (n) => `시계 색 ${n}`, photoTooBig: '이 사진은 너무 커서 저장하지 못했어요.',
+    posts: '게시물', followers: '팔로워', followingN: '팔로잉', likes: (n) => `좋아요 ${n}개`, allComments: (n) => `댓글 ${n}개 모두 보기`, moreText: '더 보기', myStory: '내 스토리', profile: '프로필', comments: '댓글', addComment: '댓글 달기...', forYou: '추천', following: '팔로잉', post: '게시', postTitle: '게시물', postReply: '답글 게시하기', reposts: '재게시', likesWord: '마음에 들어요', views: '조회수',
+    torch: '손전등', clockApp: '시계', pickOne: '답장을 고르세요',
+    askAi: '무엇이든 물어보세요', newAiChat: '새 채팅', aiNote: '채찍피티는 실수를 할 수 있습니다.',
+    history: '방문 기록', searchOrType: '웹사이트 검색 또는 입력', searched: '검색', favorites: '즐겨찾기', noPage: '이 페이지는 다시 불러올 수 없습니다.',
   },
   en: {
-    apps: { messages: 'Messages', phone: 'Phone', calendar: 'Calendar', photos: 'Photos', notes: 'Notes', map: 'Maps' }, settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
+    apps: { messages: 'Messages', phone: 'Phone', calendar: 'Calendar', photos: 'Photos', notes: 'Notes', map: 'Maps', insta: 'Outstagram', tweets: 'Y', ai: 'ChatGBT', browser: 'Savanna' }, settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
     start: 'Turn on the phone', resume: 'Continue', restart: 'Start over', menu: 'Story menu', close: 'Close', back: 'Back', home: 'Home',
     by: (name) => `By ${name}`, battery: (n) => `Battery ${n}%`,
     unlock: 'Unlock', code: 'Code', hint: (text) => `Hint: ${text}`, wrong: 'That is not it', erase: 'Delete', ok: 'OK', locked: 'Locked',
@@ -46,6 +52,12 @@ export const WORDS = {
     enterCode: 'Continue from a code', codeBox: 'Paste a continue code', load: 'Load', badCode: 'This code cannot be read. Check that you copied all of it.',
     restartSure: 'Press again to start over', noStorage: 'This browser blocks saving. Copy the continue code before you leave.',
     trialEnd: 'This is the end of the trial', writer: 'Writer view', newMessage: 'New message',
+    search: 'Search', library: 'Library', collections: 'Collections', albums: 'Albums', contacts: 'Contacts', keypad: 'Keypad', mobile: 'mobile', emergency: 'Emergency', todayTab: 'Today',
+    wallpaper: 'Wallpaper', wallpaperHelp: 'You can also press and hold the lock screen.', customize: 'Customize', add: 'Add', doneEdit: 'Done', fontColor: 'Font & Color', glass: 'Glass', solid: 'Solid', ownPaper: 'Original', myPhoto: 'My photo', paper: (n) => `Wallpaper ${n}`, clockSize: 'Clock size', clockFont: (n) => `Clock font ${n}`, clockColor: (n) => `Clock color ${n}`, photoTooBig: 'That photo is too big to keep.',
+    posts: 'posts', followers: 'followers', followingN: 'following', likes: (n) => `${n} likes`, allComments: (n) => (n === 1 ? 'View 1 comment' : `View all ${n} comments`), moreText: 'more', myStory: 'Your story', profile: 'Profile', comments: 'Comments', addComment: 'Add a comment...', forYou: 'For you', following: 'Following', post: 'Post', postTitle: 'Post', postReply: 'Post your reply', reposts: 'Reposts', likesWord: 'Likes', views: 'Views',
+    torch: 'Flashlight', clockApp: 'Clock', pickOne: 'Choose a reply',
+    askAi: 'Ask anything', newAiChat: 'New chat', aiNote: 'ChatGBT can make mistakes.',
+    history: 'History', searchOrType: 'Search or enter website', searched: 'Search', favorites: 'Favorites', noPage: 'This page cannot be loaded again.',
   },
 }
 

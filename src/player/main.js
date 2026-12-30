@@ -5,8 +5,10 @@ import { decode, encode, mismatch, translate } from '../save.js'
 import { appThemes, isStock, variables } from '../theme.js'
 import { drawCard } from './card.js'
 import { render } from './dom.js'
+import { PLAIN } from './look.js'
+import { lift, move, pull } from './motion.js'
 import { view } from './views.js'
-import { time, WORDS } from './words.js'
+import { dayName, time, WORDS } from './words.js'
 
 const { stories, dev = false } = /** @type {any} */ (window).LOREPHONE
 const games = stories.map(load)
@@ -55,7 +57,29 @@ let said = ''
 let manual = params.get('clock') === 'manual'
 const ui = {
   on: false, path: null, pad: null, sheet: null, reply: null, month: null, confirm: null,
+  look: null, lookError: false, torch: false,
   speed: Number(params.get('speed')) || kept?.speed || 1, dismissed: -1, copied: null, badCode: false, card: null, canShare: false,
+}
+
+// 잠금화면을 꾸민 것은 이야기가 아니므로 이어하기 코드에 넣지 않고 따로 둔다
+const LOOK = `${KEY} look`
+/** @type {import('./look.js').Look} */
+let look = PLAIN
+try {
+  if (!params.has('fresh')) look = { ...PLAIN, ...JSON.parse(localStorage.getItem(LOOK) ?? '{}') }
+} catch {
+  // 저장한 것을 읽을 수 없으면 원래 모양으로 둔다
+}
+let lookBefore = look
+function dress(change) {
+  look = { ...look, ...change }
+  ui.lookError = false
+  try {
+    localStorage.setItem(LOOK, JSON.stringify(look))
+  } catch {
+    ui.lookError = Boolean(change.photo)
+  }
+  draw()
 }
 
 /** 다른 언어로 저장한 것을 옮긴다. 뼈대가 다르면 도감만 남긴다. */
@@ -87,7 +111,7 @@ function stillThere(path) {
   const game = games[language]
   const [app] = (path ?? '').split('/')
   const open = (id) => game.items.has(id) && isShown(game, s, id) && isOpen(game, s, id)
-  return s.ending === null && isOpen(game, s, '') && open(app) && (path === 'notes/~deleted' || open(path)) ? path : null
+  return s.ending === null && isOpen(game, s, '') && open(app) && (path.includes('/~') || open(path)) ? path : null
 }
 
 function noteEnding() {
@@ -154,7 +178,7 @@ function draw() {
   const game = games[language]
   const story = game.story
   render(root, view({
-    game, story, s, ui, now, stories, skins, found, dev, said, words: WORDS[story.lang],
+    game, story, s, ui, look, clockText: time(clock(s)), dayText: dayName(story.lang, clock(s)), now, stories, skins, found, dev, said, words: WORDS[story.lang],
     saved: Boolean(kept?.log?.length || kept?.t > 3000), storage: store.works, code: () => encode(snapshot(), language),
   }))
   follow()
@@ -191,7 +215,17 @@ function land() {
   ;/** @type {HTMLElement | null} */ (target)?.focus({ preventScroll: true })
 }
 
-function go(path) {
+/** 화면이 저절로 흐르지 않을 때(영상, 검사)는 움직임도 없다. */
+let quiet = false
+const still = () => quiet || manual || params.has('still')
+
+function go(path, pulled = 0) {
+  const from = ui.path
+  const visible = ui.on && !ui.pad && isOpen(games[language], s, '') && root.querySelector('.phone')?.getAttribute('data-screen') === (from ?? 'home')
+  move(root, { from, to: path, still: still() || !visible, pulled }, () => show(path))
+}
+
+function show(path) {
   ui.path = path
   ui.pad = null
   if (path !== null && !path.startsWith('calendar')) ui.month = null
@@ -231,19 +265,17 @@ function tryCode(input) {
     buzz(200)
     return draw()
   }
-  const ghost = id === '' && !calm.matches ? /** @type {HTMLElement} */ (root.querySelector('.body')).cloneNode(true) : null
   const { then } = ui.pad
-  ui.pad = null
-  perform({ do: 'unlock', id })
-  if (id !== '') open(id)
-  else if (then) open(then)
-  else go(null)
-  if (!ghost) return
-  const cover = /** @type {HTMLElement} */ (ghost)
-  cover.classList.add('ghost')
-  cover.setAttribute('aria-hidden', 'true')
-  root.querySelector('.phone')?.append(cover)
-  setTimeout(() => cover.remove(), 520)
+  const enter = () => {
+    Object.assign(ui, { pad: null, torch: false })
+    perform({ do: 'unlock', id })
+    quiet = id === ''
+    if (id !== '') open(id)
+    else if (then) open(then)
+    else go(null)
+    quiet = false
+  }
+  id === '' ? lift(root, still(), enter) : enter()
 }
 
 /** 되돌릴 수 없는 일은 한 번 더 눌러야 한다. */
@@ -329,6 +361,30 @@ const DO = {
   pad: ({ id }) => showPad(id),
   'close-pad': back,
   notice: ({ id }) => showPad('', id),
+  torch() {
+    ui.torch = !ui.torch
+    draw()
+  },
+  look() {
+    lookBefore = look
+    Object.assign(ui, { sheet: null, look: 'gallery' })
+    land()
+  },
+  'look-edit'() {
+    ui.look = 'edit'
+    land()
+  },
+  'look-close'() {
+    ui.look = ui.look === 'edit' ? 'gallery' : null
+    land()
+  },
+  'look-cancel'() {
+    dress(lookBefore)
+    ui.look = 'gallery'
+    land()
+  },
+  paper: ({ paper }) => dress({ paper }),
+  'look-set': ({ key, value }) => dress({ [key]: key === 'solid' ? value === '1' : Number(value) }),
   key({ key }) {
     if (!ui.pad) return
     const { code } = ui.pad.id === '' ? stories[language].lock : games[language].items.get(ui.pad.id)
@@ -418,19 +474,52 @@ function handle(target, event) {
 }
 
 root.addEventListener('click', (event) => handle(event.target, event))
-// 홈 막대는 눌러도 되고 쓸어 올려도 된다
-let swipe = 0
-root.addEventListener('pointerdown', (event) => { swipe = /** @type {Element} */ (event.target).closest('.foot') ? event.clientY : 0 })
-root.addEventListener('pointerup', (event) => {
-  if (!swipe || swipe - event.clientY < 30) return
-  swipe = 0
-  if (!ui.on || s.ending !== null || ui.pad) return
-  isOpen(games[language], s, '') ? ui.path !== null && go(null) : showPad('')
+// 홈 막대는 눌러도 되고 쓸어 올려도 된다. 앱에서는 창이 손가락을 따라 줄어든다.
+/** @type {{y: number, inApp: boolean} | null} */
+let swipe = null
+let hold = 0
+const drop = () => clearTimeout(hold)
+root.addEventListener('pointerdown', (event) => {
+  const at = /** @type {Element} */ (event.target)
+  swipe = at.closest('.foot') && ui.on && s.ending === null && !ui.pad && !ui.look ? { y: event.clientY, inApp: isOpen(games[language], s, '') } : null
+  if (at.closest('[data-hold]') && !at.closest('button')) hold = window.setTimeout(DO.look, 520)
+})
+root.addEventListener('pointermove', (event) => {
+  if (Math.abs(event.movementX) + Math.abs(event.movementY) > 6) drop()
+  if (swipe?.inApp && ui.path !== null) pull(root, Math.min(1, Math.max(0, swipe.y - event.clientY - 6) / 420))
+})
+addEventListener('pointercancel', () => { drop(); pull(root, 0); swipe = null })
+addEventListener('pointerup', (event) => {
+  drop()
+  if (!swipe) return
+  const { y, inApp } = swipe
+  const far = y - event.clientY
+  swipe = null
+  if (far < 30) return pull(root, 0)
+  if (!inApp) showPad('')
+  else if (ui.path !== null) go(null, Math.min(1, far / 420))
+})
+root.addEventListener('contextmenu', (event) => { if (/** @type {Element} */ (event.target).closest('[data-hold]')) event.preventDefault() })
+root.addEventListener('input', ({ target }) => {
+  const el = /** @type {HTMLInputElement} */ (target)
+  if (el.dataset.look) dress({ [el.dataset.look]: Number(el.value) })
+})
+root.addEventListener('change', async ({ target }) => {
+  const el = /** @type {HTMLInputElement} */ (target)
+  if (!('photo' in el.dataset) || !el.files?.[0]) return
+  // 원본은 저장 공간보다 클 수 있어서 폰 화면만 하게 줄여 둔다. 이 브라우저 밖으로 나가지 않는다.
+  const picture = await createImageBitmap(el.files[0]).catch(() => null)
+  if (!picture) return
+  const scale = Math.min(1, 1300 / picture.height)
+  const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) })
+  canvas.getContext('2d')?.drawImage(picture, 0, 0, canvas.width, canvas.height)
+  dress({ photo: canvas.toDataURL('image/jpeg', 0.8), paper: 'photo' })
 })
 root.addEventListener('submit', (event) => handle(event.target, event))
 addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (ui.sheet) DO['close-sheet']()
+    else if (ui.look) DO['look-close']()
     else if (ui.on && s.ending === null) back()
   }
   if (!ui.pad || ui.sheet || /** @type {HTMLElement} */ (event.target).tagName === 'INPUT') return
