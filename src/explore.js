@@ -78,6 +78,8 @@ export function explore(story, { budget = 24000 } = {}) {
   /** 지금 답할 것이 있거나, 써야 할 말이 남은 방인가 */
   const talking = (s, chat) => choices(game, s).some((c) => c.chat === chat) || (openRooms.includes(chat) && typed.some((c) => !holds(s, c)))
 
+  const nameOf = (move) => (move === 'wait' ? move : [move.do, move.id ?? move.event ?? move.chat, move.i ?? move.text].join(' '))
+
   /** 이야기를 바꿀 수 있는 일만. @returns {(Action | 'wait')[]} */
   function movesAt(s) {
     const out = moves(game, s).filter((a) => {
@@ -93,7 +95,9 @@ export function explore(story, { budget = 24000 } = {}) {
     if (`unlock:` in s.facts || !story.lock?.code) {
       for (const c of typed) if (openRooms.includes(s.viewing ?? '') && !holds(s, c)) out.push({ do: 'type', chat: s.viewing, text: c[1][0] })
     }
-    return nextWake(s) === null ? out : [...out, 'wait']
+    // 이름이 같은 일은 하나로 친다. 둘로 두면 두 번째를 '해 본 일'로 지울 수 없어 탐색이 끝나지 않는다.
+    const once = [...new Map(out.map((move) => [nameOf(move), move])).values()]
+    return nextWake(s) === null ? once : [...once, 'wait']
   }
 
   /** @type {Map<string, Cell>} */
@@ -137,8 +141,6 @@ export function explore(story, { budget = 24000 } = {}) {
     for (const id of game.items.keys()) if (!shown.has(id) && isShown(game, s, id)) shown.add(id)
     return cell
   }
-
-  const nameOf = (move) => (move === 'wait' ? move : [move.do, move.id ?? move.event ?? move.chat, move.i ?? move.text].join(' '))
 
   /** 한 칸에서 한 가지 일을 한다. 전에 해 본 일이면 기억해 둔 칸으로 간다. */
   function go(cell, move) {

@@ -64,6 +64,12 @@ test('숫자 여러 개를 맞춰야 하는 엔딩도 찾는다', () => {
   assert.deepEqual(codes.filter((c) => c.includes('ending')), [])
 })
 
+test('같은 낱말로 시작하는 typed 조건이 둘이어도 탐색이 끝난다', { timeout: 10000 }, () => {
+  const { codes, result } = check(`${CHAT}## when read 수아\n수아: 누구?\n> type: 제이\n> type:\nif typed 제이, 쌍둥이\n  ending 비밀\nending 끝\n## when typed 제이, 바람\n수아: 응\n`.replace('[unread]', 'input: yes\n[unread]'))
+  assert.deepEqual(codes.filter((c) => c.startsWith('error')), [])
+  assert.equal(result.complete, true)
+})
+
 test('다 해 보지 못했으면 오류라고 말하지 않는다', () => {
   const { codes, result } = check(`${CHAT}${NOTES}${BOTH}`, { budget: 2 })
   assert.equal(result.complete, false)
