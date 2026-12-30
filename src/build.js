@@ -9,18 +9,28 @@ import { variables } from './theme.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * import로 이어진 우리 파일들을 순서대로 이어 붙인다. 모든 파일이 한 이름 공간을 쓰므로 최상위 이름이 겹치면 안 된다.
- * 겹치면 문법 오류가 나고, 테스트가 그것을 잡는다.
+ * import로 이어진 우리 파일들을 스크립트 하나로 묶는다. 파일마다 함수로 감싸서 이름이 섞이지 않는다.
+ * 우리가 쓰는 두 모양만 안다: `import { a, b as c } from './x.js'`와 `export const|function|class 이름`.
  */
 export function bundle(entry = path.join(here, 'player/main.js')) {
-  const done = new Set()
+  /** @type {Map<string, string>} */
+  const names = new Map()
   const parts = []
   const add = (file) => {
-    if (done.has(file)) return
-    done.add(file)
+    const known = names.get(file)
+    if (known) return known
+    const name = `$${path.basename(file, '.js')}`
+    names.set(file, name)
     const source = fs.readFileSync(file, 'utf8')
-    const own = source.replace(/^import\s[^'"]*['"]([^'"]+)['"];?$/gm, (_, target) => (add(path.resolve(path.dirname(file), target)), ''))
-    parts.push(own.replace(/^export /gm, '').replace(/^\s*\/\*\*[\s\S]*?\*\/[ \t]*$/gm, '').replace(/^\s*\/\/.*$/gm, '').replace(/\n{2,}/g, '\n').trim())
+    const exported = [...source.matchAll(/^export (?:async )?(?:const|let|function|class) (\w+)/gm)].map((m) => m[1])
+    const body = source
+      .replace(/^import \{([^}]*)\} from '([^']+)'$/gm, (_, list, target) => `const {${list.replace(/ as /g, ': ')}} = ${add(path.resolve(path.dirname(file), target))}`)
+      .replace(/^export /gm, '')
+      .replace(/^\s*\/\*\*[\s\S]*?\*\/[ \t]*$/gm, '')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/\n\s*\n/g, '\n')
+    parts.push(`const ${name} = (() => {${body.trimEnd()}\nreturn { ${exported.join(', ')} }\n})()`)
+    return name
   }
   add(entry)
   return `(() => {\n'use strict'\n${parts.join('\n')}\n})()\n`

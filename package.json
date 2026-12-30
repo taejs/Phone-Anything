@@ -4,10 +4,10 @@
   "description": "Write a found-phone story in one text file: live messages, cross-app clues, routes, endings. Static export.",
   "type": "module",
   "bin": { "lorephone": "bin/lorephone.js" },
-  "files": ["bin", "src", "docs", "examples/hello"],
+  "files": ["bin", "src", "docs", "examples/hello", "tools/theme", "skills"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js tools/theme/test/*.test.js",
     "dev": "node bin/lorephone.js dev examples/hello",
     "check": "node bin/lorephone.js check examples/hello"
   },

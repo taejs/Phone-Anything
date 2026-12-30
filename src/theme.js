@@ -41,16 +41,21 @@ export const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05)
 }
 
+/** 색을 글자색 쪽으로 조금씩 옮겨, 바탕들 위에서 읽히는 첫 색을 찾는다. */
+function readable(color, text, grounds, from = 0) {
+  for (let amount = from; amount < 1; amount += 0.05) {
+    const tone = mix(color, text, amount)
+    if (grounds.every((ground) => contrast(tone, ground) >= 4.5)) return tone
+  }
+  return text
+}
+
 /** 비어 있는 값을 바탕, 글자, 강조색에서 계산해 채운다. @param {Theme} theme */
 export function complete(theme) {
   const { background, text, accent } = theme.color
   const dark = light(background) < light(text)
   const surface = theme.color.surface ?? (dark ? mix(background, text, 0.07) : mix(background, '#ffffff', 0.6))
-  let muted = theme.color.muted
-  for (let amount = 0.4; !muted; amount -= 0.05) {
-    const tone = mix(text, background, amount)
-    if (amount <= 0 || Math.min(contrast(tone, background), contrast(tone, surface)) >= 4.6) muted = tone
-  }
+  const muted = theme.color.muted ?? readable(background, text, [background, surface], 0.6)
   const accentText = theme.color.accentText ?? [background, text, '#ffffff', '#111111'].sort((a, b) => contrast(b, accent) - contrast(a, accent))[0]
   return {
     name: theme.name ?? '',
@@ -69,10 +74,13 @@ export function complete(theme) {
 /** 화면이 쓰는 CSS 변수. @param {Theme} theme @returns {Record<string, string>} */
 export function variables(theme) {
   const { color, font, radius, space } = complete(theme)
+  const [dark, pale] = [color.background, color.text].sort((a, b) => light(a) - light(b))
   return {
     '--background': color.background, '--surface': color.surface, '--text': color.text, '--muted': color.muted, '--line': color.line,
     '--accent': color.accent, '--accent-text': color.accentText, '--bubble': color.bubble, '--bubble-text': color.bubbleText,
+    '--accent-ink': readable(color.accent, color.text, [color.background, color.surface]),
     '--sunk': mix(color.background, color.text, 0.06),
+    '--night': mix(dark, '#000000', 0.25), '--day': pale,
     '--scheme': light(color.background) < light(color.text) ? 'dark' : 'light',
     '--font-ui': font.ui, '--font-letter': font.letter,
     '--radius-control': `${radius.control}px`, '--radius-bubble': `${radius.bubble}px`, '--radius-card': `${radius.card}px`,

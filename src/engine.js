@@ -204,8 +204,8 @@ export function choices(game, s) {
   })
 }
 
-/** 이 방에 아무 말이나 써서 보낼 수 있는가 */
-export const canType = (game, s, chat) => game.items.get(chat)?.input || choices(game, s).some((c) => c.chat === chat && c.typed.length > 0)
+/** 이 방에 아무 말이나 써서 보낼 수 있는가. 잠긴 폰에서는 선택지만 고를 수 있다. */
+export const canType = (game, s, chat) => isOpen(game, s, '') && (game.items.get(chat)?.input || choices(game, s).some((c) => c.chat === chat && c.typed.length > 0))
 
 export const canPress = (game, s, id, i) => isShown(game, s, id) && isOpen(game, s, id) && !(`press:${id}>${i}` in s.facts) && reachable(s, game.items.get(id).body, game.buttons.get(id)[i])
 const reachable = (s, body, button) => body.some((step) => step === button || (step.k === 'if' && reachable(s, branchOf(s, step), button)))
@@ -252,7 +252,8 @@ function apply(game, s, action) {
     case 'open': {
       const { id } = action
       if (!isOpen(game, s, '') || !isShown(game, s, id) || !isOpen(game, s, id)) return false
-      let news = know(s, `open:${id}`)
+      // 앨범 속 사진을 보면 앨범과 앱도 연 것이다
+      let news = [appOf(id), game.items.get(id).album ?? id, id].map((one) => know(s, `open:${one}`)).includes(true)
       if (id === 'phone' && s.notices.some((n) => !n.chat)) {
         s.notices = s.notices.filter((n) => n.chat)
         news = true
@@ -539,7 +540,7 @@ export function moves(game, s) {
   if (s.call) out.push(...(s.call.active ? [{ do: 'hangup' }] : [{ do: 'answer' }, { do: 'decline' }]))
   for (const c of choices(game, s)) {
     out.push(...c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text })))
-    out.push(...c.typed.map((o) => ({ do: 'type', chat: c.chat, text: o.words[0] ?? '…' })))
+    if (isOpen(game, s, '')) out.push(...c.typed.map((o) => ({ do: 'type', chat: c.chat, text: o.words[0] ?? '…' })))
   }
   if (!isOpen(game, s, '')) return [...out, { do: 'unlock', id: '' }]
   for (const [id] of game.items) {

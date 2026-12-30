@@ -35,9 +35,9 @@ const check = (text) => short(text).slice(0, 2)
 /** 다음에 시간을 이만큼 단위로 자른다. 코드에 적은 때와 실제로 한 때가 같아야 다시 돌려도 같다. */
 export const tick = (/** @type {number} */ t) => Math.ceil(t / TICK) * TICK
 
-/** @param {Save} save */
-export function encode(save) {
-  let out = number(save.found.reduce((sum, i) => sum + 2 ** i, 0))
+/** @param {Save} save @param {number} [language] 몇 번째 언어로 하던 이야기인가 */
+export function encode(save, language = 0) {
+  let out = number(language) + number(save.found.reduce((sum, i) => sum + 2 ** i, 0))
   let before = 0
   for (const [t, a] of save.log) {
     out += number(Math.round((t - before) / TICK)) + ALPHABET[KINDS.indexOf(a.do)]
@@ -54,8 +54,8 @@ export function encode(save) {
   return `L1${check(out)}${out}`
 }
 
-/** 읽을 수 없는 코드면 null. @param {Game} game @param {string} code @returns {Save | null} */
-export function decode(game, code) {
+/** 읽을 수 없는 코드면 null. @param {Game[]} games 언어마다 하나 @param {string} code @returns {Save & {language: number} | null} */
+export function decode(games, code) {
   const text = code.replace(/\s/g, '').replace(/^.*#code=/, '')
   const body = text.slice(4)
   if (!text.startsWith('L1') || check(body) !== text.slice(2, 4)) return null
@@ -69,6 +69,9 @@ export function decode(game, code) {
       if (digit < 32) return n
     }
   }
+  const language = read()
+  const game = games[language]
+  if (!game) return null
   const names = new Map([...game.items.keys(), '', ...game.story.events.map((e) => e.id), ...game.programs.keys()].map((name) => [short(name), name]))
   // 글 파일이 바뀌어 없어진 이름은 그대로 둔다. 다시 돌릴 때 건너뛴다.
   const name = () => names.get(body.slice(at, (at += 3))) ?? '?'
@@ -81,7 +84,7 @@ export function decode(game, code) {
     for (;;) {
       t += read() * TICK
       const kind = body[at++]
-      if (kind === ALPHABET[63]) return { t, log, found }
+      if (kind === ALPHABET[63]) return { language, t, log, found }
       const action = { do: KINDS[ALPHABET.indexOf(kind)] }
       if (action.do === 'unlock' || action.do === 'open') Object.assign(action, { id: name() })
       if (action.do === 'choose') Object.assign(action, { event: name(), i: read() })

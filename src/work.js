@@ -93,7 +93,7 @@ export function playthrough(story, options) {
     for (const step of steps ?? []) {
       if (step.k === 'choice') {
         for (const option of step.options) {
-          if (option.text && !chosen.has(option.text)) problems.push({ level, line: step.line, code: 'choiceNever', word: option.text })
+          if (complete && option.text && !chosen.has(option.text)) problems.push({ level, line: step.line, code: 'choiceNever', word: option.text })
           visit(option.body)
         }
       } else if (step.k === 'if') [...step.branches.map((b) => b.body), step.other].forEach(visit)

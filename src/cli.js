@@ -133,8 +133,8 @@ function runCheck(dir, values, asked) {
   const extra = new Map()
   const plays = new Map()
   for (const one of work.stories) {
-    // 틀린 줄이 있으면 플레이 결과도 틀린다. 줄부터 고치게 한다.
-    if (one.problems.some((p) => p.level === 'error')) continue
+    // 틀린 줄이 있으면 플레이 결과도 틀린다. 줄부터 고치게 한다. 그림이 아직 없는 것은 상관없다.
+    if (one.problems.some((p) => p.level === 'error' && p.code !== 'missingPicture')) continue
     const { problems, result } = playthrough(one.story)
     extra.set(one, problems)
     plays.set(one, result)

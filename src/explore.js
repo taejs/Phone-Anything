@@ -6,7 +6,7 @@ import { act, advance, begin, holds, isShown, load, moves, nextWake, replay } fr
  * @typedef {import('./engine.js').State} State
  * @typedef {import('./engine.js').Action} Action
  * @typedef {[number, Action][]} Route 행동과 그때의 플레이 시간(ms)
- * @typedef {{key: string, s: State, todo: (Action | 'wait')[], from: Cell | null, by: [number, Action] | null, out: Set<string>}} Cell
+ * @typedef {{key: string, s: State, moves: (Action | 'wait')[], todo: (Action | 'wait')[], from: Cell | null, by: [number, Action] | null, next: Map<string, Cell>}} Cell
  */
 
 /** 정해진 씨앗에서 늘 같은 수열이 나온다. check의 결과가 돌릴 때마다 달라지면 안 된다. */
@@ -30,7 +30,7 @@ function walk(node, visit) {
  * @param {import('./parse.js').Story} story
  * @param {{budget?: number}} [options] budget은 해 볼 걸음 수
  */
-export function explore(story, { budget = 60000 } = {}) {
+export function explore(story, { budget = 24000 } = {}) {
   const game = load(story)
   const roll = dice(1)
 
@@ -74,7 +74,8 @@ export function explore(story, { budget = 60000 } = {}) {
     s.ending,
   ].join('/')
 
-  function todoOf(s) {
+  /** 이야기를 바꿀 수 있는 일만. @returns {(Action | 'wait')[]} */
+  function movesAt(s) {
     const out = moves(game, s).filter((a) => {
       if (a.do === 'unlock') return (game.items.get(a.id)?.clue ?? []).every((id) => `open:${id}` in s.facts)
       // 아무 조건도 보지 않는 항목은 열어도 이야기가 달라지지 않는다
@@ -92,43 +93,81 @@ export function explore(story, { budget = 60000 } = {}) {
   const cells = new Map()
   /** @type {Map<number | 'trial', Cell[]>} 엔딩마다 서로 다른 길 몇 개 */
   const ends = new Map()
+  /** @type {Set<string>} */
   const shown = new Set()
+  /** @type {Set<string>} */
   const fired = new Set()
   /** @type {Set<string>} */
   const opened = new Set()
   /** @type {Set<string>} */
   const chosen = new Set()
+  /** @type {Cell[]} 아직 해 볼 일이 남은 칸 */
+  const open = []
+  /** @type {Set<string>} 한 번이라도 해 본 일 */
+  const tried = new Set()
+  let steps = 0
 
-  function visit(s, from, by) {
+  /** @returns {Cell} 처음 온 칸이면 새로 만들고, 아니면 전에 만든 칸을 준다 */
+  function arrive(s, from, by) {
     const key = keyOf(s)
-    from?.out.add(key)
-    const seen = cells.has(key)
+    const known = cells.get(key)
+    const cell = known ?? { key, s, moves: s.ending === null ? movesAt(s) : [], todo: [], from, by, next: new Map() }
     if (s.ending !== null) {
-      if (!ends.has(s.ending)) ends.set(s.ending, [])
-      const found = ends.get(s.ending)
-      if (found.length < 12) found.push({ key, s, todo: [], from, by, out: new Set() })
+      const found = ends.get(s.ending) ?? []
+      if (found.length < 12) found.push(known ? { ...cell, s, from, by } : cell)
+      ends.set(s.ending, found)
     }
-    if (seen) return null
+    if (known) return known
+    cells.set(key, cell)
+    cell.todo = cell.moves.slice()
+    if (cell.todo.length) open.push(cell)
     for (const fact in s.facts) {
       if (fact.startsWith('event:')) fired.add(fact.slice(6))
       if (fact.startsWith('unlock:')) opened.add(fact.slice(7))
       if (fact.startsWith('said:')) chosen.add(fact.slice(5))
     }
     for (const id of game.items.keys()) if (!shown.has(id) && isShown(game, s, id)) shown.add(id)
-    /** @type {Cell} */
-    const cell = { key, s, todo: s.ending === null ? todoOf(s) : [], from, by, out: new Set() }
-    cells.set(key, cell)
-    if (s.ending !== null) return null
-    open.push(cell)
     return cell
   }
 
-  /** @type {Cell[]} */
-  const open = []
-  let cell = visit(begin(game), null, null)
-  let steps = 0
-  for (; open.length && steps < budget; steps++) {
-    if (!cell?.todo.length) {
+  const nameOf = (move) => (move === 'wait' ? move : [move.do, move.id ?? move.event ?? move.chat, move.i ?? move.text].join(' '))
+
+  /** 한 칸에서 한 가지 일을 한다. 전에 해 본 일이면 기억해 둔 칸으로 간다. */
+  function go(cell, move) {
+    const name = nameOf(move)
+    const known = cell.next.get(name)
+    if (known) return known
+    steps++
+    tried.add(name)
+    cell.todo.splice(cell.todo.indexOf(move), 1)
+    let { s } = cell
+    if (move === 'wait') {
+      do s = advance(game, s, (nextWake(s) ?? s.t) - s.t)
+      while (s.ending === null && nextWake(s) !== null && keyOf(s) === cell.key)
+    } else s = act(game, s, move)
+    const to = arrive(s, cell, move === 'wait' ? null : [s.t, move])
+    cell.next.set(name, to)
+    return to
+  }
+
+  // 먼저 사람처럼 처음부터 끝까지 여러 판을 해 본다. 가만히 있는 사람부터 쉬지 않고 누르는 사람까지 섞는다.
+  const root = arrive(begin(game), null, null)
+  for (let round = 0; round < 300 && steps < budget / 3; round++) {
+    const eager = [0, 3, 12, 40, 100][round % 5]
+    let cell = root
+    for (let i = 0; i < 400 && cell.moves.length; i++) {
+      const active = cell.moves.filter((move) => move !== 'wait')
+      const news = active.filter((move) => !tried.has(nameOf(move)))
+      const pool = news.length ? news : active
+      const rest = active.length < cell.moves.length && (!active.length || roll(100) >= eager)
+      cell = go(cell, rest ? 'wait' : pool[roll(pool.length)])
+    }
+  }
+  // 그다음 남은 일을 하나씩 다 해 본다. 작은 이야기는 여기서 빈틈없이 끝난다. 큰 이야기는 찾을 것을 다 찾았으면 멈춘다.
+  const missing = () => ends.size < story.endings.length || fired.size < story.events.length || shown.size < game.items.size
+  let cell = root
+  while (open.length && steps < (missing() ? budget : budget / 2)) {
+    if (!cell.todo.length) {
       const at = roll(open.length)
       cell = open[at]
       if (!cell.todo.length) {
@@ -137,16 +176,7 @@ export function explore(story, { budget = 60000 } = {}) {
         continue
       }
     }
-    const [move] = cell.todo.splice(roll(cell.todo.length), 1)
-    let s = cell.s
-    if (move === 'wait') {
-      do s = advance(game, s, (nextWake(s) ?? s.t) - s.t)
-      while (s.ending === null && nextWake(s) !== null && keyOf(s) === cell.key)
-      cell = visit(s, cell, null)
-    } else {
-      s = act(game, s, move)
-      cell = visit(s, cell, [s.t, move])
-    }
+    cell = go(cell, cell.todo[roll(cell.todo.length)])
   }
   const complete = open.every((c) => !c.todo.length)
 
@@ -160,11 +190,12 @@ export function explore(story, { budget = 60000 } = {}) {
   /** 다 해 본 뒤에도 어떤 엔딩으로도 이어지지 않는 칸 가운데 가장 가까운 것 */
   function stuck() {
     if (!complete || !ends.size) return null
-    const back = new Map()
-    for (const c of cells.values()) for (const key of c.out) if (key !== c.key) back.set(key, [...(back.get(key) ?? []), c.key])
-    const alive = new Set([...cells.values()].filter((c) => c.s.ending !== null).map((c) => c.key))
-    for (const key of alive) for (const before of back.get(key) ?? []) alive.add(before)
-    const dead = [...cells.values()].filter((c) => !alive.has(c.key)).map(routeTo)
+    /** @type {Map<Cell, Cell[]>} */
+    const before = new Map()
+    for (const c of cells.values()) for (const to of c.next.values()) before.set(to, [...(before.get(to) ?? []), c])
+    const alive = new Set([...cells.values()].filter((c) => c.s.ending !== null))
+    for (const c of alive) for (const prior of before.get(c) ?? []) alive.add(prior)
+    const dead = [...cells.values()].filter((c) => !alive.has(c)).map(routeTo)
     return dead.sort((a, b) => a.length - b.length)[0] ?? null
   }
 
