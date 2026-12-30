@@ -13,6 +13,14 @@ const lines = (text) => text.split('\n').flatMap((line, i) => (i ? [h('br'), lin
 const visible = (app, items) => items.filter((item) => isShown(app.game, app.s, item.id))
 const isNight = (at) => parts(at).hh >= 20 || parts(at).hh < 6
 
+/** 앱에 따로 입힌 테마의 클래스. 없으면 빈 글자라서 폰의 테마가 그대로 이어진다. */
+const skin = (app, id) => {
+  const n = app.skins.indexOf(app.game.items.get(appOf(id))?.theme)
+  return n < 0 ? '' : `skin skin-${n + 1} themed`
+}
+/** 테마를 입은 앱 위에 겹쳐 뜨는 것. 자기 테마가 없으면 폰의 테마로 되돌린다. */
+const over = (app, id) => (id && skin(app, id)) || (app.skins.length ? 'skin skin-0' : '')
+
 export function view(app) {
   const { ui, s } = app
   const screen = !ui.on ? 'start' : s.ending !== null ? 'ending' : !isOpen(app.game, s, '') ? 'lock' : ui.path ?? 'home'
@@ -66,7 +74,7 @@ function phone(app, screen) {
   const covered = Boolean(s.call || s.passage || ui.sheet)
   const picture = locked ? story.lock?.picture : screen === 'home' ? story.home.picture : null
   return [
-    h('div', { class: 'body', key: 'body', inert: covered },
+    h('div', { class: `body ${!locked && ui.path ? skin(app, ui.path) : ''}`, key: 'body', inert: covered },
       (locked || screen === 'home') && h('div', { class: 'wallpaper', key: `wall-${screen}` }, picture && img(picture, '')),
       statusBar(app),
       h('main', { class: `stage in-${appOf(ui.path) ?? 'home'}`, key: screen, tabindex: '-1', 'data-stage': true },
@@ -103,7 +111,7 @@ function caption(app) {
   const { s, game } = app
   const asked = choices(game, s).filter((c) => c.place === 'caption')
   if (!s.caption?.text && !asked.length) return null
-  return h('section', { class: 'caption', key: 'caption', 'aria-live': 'polite' },
+  return h('section', { class: `caption ${over(app)}`, key: 'caption', 'aria-live': 'polite' },
     s.caption?.text && h('p', { key: 'now', class: 'letter' }, s.caption.text),
     asked.map((c) => h('div', { key: c.event },
       !s.caption?.text && c.prompt && h('p', { class: 'letter' }, c.prompt),
@@ -118,7 +126,7 @@ function banner(app) {
   const note = s.notices[s.notices.length - 1]
   if (!note || now - note.t > 5200 || note.n <= ui.dismissed || appOf(ui.path) === (note.chat ?? 'phone')) return null
   const title = note.chat ? game.items.get(note.chat).name : note.from
-  return h('button', { class: 'banner', key: `banner-${note.n}`, 'data-do': 'open', 'data-id': note.chat ?? 'phone' },
+  return h('button', { class: `banner ${over(app, note.chat ?? 'phone')}`, key: `banner-${note.n}`, 'data-do': 'open', 'data-id': note.chat ?? 'phone' },
     h('span', { class: 'banner-icon' }, icon(note.chat ? 'messages' : 'missed')),
     h('span', { class: 'banner-text' }, h('b', null, title), h('span', null, noticeText(app, note))),
     h('span', { class: 'dim' }, words.now))
@@ -143,7 +151,7 @@ function lockScreen(app) {
       const name = game.items.get(room)?.name ?? notes[0]?.from
       const last = notes[notes.length - 1]
       const mine = s.chats[room]?.log.filter((m) => m.from === 'me').slice(-1)[0]
-      return h('li', { key: room, class: 'notice', 'data-id': room },
+      return h('li', { key: room, class: `notice ${skin(app, s.chats[room] ? room : 'phone')}`, 'data-id': room },
         h('button', { class: 'notice-body', 'data-do': 'notice', 'data-id': s.chats[room] ? room : 'phone' },
           h('span', { class: 'notice-head' }, h('b', null, name), last && h('span', { class: 'dim' }, time(last.at))),
           notes.slice(-3).map((n) => h('span', { key: String(n.n) }, noticeText(app, n)))),
@@ -168,7 +176,7 @@ function homeScreen(app) {
     h('h1', null, dayName(story.lang, at)),
     h('ul', null, visible(app, story.apps).map(({ id }) =>
       h('li', { key: id }, h('button', { 'data-do': 'open', 'data-id': id },
-        h('span', { class: 'app-icon' }, icon(id), badges[id] > 0 && h('span', { class: 'badge', 'aria-hidden': 'true' }, badges[id])),
+        h('span', { class: 'app-tile' }, h('span', { class: `app-icon ${skin(app, id)}` }, icon(id)), badges[id] > 0 && h('span', { class: 'badge', 'aria-hidden': 'true' }, badges[id])),
         h('span', null, words.apps[id]),
         badges[id] > 0 && id === 'messages' && h('span', { class: 'sr-only' }, words.unread(badges[id])))))))
 }
@@ -179,7 +187,7 @@ function keypad(app) {
   const item = id === '' ? story.lock : game.items.get(id)
   const digits = /^\d+$/.test(item.code)
   const title = id === '' ? words.code : item.name ?? words.apps[id]
-  return h('section', { class: 'pad', key: 'pad', role: 'dialog', 'aria-label': `${title} ${words.code}` },
+  return h('section', { class: `pad ${id === '' ? '' : over(app, id)}`, key: 'pad', role: 'dialog', 'aria-label': `${title} ${words.code}` },
     h('div', { class: 'pad-head' },
       h('div', null, h('h2', null, title), item.hint && h('p', { class: 'hint' }, words.hint(item.hint))),
       h('button', { class: 'icon-button', 'data-do': 'close-pad', 'aria-label': words.close }, icon('close'))),
@@ -495,7 +503,7 @@ function callScreen(app) {
   const { from, active, lines: said, since } = s.call
   const seconds = Math.max(0, Math.floor((now - since) / 1000))
   const asked = choices(game, s).filter((c) => c.place === 'call')
-  return h('section', { class: `call ${active ? 'active' : 'ringing'}`, key: 'call', role: 'dialog', 'aria-label': from },
+  return h('section', { class: `call ${active ? 'active' : 'ringing'} ${skin(app, 'phone')}`, key: 'call', role: 'dialog', 'aria-label': from },
     h('p', { class: 'call-state', role: 'status' }, active ? `${words.onCall} ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : words.ringing),
     h('h1', null, from),
     h('div', { class: 'voices', 'aria-live': 'polite', 'data-stick': 'call' }, said.map((line, i) => h('p', { key: `v${i}`, class: `letter ${line.from === 'me' ? 'mine' : ''} ${i === said.length - 1 ? 'latest' : ''}` }, line.text))),

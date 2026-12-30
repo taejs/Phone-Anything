@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from './parse.js'
-import { variables } from './theme.js'
+import { appThemes, variables } from './theme.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -46,11 +46,15 @@ export function storyScript(stories, extra = {}) {
 
 const url = (file) => file.split('/').map(encodeURIComponent).join('/')
 
-/** @param {import('./parse.js').Story[]} stories @param {import('./theme.js').Theme} theme @param {{url?: string, version?: string}} [options] */
+/** @param {import('./parse.js').Story[]} stories @param {import('./theme.js').Theme} theme @param {{url?: string, appThemes?: import('./work.js').Work['appThemes']}} [options] */
 export function page(stories, theme, options = {}) {
   const [story] = stories
   const css = variables(theme)
-  const fonts = Object.entries(theme.font?.files ?? {}).map(([name, file]) => `@font-face{font-family:"${name.replace(/["\\<]/g, '')}";src:url("${url(file)}");font-display:swap}`)
+  const skins = appThemes(stories).flatMap((file) => options.appThemes?.get(file)?.theme ?? [])
+  const block = (selector, values) => `${selector}{${Object.entries(values).map(([k, v]) => `${k}:${v}`).join(';')}}`
+  // 테마를 입은 앱 안에서도 자막처럼 폰의 것인 자리는 skin-0으로 되돌린다
+  const blocks = [block(skins.length ? ':root,.skin-0' : ':root', css), ...skins.map((skin, i) => block(`.skin-${i + 1}`, variables(skin)))]
+  const fonts = Object.entries(Object.assign({}, ...skins.map((skin) => skin.font?.files), theme.font?.files)).map(([name, file]) => `@font-face{font-family:"${name.replace(/["\\<]/g, '')}";src:url("${url(file)}");font-display:swap}`)
   const absolute = (file) => new URL(url(file), options.url?.endsWith('/') ? options.url : `${options.url}/`).href
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="8" y="3" width="16" height="26" rx="3" fill="${css['--accent']}"/><path d="M12 22h8" stroke="${css['--accent-text']}" stroke-width="2"/></svg>`
   const meta = [
@@ -68,7 +72,7 @@ export function page(stories, theme, options = {}) {
 ${meta.filter(([, , value]) => value).map(([kind, name, value]) => `<meta ${kind}="${name}" content="${escape(value)}">`).join('\n')}
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}">
 <link rel="stylesheet" href="player.css">
-<style>${fonts.join('')}:root{${Object.entries(css).map(([k, v]) => `${k}:${v}`).join(';')}}</style>
+<style>${fonts.join('')}${blocks.join('')}</style>
 <script src="story.js" defer></script>
 <script src="player.js" defer></script>
 </head>
@@ -102,12 +106,13 @@ export function build(work, out, { trial = false, url: address } = {}) {
   let { files } = work
   if (trial) {
     const cut = work.stories.map((one) => parse(one.source, { trial: true }))
-    const kept = new Set([...cut.flatMap((c) => c.pictures.map((p) => p.file)), ...Object.values(work.theme.font?.files ?? {})])
     stories = cut.map((c) => c.story)
+    const themes = [work.theme, ...appThemes(stories).flatMap((file) => work.appThemes.get(file)?.theme ?? [])]
+    const kept = new Set([...cut.flatMap((c) => c.pictures.map((p) => p.file)), ...themes.flatMap((theme) => Object.values(theme.font?.files ?? {}))])
     files = files.filter((file) => kept.has(file))
   }
   const written = {
-    'index.html': page(stories, work.theme, { url: address }),
+    'index.html': page(stories, work.theme, { url: address, appThemes: work.appThemes }),
     'story.js': storyScript(stories),
     'player.js': bundle(),
     'player.css': playerCss(),

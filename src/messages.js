@@ -25,6 +25,7 @@ export const MESSAGES = {
   settingTypo: [(p) => `“${p.word}:”를 그냥 글로 읽었습니다. 설정이라면 \`${p.near}:\`로 고치세요.`, (p) => `"${p.word}:" was read as plain text. If it is a setting, write \`${p.near}:\`.`],
   strayLine: [(p) => `이 자리에는 \`이름: 값\` 줄만 올 수 있습니다: “${p.word}”`, (p) => `Only \`name: value\` lines can go here: "${p.word}"`],
   outsidePicture: [(p) => `그림은 작품 폴더 안에 있어야 합니다: ${p.file}`, (p) => `Pictures must be inside the story folder: ${p.file}`],
+  outsideTheme: [(p) => `테마 파일은 작품 폴더 안에 있어야 합니다: ${p.file || '(비어 있음)'}`, (p) => `Theme files must be inside the story folder: ${p.file || '(empty)'}`],
   badLang: [(p) => `\`lang\`은 ko 또는 en입니다. ${josa(p.word, '은', '는')} 쓸 수 없습니다.`, (p) => `\`lang\` is ko or en, not "${p.word}".`],
   noStart: [() => '이야기가 시작되는 때가 없습니다. 제목 아래에 `start: 2026-04-10 20:05`처럼 적으세요.', () => 'There is no start time. Write `start: 2026-04-10 20:05` under the title.'],
   badStart: [(p) => `\`start\`를 읽지 못했습니다: “${p.word}”. 2026-04-10 20:05처럼 적으세요.`, (p) => `Could not read \`start\`: "${p.word}". Write it like 2026-04-10 20:05.`],
@@ -84,6 +85,7 @@ export const MESSAGES = {
   noEndings: [() => '엔딩이 없습니다. `## ending 이름`을 적고 사건에서 `ending 이름`으로 보내세요.', () => 'There are no endings. Write `## ending Name` and send players there with `ending Name`.'],
 
   missingPicture: [(p) => `그림 파일이 없습니다: ${p.file}`, (p) => `The picture file does not exist: ${p.file}`],
+  missingTheme: [(p) => `테마 파일이 없습니다: ${p.file}`, (p) => `The theme file does not exist: ${p.file}`],
   heavyPicture: [(p) => `${p.file} 하나가 ${p.kb}KB입니다. 300KB 아래로 줄이면 폰에서 빨리 뜹니다.`, (p) => `${p.file} is ${p.kb}KB. Phones load it faster below 300KB.`],
   endingUnused: [(p) => `“${p.word}” 엔딩으로 보내는 \`ending ${p.word}\` 줄이 없습니다.`, (p) => `No \`ending ${p.word}\` line leads to the ending "${p.word}".`],
   endingUnreachable: [(p) => `“${p.word}” 엔딩에 닿을 수 없습니다. 할 수 있는 일을 다 해 보았습니다.`, (p) => `The ending "${p.word}" cannot be reached. Every possible move was tried.`],

@@ -12,7 +12,9 @@ import { DEFAULT_THEME, parseTheme } from './theme.js'
  * @typedef {import('./parse.js').Problem} Problem
  * @typedef {import('./parse.js').Story} Story
  * @typedef {{name: string, source: string, story: Story, problems: Problem[]}} StoryFile
- * @typedef {{dir: string, stories: StoryFile[], theme: import('./theme.js').Theme, themeProblems: Problem[], files: string[]}} Work files는 결과물에 복사할 그림과 글꼴
+ * @typedef {{dir: string, stories: StoryFile[], theme: import('./theme.js').Theme, themeProblems: Problem[],
+ *   appThemes: Map<string, ReturnType<typeof parseTheme>>, files: string[]}} Work
+ *   appThemes는 앱에 따로 입히는 테마(파일 이름으로 찾는다), files는 결과물에 복사할 그림과 글꼴
  */
 
 /** 명령을 계속할 수 없는 까닭. 화면에는 고른 언어의 문장만 보인다. */
@@ -31,9 +33,26 @@ export function readWork(dir, { theme: themePath } = {}) {
   const files = new Set()
   const inFolder = (file) => fs.existsSync(path.join(dir, file)) && fs.statSync(path.join(dir, file)).isFile()
 
+  /** 글꼴 파일은 어느 테마에 적든 작품 폴더에서 찾는다. */
+  const readTheme = (file) => {
+    const { theme, problems } = parseTheme(fs.readFileSync(file, 'utf8'))
+    for (const font of Object.values(theme.font?.files ?? {})) {
+      if (/^[a-z]+:|^\/|\.\./i.test(font)) problems.push({ level: 'error', line: 1, code: 'outsidePicture', file: font })
+      else if (!inFolder(font)) problems.push({ level: 'error', line: 1, code: 'missingFont', file: font })
+      else files.add(font)
+    }
+    return { theme, problems }
+  }
+
+  /** @type {Work['appThemes']} */
+  const appThemes = new Map()
   const stories = names.map((name) => {
     const source = fs.readFileSync(path.join(dir, name), 'utf8')
-    const { story, problems, pictures } = parse(source)
+    const { story, problems, pictures, themes } = parse(source)
+    for (const { file, line } of themes) {
+      if (!inFolder(file)) problems.push({ level: 'error', line, code: 'missingTheme', file })
+      else if (!appThemes.has(file)) appThemes.set(file, readTheme(path.join(dir, file)))
+    }
     for (const { file, line } of pictures) {
       if (!inFolder(file)) problems.push({ level: 'error', line, code: 'missingPicture', file })
       else {
@@ -53,16 +72,14 @@ export function readWork(dir, { theme: themePath } = {}) {
 
   const themeFile = themePath ?? path.join(dir, 'theme.json')
   if (themePath && !fs.existsSync(themePath)) throw new WorkError(`테마 파일이 없습니다: ${themePath}`, `There is no theme file ${themePath}`)
-  const { theme, problems: themeProblems } = fs.existsSync(themeFile) ? parseTheme(fs.readFileSync(themeFile, 'utf8')) : { theme: DEFAULT_THEME, problems: [] }
-  for (const file of Object.values(theme.font?.files ?? {})) {
-    if (/^[a-z]+:|^\/|\.\./i.test(file)) themeProblems.push({ level: 'error', line: 1, code: 'outsidePicture', file })
-    else if (!inFolder(file)) themeProblems.push({ level: 'error', line: 1, code: 'missingFont', file })
-    else files.add(file)
-  }
-  return { dir, stories, theme, themeProblems, files: [...files] }
+  const { theme, problems: themeProblems } = fs.existsSync(themeFile) ? readTheme(themeFile) : { theme: DEFAULT_THEME, problems: [] }
+  return { dir, stories, theme, themeProblems, appThemes, files: [...files] }
 }
 
-export const hasErrors = (/** @type {Work} */ work) => [...work.stories.flatMap((s) => s.problems), ...work.themeProblems].some((p) => p.level === 'error')
+/** 테마 파일마다 [이름, 문제들] @param {Work} work @returns {[string, Problem[]][]} */
+export const themeReports = (work) => [['theme.json', work.themeProblems], ...[...work.appThemes].map(([file, { problems }]) => /** @type {[string, Problem[]]} */ ([file, problems]))]
+
+export const hasErrors = (/** @type {Work} */ work) => [...work.stories.flatMap((s) => s.problems), ...themeReports(work).flatMap(([, problems]) => problems)].some((p) => p.level === 'error')
 
 /**
  * 이야기를 직접 플레이해서 알 수 있는 문제들.

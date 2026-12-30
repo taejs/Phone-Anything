@@ -18,7 +18,7 @@ import { plain } from './text.js'
  * @typedef {{k: string, line?: number, [field: string]: any}} Step
  *
  * @typedef {{id: string, name: string, show?: Cond, code?: string, hint?: string, clue?: string[], line?: number, [field: string]: any}} Item
- * @typedef {{id: string, items: Item[], show?: Cond, code?: string, hint?: string, clue?: string[], picture?: string}} App
+ * @typedef {{id: string, items: Item[], show?: Cond, code?: string, hint?: string, clue?: string[], picture?: string, theme?: string}} App theme은 이 앱에만 입히는 테마 파일
  * @typedef {{
  *   title: string, lang: 'ko'|'en', by: string, about: string, cover?: string,
  *   start: number, battery: number, stats: {name: string, value: number}[],
@@ -37,8 +37,8 @@ const SETTINGS = {
   story: ['lang', 'by', 'about', 'start', 'battery', 'stats', 'cover'],
   lock: ['picture', 'code', 'hint', 'clue'],
   home: ['picture'],
-  app: ['code', 'hint', 'clue', 'show'],
-  map: ['code', 'hint', 'clue', 'show', 'picture'],
+  app: ['code', 'hint', 'clue', 'show', 'theme'],
+  map: ['code', 'hint', 'clue', 'show', 'theme', 'picture'],
   messages: ['code', 'hint', 'clue', 'show', 'pinned', 'with', 'accent', 'input', 'picture'],
   photos: ['code', 'hint', 'clue', 'show', 'date'],
   notes: ['code', 'hint', 'clue', 'show', 'date', 'pinned', 'deleted'],
@@ -123,13 +123,15 @@ function trimBlank(lines) {
 /**
  * @param {string} source
  * @param {{trial?: boolean}} [options] trial이면 `## trial` 아래를 버리고, 거기를 가리키던 것도 지운다.
- * @returns {{story: Story, problems: Problem[], pictures: {file: string, line: number}[]}}
+ * @returns {{story: Story, problems: Problem[], pictures: {file: string, line: number}[], themes: {file: string, line: number}[]}}
  */
 export function parse(source, { trial = false } = {}) {
   /** @type {Problem[]} */
   const problems = []
   /** @type {{file: string, line: number}[]} */
   const pictures = []
+  /** @type {{file: string, line: number}[]} */
+  const themes = []
   const report = (level, line, code, args = {}) => {
     // 체험판은 전체 글이 검사를 통과한 뒤에 만든다. 여기서 모르는 이름은 모두 잘려 나간 것이다.
     if (!trial) problems.push({ level, line, code, ...args })
@@ -235,8 +237,9 @@ export function parse(source, { trial = false } = {}) {
     return { found, body: list.slice(i) }
   }
 
+  const isOutside = (file) => /^[a-z]+:|^\/|\.\./i.test(file)
   function usePicture(file, line) {
-    if (/^[a-z]+:|^\/|\.\./i.test(file)) error(line, 'outsidePicture', { file })
+    if (isOutside(file)) error(line, 'outsidePicture', { file })
     else pictures.push({ file, line })
     return file
   }
@@ -415,6 +418,14 @@ export function parse(source, { trial = false } = {}) {
     const { found } = settings(section.lines.slice(0, split), app.id === 'map' ? 'map' : 'app', true, app.id)
     common(app, found)
     if (found.picture) app.picture = picture(found.picture)
+    if (found.theme) {
+      const { value: file, n } = found.theme
+      if (isOutside(file) || !file) error(n, 'outsideTheme', { file })
+      else {
+        app.theme = file
+        themes.push({ file, line: n })
+      }
+    }
     const add = (item) => item && app.items.push(item)
 
     if (['messages', 'notes', 'photos'].includes(app.id)) {
@@ -824,7 +835,7 @@ export function parse(source, { trial = false } = {}) {
   if (!story.endings.length) warn(1, 'noEndings')
   if (trial) dropUnusedStats(story)
   problems.sort((a, b) => a.line - b.line)
-  return { story, problems, pictures }
+  return { story, problems, pictures, themes }
 }
 
 /** 체험판에서 아무 조건도 보지 않는 숫자는 이름과 바꾸는 줄을 모두 지운다. */

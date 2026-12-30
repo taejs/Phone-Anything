@@ -5,7 +5,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { bundle, page, playerCss, storyScript } from './build.js'
 import { explain } from './messages.js'
-import { hasErrors, readWork } from './work.js'
+import { hasErrors, readWork, themeReports } from './work.js'
 
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
 const LISTEN = `new EventSource('__changes').onmessage = () => location.reload()\n`
@@ -15,7 +15,7 @@ const escape = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** 틀린 줄을 고칠 때까지 폰 대신 보여 주는 쪽. */
 function errorPage(work) {
   const lang = work.stories[0].story.lang
-  const rows = [...work.stories.map((s) => [s.name, s.problems, s.source]), ['theme.json', work.themeProblems, '']].flatMap(([name, problems, source]) =>
+  const rows = [...work.stories.map((s) => [s.name, s.problems, s.source]), ...themeReports(work).map(([name, problems]) => [name, problems, ''])].flatMap(([name, problems, source]) =>
     problems.filter((p) => p.level === 'error').map((p) => `<li><b>${name}:${p.line}</b> ${escape(explain(p, lang))}<pre>${escape(source.split('\n')[p.line - 1] ?? '')}</pre></li>`))
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>lorephone</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c2420;background:#eceee8}li{margin-bottom:1rem}pre{margin:.25rem 0;padding:.5rem;background:#f8f9f5;overflow-x:auto}</style>
@@ -40,7 +40,7 @@ export function dev(dir, { port = 4173, theme } = {}) {
       if (pathname === '/player.css') return send('text/css; charset=utf-8', playerCss())
       const work = readWork(dir, { theme })
       if (pathname === '/story.js') return send('text/javascript; charset=utf-8', storyScript(work.stories.map((s) => s.story), { dev: true }))
-      if (pathname === '/' || pathname === '/index.html') return send('text/html; charset=utf-8', hasErrors(work) ? errorPage(work) : page(work.stories.map((s) => s.story), work.theme))
+      if (pathname === '/' || pathname === '/index.html') return send('text/html; charset=utf-8', hasErrors(work) ? errorPage(work) : page(work.stories.map((s) => s.story), work.theme, { appThemes: work.appThemes }))
       const file = decodeURIComponent(pathname.slice(1))
       if (work.files.includes(file)) return send(TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream', fs.readFileSync(path.join(dir, file)))
       send('text/plain', 'not found', 404)

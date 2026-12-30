@@ -88,6 +88,9 @@ export function variables(theme) {
   }
 }
 
+/** 앱마다 따로 입히는 테마 파일들. 이 순서가 곧 CSS 클래스 번호(skin-1부터)다. @param {import('./parse.js').Story[]} stories */
+export const appThemes = (stories) => [...new Set(stories.flatMap((story) => story.apps.flatMap((app) => app.theme ?? [])))]
+
 const KEYS = {
   '': ['name', 'color', 'font', 'radius', 'space'],
   color: ['background', 'surface', 'text', 'muted', 'line', 'accent', 'accentText', 'bubble', 'bubbleText'],

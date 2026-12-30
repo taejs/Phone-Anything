@@ -117,6 +117,7 @@ show: answer 공중전화
 | `hint` | `code`가 있는 곳, 엔딩 | 비밀번호 칸이나 엔딩 도감에 보이는 힌트 |
 | `clue` | `code`가 있는 곳 | 답을 알 수 있는 곳. 화면에는 안 나오고 `check`가 단서 사슬이 끊겼는지 볼 때 씁니다 |
 | `show` | 앱, `###`, `-` 항목 (들여 씀) | 조건이 맞을 때부터 나타납니다. 조건은 아래 표를 봅니다 |
+| `theme` | 앱 | 이 앱에만 입힐 테마 파일(`themes/yellow.json`). 앱 안과 홈 화면의 아이콘, 이 앱에서 온 알림에 걸립니다. 안 적으면 폰 전체의 `theme.json`을 따릅니다 |
 | `picture` | `lock`, `home`, `map`, 대화방, 엔딩 | 배경, 지도, 프로필, 삽화 |
 | `pinned` | 대화방, 메모 | `yes`면 맨 위에 고정됩니다 |
 | `with` | 대화방 | 그 방에서 말하는 사람들. 방 이름과 말하는 이름이 다를 때나 단체방에 적습니다 |
@@ -253,3 +254,4 @@ picture: images/window.svg
 - `font.ui`는 화면 전체, `font.letter`는 메모와 자막, 엔딩 글입니다. 글꼴 파일을 함께 넣으려면 `"files": { "글꼴 이름": "fonts/file.woff2" }`를 `font` 안에 적습니다. 바깥 주소는 쓸 수 없습니다.
 - `radius`는 0에서 28, `space`는 6에서 12 사이의 px 값입니다. `space`를 키우면 폰 전체의 여백이 같이 커집니다.
 - `check`는 글자와 바탕의 대비가 4.5:1보다 낮으면 알려 줍니다.
+- 앱마다 다르게 입히려면 앱 제목 아래에 `theme: themes/yellow.json`이라고 적습니다. 형식은 `theme.json`과 같고, 글꼴 파일도 작품 폴더에서 찾습니다. `lorephone theme <출처> > themes/yellow.json`으로 뽑은 테마를 바로 담을 수 있습니다. 예제는 `examples/moving`입니다.

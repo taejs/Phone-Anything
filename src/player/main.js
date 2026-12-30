@@ -2,7 +2,7 @@
 
 import { act, advance, begin, clock, codeFits, isOpen, isShown, load, nextWake, replay } from '../engine.js'
 import { decode, encode, mismatch, translate } from '../save.js'
-import { variables } from '../theme.js'
+import { appThemes, variables } from '../theme.js'
 import { drawCard } from './card.js'
 import { render } from './dom.js'
 import { view } from './views.js'
@@ -10,6 +10,7 @@ import { time, WORDS } from './words.js'
 
 const { stories, dev = false } = /** @type {any} */ (window).LOREPHONE
 const games = stories.map(load)
+const skins = appThemes(stories)
 const params = new URLSearchParams(location.search)
 const root = /** @type {HTMLElement} */ (document.getElementById('app'))
 const TICK = 50
@@ -153,7 +154,7 @@ function draw() {
   const game = games[language]
   const story = game.story
   render(root, view({
-    game, story, s, ui, now, stories, found, dev, said, words: WORDS[story.lang],
+    game, story, s, ui, now, stories, skins, found, dev, said, words: WORDS[story.lang],
     saved: Boolean(kept?.log?.length || kept?.t > 3000), storage: store.works, code: () => encode(snapshot(), language),
   }))
   follow()
@@ -459,7 +460,10 @@ Object.assign(window, {
     resume() { manual = false },
     advance(ms) { flow(ms); draw() },
     setTheme(theme) {
-      for (const [name, value] of Object.entries(variables(theme))) document.documentElement.style.setProperty(name, value)
+      // index.html의 :root 규칙을 고친다. 테마를 입은 앱 안의 자막(.skin-0)도 같은 규칙을 쓴다.
+      const rules = /** @type {CSSStyleRule[]} */ ([...document.querySelector('style').sheet.cssRules])
+      const phone = rules.find((rule) => rule.selectorText?.startsWith(':root'))
+      for (const [name, value] of Object.entries(variables(theme))) phone.style.setProperty(name, value)
     },
     load: useCode,
     restart: startOver,

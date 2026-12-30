@@ -115,3 +115,37 @@ test('테마는 세 색만으로 채워지고, 모든 글자색이 읽힌다', (
   assert.equal(parseTheme('{"color":{"background":"#ffffff","text":"#bbbbbb","accent":"#ffd400"}}').problems[0].code, 'contrast')
   assert.equal(parseTheme('{').problems[0].code, 'themeJson')
 })
+
+test('앱마다 다른 테마를 입힌다. 없는 파일과 흐린 색은 그 자리를 짚는다', () => {
+  fs.cpSync(path.join(root, 'examples/moving'), path.join(temp, 'skins'), { recursive: true })
+  const theme = path.join(temp, 'skins/themes/yuja.json')
+  const story = path.join(temp, 'skins/story.ko.md')
+  const [colors, words] = [fs.readFileSync(theme, 'utf8'), fs.readFileSync(story, 'utf8')]
+
+  fs.writeFileSync(path.join(temp, 'skins/pen.woff2'), 'font')
+  fs.writeFileSync(theme, JSON.stringify({ ...JSON.parse(colors), font: { ui: 'Pen', files: { Pen: 'pen.woff2' } } }))
+  assert.equal(run('build', 'skins').status, 0)
+  const html = file('skins/dist/index.html')
+  assert.match(html, /:root,\.skin-0\{--background:#f3f0ea/)
+  assert.match(html, /\.skin-1\{--background:#f1eee4[^}]*--font-ui:Pen/)
+  assert.match(html, /\.skin-5\{/)
+  assert.ok(fs.existsSync(path.join(temp, 'skins/dist/pen.woff2')))
+  assert.doesNotMatch(file('mine/dist/index.html'), /skin-/)
+
+  fs.writeFileSync(theme, colors.replace('"text": "#2b2519"', '"text": "#c9c2b0"'))
+  const pale = run('check', 'skins', '--json')
+  assert.equal(pale.status, 1)
+  assert.equal(JSON.parse(pale.out).appThemes.find((one) => one.file === 'themes/yuja.json').problems[0].code, 'contrast')
+  assert.match(run('check', 'skins', '--lang', 'ko').out, /themes\/yuja\.json/)
+  assert.equal(run('build', 'skins').status, 1)
+  fs.writeFileSync(theme, colors)
+
+  const line = words.split('\n').indexOf('theme: themes/yuja.json') + 1
+  for (const [wrong, says] of [['themes/none.json', /테마 파일이 없습니다: themes\/none\.json/], ['../yuja.json', /작품 폴더 안에/]]) {
+    fs.writeFileSync(story, words.replace('themes/yuja.json', wrong))
+    const { status, out } = run('check', 'skins', '--lang', 'ko')
+    assert.equal(status, 1)
+    assert.match(out, says)
+    assert.match(out, new RegExp(`story\\.ko\\.md:${line}\\b`))
+  }
+})

@@ -7,7 +7,7 @@ import { dev } from './dev.js'
 import { init } from './init.js'
 import { tell } from './messages.js'
 import { script } from './script.js'
-import { format, hasErrors, playthrough, readWork, WorkError } from './work.js'
+import { format, hasErrors, playthrough, readWork, themeReports, WorkError } from './work.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -129,7 +129,7 @@ function printProblems(work, extra, asked) {
     }
   }
   for (const one of work.stories) print(one.name, [...one.problems, ...(extra.get(one) ?? [])], asked ?? one.story.lang)
-  print('theme.json', work.themeProblems, asked ?? work.stories[0].story.lang)
+  for (const [file, problems] of themeReports(work)) print(file, problems, asked ?? work.stories[0].story.lang)
   return errors
 }
 
@@ -154,8 +154,9 @@ function runCheck(dir, values, asked) {
       }),
       complete: plays.get(one)?.complete ?? false,
     }))
-    console.log(JSON.stringify({ files, theme: work.themeProblems }, null, 2))
-    return files.some((f) => f.problems.some((p) => p.level === 'error')) || work.themeProblems.some((p) => p.level === 'error') ? 1 : 0
+    const appThemes = themeReports(work).slice(1).map(([file, problems]) => ({ file, problems }))
+    console.log(JSON.stringify({ files, theme: work.themeProblems, appThemes }, null, 2))
+    return hasErrors(work) || files.some((f) => f.problems.some((p) => p.level === 'error')) ? 1 : 0
   }
   const errors = printProblems(work, extra, asked)
   for (const [one, { ends, complete, game, steps }] of plays) {
