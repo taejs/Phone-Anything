@@ -214,7 +214,8 @@ export function toTheme(samples, { name } = {}) {
   const accent = (vivid && !(neutral && neutral.weight > vivid.weight * 4) ? vivid : (painted ?? neutral))?.rgb ?? text
   const accentText = [[255, 255, 255], text, background, [17, 17, 17]].find((rgb) => contrast(rgb, accent) >= READABLE) ?? readable([255, 255, 255], [accent])
 
-  const bubble = mix(background, accent, chroma(accent) < 0.06 ? 0.12 : 0.2)
+  // 어두운 바탕에서는 같은 비율로 섞어도 차이가 덜 보인다.
+  const bubble = mix(background, accent, (chroma(accent) < 0.06 ? 0.12 : 0.2) * (lightness(background) < 0.6 ? 1.6 : 1))
   const line = rank(samples.line).find(({ rgb }) => contrast(rgb, background) > 1.1 && contrast(rgb, background) < 2.2)?.rgb ?? mix(background, text, 0.16)
 
   const ui = readFont(samples.font.sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'sans-serif')
