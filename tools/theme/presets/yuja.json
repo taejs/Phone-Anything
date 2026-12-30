@@ -1,0 +1,20 @@
+{
+  "name": "유자",
+  "color": {
+    "background": "#f1eee4",
+    "surface": "#fbf9f1",
+    "text": "#2b2519",
+    "muted": "#675d49",
+    "line": "#d9d1bd",
+    "accent": "#a63d22",
+    "accentText": "#ffffff",
+    "bubble": "#f0c94f",
+    "bubbleText": "#2b2519"
+  },
+  "font": {
+    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
+    "letter": "'Gowun Batang', 'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+  },
+  "radius": { "control": 10, "bubble": 16, "card": 6 },
+  "space": 8
+}

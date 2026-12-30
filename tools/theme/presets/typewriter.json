@@ -1,0 +1,20 @@
+{
+  "name": "타자기",
+  "color": {
+    "background": "#e6e3d8",
+    "surface": "#f0eee5",
+    "text": "#20201c",
+    "muted": "#58564c",
+    "line": "#bdb9aa",
+    "accent": "#93231d",
+    "accentText": "#ffffff",
+    "bubble": "#cfcbbb",
+    "bubbleText": "#20201c"
+  },
+  "font": {
+    "ui": "Menlo, Consolas, D2Coding, 'Apple SD Gothic Neo', 'Noto Sans KR', monospace",
+    "letter": "'Courier New', Menlo, D2Coding, 'Apple SD Gothic Neo', 'Noto Sans KR', monospace"
+  },
+  "radius": { "control": 0, "bubble": 2, "card": 0 },
+  "space": 7
+}

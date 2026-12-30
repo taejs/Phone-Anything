@@ -1,0 +1,17 @@
+/* 주석 안의 body { background: #ff0000 } 는 읽지 않는다 */
+@font-face { font-family: "Shopname Grotesk"; src: url(/brand.woff2) }
+:root { --paper: #fdf8f0; --ink: 24 32 28; --brand: hsl(152 62% 30%); --round: .625rem; --loop: var(--loop) }
+.dark { --paper: #101010; --ink: 240 240 240 }
+@media (prefers-color-scheme: dark) { body { background: #000000; color: #ffffff } }
+@media print { body { background: #ffffff } }
+@layer base {
+  body { background-color: var(--paper); color: rgb(var(--ink) / 1); font-family: "Shopname Grotesk", Inter, sans-serif }
+}
+h1 { font-family: "Shopname Serif", Georgia, serif }
+.small { color: #a9a39a }
+.card { background: #fffdf8; border: 1px solid #e4dccd; border-radius: 4px; background-image: url("data:image/svg+xml;a{b:c}") }
+.btn { padding: 9px 20px; border-radius: var(--round);
+  &.btn-main { background: var(--brand, #ff00ff); color: white }
+  &:hover { background: #ff0000 }
+}
+.unused-button { background: #123456 }

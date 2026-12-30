@@ -1,0 +1,20 @@
+{
+  "name": "밤바다",
+  "color": {
+    "background": "#0e1a22",
+    "surface": "#162731",
+    "text": "#e4ebe9",
+    "muted": "#96a8ad",
+    "line": "#2a3e49",
+    "accent": "#efa355",
+    "accentText": "#0e1a22",
+    "bubble": "#22495a",
+    "bubbleText": "#eef4f2"
+  },
+  "font": {
+    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
+    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+  },
+  "radius": { "control": 12, "bubble": 18, "card": 8 },
+  "space": 9
+}
