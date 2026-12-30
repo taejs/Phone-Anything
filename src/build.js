@@ -1,0 +1,115 @@
+// 작품 폴더를 정적 사이트로 만든다. file://에서도 열려야 하므로 모듈 대신 스크립트 하나로 묶는다.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parse } from './parse.js'
+import { variables } from './theme.js'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * import로 이어진 우리 파일들을 순서대로 이어 붙인다. 모든 파일이 한 이름 공간을 쓰므로 최상위 이름이 겹치면 안 된다.
+ * 겹치면 문법 오류가 나고, 테스트가 그것을 잡는다.
+ */
+export function bundle(entry = path.join(here, 'player/main.js')) {
+  const done = new Set()
+  const parts = []
+  const add = (file) => {
+    if (done.has(file)) return
+    done.add(file)
+    const source = fs.readFileSync(file, 'utf8')
+    const own = source.replace(/^import\s[^'"]*['"]([^'"]+)['"];?$/gm, (_, target) => (add(path.resolve(path.dirname(file), target)), ''))
+    parts.push(own.replace(/^export /gm, '').replace(/^\s*\/\*\*[\s\S]*?\*\/[ \t]*$/gm, '').replace(/^\s*\/\/.*$/gm, '').replace(/\n{2,}/g, '\n').trim())
+  }
+  add(entry)
+  return `(() => {\n'use strict'\n${parts.join('\n')}\n})()\n`
+}
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+/** 플레이어에게 필요 없는 것(줄 번호, 단서가 있는 곳)을 뺀 데이터. */
+export function storyScript(stories, extra = {}) {
+  const json = JSON.stringify({ stories, ...extra }, (key, value) => (['line', 'clue', 'codeLine'].includes(key) ? undefined : value))
+  return `window.LOREPHONE = ${json.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}\n`
+}
+
+const url = (file) => file.split('/').map(encodeURIComponent).join('/')
+
+/** @param {import('./parse.js').Story[]} stories @param {import('./theme.js').Theme} theme @param {{url?: string, version?: string}} [options] */
+export function page(stories, theme, options = {}) {
+  const [story] = stories
+  const css = variables(theme)
+  const fonts = Object.entries(theme.font?.files ?? {}).map(([name, file]) => `@font-face{font-family:"${name.replace(/["\\<]/g, '')}";src:url("${url(file)}");font-display:swap}`)
+  const absolute = (file) => new URL(url(file), options.url?.endsWith('/') ? options.url : `${options.url}/`).href
+  const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="8" y="3" width="16" height="26" rx="3" fill="${css['--accent']}"/><path d="M12 22h8" stroke="${css['--accent-text']}" stroke-width="2"/></svg>`
+  const meta = [
+    ['name', 'description', story.about], ['name', 'theme-color', css['--text']],
+    ['property', 'og:title', story.title], ['property', 'og:description', story.about], ['property', 'og:type', 'website'],
+    ['name', 'twitter:card', story.cover && options.url ? 'summary_large_image' : 'summary'],
+    ...(options.url ? [['property', 'og:url', options.url], ...(story.cover ? [['property', 'og:image', absolute(story.cover)]] : [])] : []),
+  ]
+  return `<!doctype html>
+<html lang="${story.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escape(story.title)}</title>
+${meta.filter(([, , value]) => value).map(([kind, name, value]) => `<meta ${kind}="${name}" content="${escape(value)}">`).join('\n')}
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}">
+<link rel="stylesheet" href="player.css">
+<style>${fonts.join('')}:root{${Object.entries(css).map(([k, v]) => `${k}:${v}`).join(';')}}</style>
+<script src="story.js" defer></script>
+<script src="player.js" defer></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>${story.lang === 'ko' ? '이 이야기는 자바스크립트를 켜야 볼 수 있습니다.' : 'Turn on JavaScript to play this story.'}</noscript>
+</body>
+</html>
+`
+}
+
+export const playerCss = () => fs.readFileSync(path.join(here, 'player/player.css'), 'utf8')
+
+/**
+ * @param {import('./work.js').Work} work @param {string} out
+ * @param {{trial?: boolean, url?: string}} [options]
+ * @returns {{bytes: number, first: number}} 전체 크기와 첫 화면까지 받는 크기
+ */
+export function build(work, out, { trial = false, url: address } = {}) {
+  let stories = work.stories.map((one) => one.story)
+  let { files } = work
+  if (trial) {
+    const cut = work.stories.map((one) => parse(one.source, { trial: true }))
+    const kept = new Set([...cut.flatMap((c) => c.pictures.map((p) => p.file)), ...Object.values(work.theme.font?.files ?? {})])
+    stories = cut.map((c) => c.story)
+    files = files.filter((file) => kept.has(file))
+  }
+  const written = {
+    'index.html': page(stories, work.theme, { url: address }),
+    'story.js': storyScript(stories),
+    'player.js': bundle(),
+    'player.css': playerCss(),
+    '.nojekyll': '',
+  }
+  // 전에 만든 결과물만 지운다. 다른 폴더를 실수로 가리켜도 남의 파일은 지우지 않는다.
+  if (fs.existsSync(path.join(out, 'story.js')) && fs.existsSync(path.join(out, 'player.js'))) fs.rmSync(out, { recursive: true })
+  fs.mkdirSync(out, { recursive: true })
+  let bytes = 0
+  let first = 0
+  for (const [name, content] of Object.entries(written)) {
+    fs.writeFileSync(path.join(out, name), content)
+    bytes += Buffer.byteLength(content)
+    first += Buffer.byteLength(content)
+  }
+  for (const file of files) {
+    const target = path.join(out, file)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(path.join(work.dir, file), target)
+    const { size } = fs.statSync(target)
+    bytes += size
+    if (file === stories[0].lock?.picture || Object.values(work.theme.font?.files ?? {}).includes(file)) first += size
+  }
+  return { bytes, first }
+}

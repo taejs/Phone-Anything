@@ -1,0 +1,113 @@
+// 작품 폴더를 읽고 검사한다. 파일 시스템은 여기와 build, dev, init만 만진다.
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { explore } from './explore.js'
+import { explain, tell } from './messages.js'
+import { parse } from './parse.js'
+import { mismatch } from './save.js'
+import { DEFAULT_THEME, parseTheme } from './theme.js'
+
+/**
+ * @typedef {import('./parse.js').Problem} Problem
+ * @typedef {import('./parse.js').Story} Story
+ * @typedef {{name: string, source: string, story: Story, problems: Problem[]}} StoryFile
+ * @typedef {{dir: string, stories: StoryFile[], theme: import('./theme.js').Theme, themeProblems: Problem[], files: string[]}} Work files는 결과물에 복사할 그림과 글꼴
+ */
+
+export class WorkError extends Error {}
+
+/** @param {string} dir @param {{theme?: string}} [options] @returns {Work} */
+export function readWork(dir, { theme: themePath } = {}) {
+  if (!fs.existsSync(dir)) throw new WorkError(`no folder: ${dir}`)
+  const names = fs.readdirSync(dir).filter((name) => /^story(\.[a-z-]+)?\.md$/i.test(name)).sort()
+  if (!names.length) throw new WorkError(`no story.md in ${dir}`)
+  const files = new Set()
+  const inFolder = (file) => fs.existsSync(path.join(dir, file)) && fs.statSync(path.join(dir, file)).isFile()
+
+  const stories = names.map((name) => {
+    const source = fs.readFileSync(path.join(dir, name), 'utf8')
+    const { story, problems, pictures } = parse(source)
+    for (const { file, line } of pictures) {
+      if (!inFolder(file)) problems.push({ level: 'error', line, code: 'missingPicture', file })
+      else {
+        const kb = Math.round(fs.statSync(path.join(dir, file)).size / 1024)
+        if (kb > 300 && !files.has(file)) problems.push({ level: 'warn', line, code: 'heavyPicture', file, kb })
+        files.add(file)
+      }
+    }
+    return { name, source, story, problems }
+  })
+  stories.forEach((one, i) => {
+    const twin = stories.slice(0, i).find((other) => other.story.lang === one.story.lang)
+    if (twin) one.problems.push({ level: 'error', line: 1, code: 'sameLang', other: twin.name })
+    const where = i > 0 ? mismatch(stories[0].story, one.story) : null
+    if (where) one.problems.push({ level: 'warn', line: 1, code: 'shapeDiffers', other: stories[0].name, word: where })
+  })
+
+  const themeFile = themePath ?? path.join(dir, 'theme.json')
+  if (themePath && !fs.existsSync(themePath)) throw new WorkError(`no theme: ${themePath}`)
+  const { theme, problems: themeProblems } = fs.existsSync(themeFile) ? parseTheme(fs.readFileSync(themeFile, 'utf8')) : { theme: DEFAULT_THEME, problems: [] }
+  for (const file of Object.values(theme.font?.files ?? {})) {
+    if (/^[a-z]+:|^\/|\.\./i.test(file)) themeProblems.push({ level: 'error', line: 1, code: 'outsidePicture', file })
+    else if (!inFolder(file)) themeProblems.push({ level: 'error', line: 1, code: 'missingFont', file })
+    else files.add(file)
+  }
+  return { dir, stories, theme, themeProblems, files: [...files] }
+}
+
+export const hasErrors = (/** @type {Work} */ work) => [...work.stories.flatMap((s) => s.problems), ...work.themeProblems].some((p) => p.level === 'error')
+
+/**
+ * 이야기를 직접 플레이해서 알 수 있는 문제들.
+ * @param {Story} story @param {{budget?: number}} [options]
+ * @returns {{problems: Problem[], result: ReturnType<typeof explore>}}
+ */
+export function playthrough(story, options) {
+  /** @type {Problem[]} */
+  const problems = []
+  const result = explore(story, options)
+  const { game, ends, complete, steps, fired, shown, opened, chosen } = result
+  const text = JSON.stringify(story.events) + JSON.stringify(story.apps)
+
+  story.endings.forEach((ending, i) => {
+    if (ends.has(i)) return
+    const line = ending.line ?? 1
+    if (!text.includes(`"k":"ending","name":${JSON.stringify(ending.name)}`)) problems.push({ level: 'error', line, code: 'endingUnused', word: ending.name })
+    else problems.push({ level: 'error', line, code: complete ? 'endingUnreachable' : 'endingNotFound', word: ending.name, steps })
+  })
+
+  const locks = [{ ...story.lock, id: '', name: story.lang === 'en' ? 'the phone' : '폰 잠금' }, ...game.items.values()].filter((item) => item.code)
+  for (const lock of locks) {
+    const line = lock.codeLine ?? 1
+    if (!lock.clue?.length) {
+      if (!(lock.id === '' && lock.picture)) problems.push({ level: 'note', line, code: 'noClue' })
+    } else if (!opened.has(lock.id) && (lock.id === '' || shown.has(lock.id))) {
+      problems.push({ level: complete ? 'error' : 'warn', line, code: 'clueBroken', word: lock.name ?? lock.id, list: lock.clue })
+    }
+  }
+  const level = complete ? 'warn' : 'note'
+  for (const item of game.items.values()) if (item.line && !shown.has(item.id)) problems.push({ level, line: item.line, code: 'itemNever', word: item.name })
+  for (const event of story.events) if (!fired.has(event.id)) problems.push({ level, line: event.line ?? 1, code: 'eventNever', word: event.id })
+  const visit = (steps) => {
+    for (const step of steps ?? []) {
+      if (step.k === 'choice') {
+        for (const option of step.options) {
+          if (option.text && !chosen.has(option.text)) problems.push({ level, line: step.line, code: 'choiceNever', word: option.text })
+          visit(option.body)
+        }
+      } else if (step.k === 'if') [...step.branches.map((b) => b.body), step.other].forEach(visit)
+      else if (step.k === 'call') [step.answer, step.decline].forEach(visit)
+    }
+  }
+  story.events.forEach((event) => fired.has(event.id) && visit(event.body))
+  for (const { name } of story.stats) if (!text.includes(`["n",${JSON.stringify(name)}`)) problems.push({ level: 'note', line: 1, code: 'statUnused', word: name })
+  if (result.stuck) problems.push({ level: 'warn', line: 1, code: 'stuck', route: tell(game, result.stuck, story.lang).join(' → ') || '…' })
+  return { problems: problems.sort((a, b) => a.line - b.line), result }
+}
+
+/** @param {string} file @param {Problem} problem @param {'ko'|'en'} lang */
+export function format(file, problem, lang) {
+  const word = { error: ['오류', 'error'], warn: ['주의', 'warning'], note: ['참고', 'note'] }[problem.level][lang === 'en' ? 1 : 0]
+  return `${file}:${problem.line}  ${word}  ${explain(problem, lang)}`
+}

@@ -1,0 +1,193 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { build } from './build.js'
+import { dev } from './dev.js'
+import { init } from './init.js'
+import { tell } from './messages.js'
+import { format, hasErrors, playthrough, readWork, WorkError } from './work.js'
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+const HELP = {
+  ko: `lorephone: 글 파일 하나로 만드는 폰 속 이야기
+
+  lorephone init <폴더>      새 작품 폴더를 만든다
+  lorephone dev [폴더]       브라우저에서 보면서 쓴다. 저장하면 화면이 바뀐다
+  lorephone check [폴더]     틀린 줄, 끊긴 단서, 닿을 수 없는 엔딩을 찾는다
+  lorephone build [폴더]     서버 없이 열리는 정적 폴더(dist)로 내보낸다
+  lorephone format           글 파일 형식 문서를 보여 준다
+  lorephone theme <주소>     사이트의 색과 글꼴로 테마 파일을 만든다
+
+  init   --lang ko|en        어느 언어의 예제로 시작할지
+  dev    --port 4173
+  check  --routes            엔딩마다 가는 길을 보여 준다
+         --json              결과를 JSON으로 준다
+  build  --out 폴더          내보낼 곳 (기본값: 작품 폴더 안의 dist)
+         --theme 파일        다른 테마 파일로 만든다
+         --url 주소          올릴 주소. 공유할 때 cover 그림이 뜬다
+         --trial             ## trial 아래를 뺀 체험판을 만든다
+  --lang ko|en               안내와 오류의 언어 (기본값: 글 파일의 lang)
+`,
+  en: `lorephone: a story inside a phone, from one text file
+
+  lorephone init <folder>    Make a new story folder
+  lorephone dev [folder]     Write with a live preview
+  lorephone check [folder]   Find bad lines, broken clues and unreachable endings
+  lorephone build [folder]   Export a static folder (dist) that opens without a server
+  lorephone format           Print the story file format
+  lorephone theme <url>      Make a theme file from the colors and fonts of a site
+
+  init   --lang ko|en        Language of the starter story
+  dev    --port 4173
+  check  --routes            Show one way to each ending
+         --json              Print the result as JSON
+  build  --out folder        Where to write (default: dist inside the story folder)
+         --theme file        Use another theme file
+         --url address       Public address, so that shared links show the cover picture
+         --trial             Leave out everything below ## trial
+  --lang ko|en               Language of messages (default: lang in the story file)
+`,
+}
+
+/** @param {string[]} argv @returns {Promise<number>} 종료 코드 */
+export async function main(argv) {
+  const system = /^ko/i.test(process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale) ? 'ko' : 'en'
+  const [command, ...rest] = argv
+  if (command === 'theme') {
+    if (!fs.existsSync(path.join(root, 'tools/theme/cli.js'))) {
+      console.error(system === 'ko' ? '테마 도구(tools/theme)가 이 설치에 없습니다.' : 'The theme tool (tools/theme) is not part of this install.')
+      return 1
+    }
+    const { run } = await import('../tools/theme/cli.js')
+    return run(rest)
+  }
+  if (command === 'format') {
+    process.stdout.write(fs.readFileSync(path.join(root, 'docs/FORMAT.md'), 'utf8'))
+    return 0
+  }
+
+  let values, positionals
+  try {
+    ;({ values, positionals } = parseArgs({
+      args: rest, allowPositionals: true,
+      options: {
+        lang: { type: 'string' }, port: { type: 'string' }, routes: { type: 'boolean' }, json: { type: 'boolean' },
+        out: { type: 'string' }, theme: { type: 'string' }, url: { type: 'string' }, trial: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+      },
+    }))
+  } catch (cause) {
+    console.error(`${cause.message}\n\n${HELP[system]}`)
+    return 1
+  }
+  const asked = values.lang === 'ko' || values.lang === 'en' ? values.lang : null
+  const commands = { init: runInit, dev: runDev, check: runCheck, build: runBuild }
+  if (values.help || !(command in commands)) {
+    const known = values.help || !command || ['help', '--help', '-h'].includes(command)
+    ;(known ? console.log : console.error)(HELP[asked ?? system])
+    return known ? 0 : 1
+  }
+  try {
+    return await commands[command](path.resolve(positionals[0] ?? '.'), values, asked, system)
+  } catch (cause) {
+    if (!(cause instanceof WorkError)) throw cause
+    console.error(cause.message)
+    return 1
+  }
+}
+
+function runInit(dir, values, asked, system) {
+  const lang = asked ?? system
+  init(dir, lang)
+  const shown = path.relative(process.cwd(), dir) || '.'
+  console.log(lang === 'ko'
+    ? `${shown}에 새 작품을 만들었습니다.\n\n  story.md     이 파일을 고치면 이야기가 바뀝니다\n  theme.json   색, 글꼴, 모서리, 간격\n  images/      그림\n\n이어서: lorephone dev ${shown}`
+    : `Made a new story in ${shown}.\n\n  story.md     Edit this file to change the story\n  theme.json   Colors, fonts, corners, spacing\n  images/      Pictures\n\nNext: lorephone dev ${shown}`)
+  return 0
+}
+
+async function runDev(dir, values, asked, system) {
+  readWork(dir)
+  const { url } = await dev(dir, { port: Number(values.port ?? 4173), theme: values.theme })
+  console.log((asked ?? system) === 'ko' ? `${url} 에서 보세요. 파일을 저장하면 화면이 바뀝니다. 끝내려면 Ctrl+C.` : `Open ${url}. Saving a file updates the page. Press Ctrl+C to stop.`)
+  return new Promise(() => {})
+}
+
+/** 글 파일과 테마의 문제를 모두 찍고, 오류 개수를 준다. */
+function printProblems(work, extra, asked) {
+  let errors = 0
+  const print = (file, problems, lang) => {
+    for (const problem of [...problems].sort((a, b) => a.line - b.line)) {
+      if (problem.level === 'error') errors++
+      ;(problem.level === 'error' ? console.error : console.log)(format(file, problem, lang))
+    }
+  }
+  for (const one of work.stories) print(one.name, [...one.problems, ...(extra.get(one) ?? [])], asked ?? one.story.lang)
+  print('theme.json', work.themeProblems, asked ?? work.stories[0].story.lang)
+  return errors
+}
+
+function runCheck(dir, values, asked) {
+  const work = readWork(dir, { theme: values.theme && path.resolve(values.theme) })
+  const extra = new Map()
+  const plays = new Map()
+  for (const one of work.stories) {
+    // 틀린 줄이 있으면 플레이 결과도 틀린다. 줄부터 고치게 한다.
+    if (one.problems.some((p) => p.level === 'error')) continue
+    const { problems, result } = playthrough(one.story)
+    extra.set(one, problems)
+    plays.set(one, result)
+  }
+  if (values.json) {
+    const files = work.stories.map((one) => ({
+      file: one.name,
+      problems: [...one.problems, ...(extra.get(one) ?? [])].map((p) => ({ ...p, text: format(one.name, p, asked ?? one.story.lang) })),
+      endings: one.story.endings.map((ending, i) => {
+        const found = plays.get(one)?.ends.get(i)?.()
+        return { name: ending.name, reached: Boolean(found), ms: found?.ms, route: found?.route, steps: found && tell(plays.get(one).game, found.route, asked ?? one.story.lang) }
+      }),
+      complete: plays.get(one)?.complete ?? false,
+    }))
+    console.log(JSON.stringify({ files, theme: work.themeProblems }, null, 2))
+    return files.some((f) => f.problems.some((p) => p.level === 'error')) || work.themeProblems.some((p) => p.level === 'error') ? 1 : 0
+  }
+  const errors = printProblems(work, extra, asked)
+  for (const [one, { ends, complete, game, steps }] of plays) {
+    const lang = asked ?? one.story.lang
+    const total = one.story.endings.length
+    const reached = one.story.endings.filter((_, i) => ends.has(i)).length
+    console.log(lang === 'ko'
+      ? `${one.name}: 엔딩 ${total}개 중 ${reached}개에 닿았습니다. ${complete ? '할 수 있는 일을 다 해 보았습니다' : `이야기가 커서 ${steps}걸음까지만 해 보았습니다`}.`
+      : `${one.name}: reached ${reached} of ${total} endings. ${complete ? 'Tried every possible move' : `The story is large, so this stopped after ${steps} moves`}.`)
+    if (!values.routes) continue
+    one.story.endings.forEach((ending, i) => {
+      const found = ends.get(i)?.()
+      if (!found) return
+      console.log(`\n  ${ending.name} (${Math.ceil(found.ms / 1000)}${lang === 'ko' ? '초' : 's'})`)
+      tell(game, found.route, lang).forEach((line, n) => console.log(`    ${n + 1}. ${line}`))
+    })
+  }
+  return errors ? 1 : 0
+}
+
+function runBuild(dir, values, asked) {
+  const work = readWork(dir, { theme: values.theme && path.resolve(values.theme) })
+  const lang = asked ?? work.stories[0].story.lang
+  if (hasErrors(work)) {
+    printProblems(work, new Map(), asked)
+    console.error(lang === 'ko' ? '\n오류를 고친 다음 다시 내보내세요.' : '\nFix the errors, then build again.')
+    return 1
+  }
+  if (values.trial && work.stories.some((one) => !/^##\s+trial\s*$/im.test(one.source))) {
+    console.error(lang === 'ko' ? '글 파일에 `## trial`이 없습니다. 체험판이 끝날 자리에 적으세요.' : 'There is no `## trial` in the story file. Write it where the trial should end.')
+    return 1
+  }
+  const out = path.resolve(values.out ?? path.join(dir, 'dist'))
+  const { bytes, first } = build(work, out, { trial: values.trial, url: values.url })
+  const kb = (n) => `${Math.ceil(n / 1024)}KB`
+  console.log(lang === 'ko'
+    ? `${out}\n전체 ${kb(bytes)}, 첫 화면까지 ${kb(first)}. index.html을 열면 바로 돕니다.`
+    : `${out}\n${kb(bytes)} in total, ${kb(first)} for the first screen. Open index.html to play.`)
+  return 0
+}
