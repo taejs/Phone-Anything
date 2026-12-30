@@ -69,18 +69,18 @@ Max: you bowl with your nails?
 Casey: yes
 [unread]
 [Wednesday, January 7 22:05]
-Max: there's still a 1 on this. who hasn't read it
+Max: someone still hasn't read this
 Robin: sol. it's always sol
-Max: SOL. we can see you not reading it
+Max: sol. we can see you not reading it
 
 ### Mom
 picture: images/face-mom.svg
 [Tuesday, January 6 18:20]
-Mom: Are you and Jay both coming Sunday
+Mom: Are you both coming Sunday
 me: yep both of us
 Mom: Good I'm making ribs
-Mom: Jay's favorite
-me: what about my favorite
+Mom: The sweet kind not your kind
+me: what about my kind
 Mom: You eat whatever's in front of you
 [unread]
 [Wednesday, January 7 21:02]
@@ -111,7 +111,7 @@ Front Door Parcels: 1 x Vacuum travel bags (20 pack)
 - 2025-12-18 14:00 J @ The usual
 - 2026-01-04 19:00 Movie @ The movies
   stay awake
-- 2026-01-07 19:30 SAY IT @ The movies
+- 2026-01-07 19:30 say it @ The movies
   for real this time
 - 2026-01-08 12:00 Deadline
   $60 fee after this
@@ -151,7 +151,7 @@ pinned: yes
 date: January 5
 - [x] passport
 - [x] visa
-- [x] give up the apartment
+- [x] give notice on apt
 - [ ] tell them
 - [ ] cancel gym
 - [ ] someone to take the cactus
@@ -232,6 +232,7 @@ if act = 3 and lies = 0
       Sol: did you just hang up on me lol
       Sol: go look out your window
       Sol: second streetlight
+    wait 3s
     ending Send
 
 ## map
@@ -251,7 +252,7 @@ if act = 3 and lies = 0
 - J ♥, January 7 22:47, missed
 - J ♥, January 5 01:12, voicemail
   Hey. Just say it. If they cry, they cry. If you don't tell them I will. Okay bye.
-- Ticket desk, January 5 10:02, out, 22 min
+- Airline, January 5 10:02, out, 22 min
   On hold for 19. Can cancel until noon on the 8th.
 - Mom, January 4 18:20, in, 2 min
 - Gym, January 2 11:00, missed
@@ -265,17 +266,18 @@ Sol: don't open anything till then
 wait 1s
 J ♥: did you tell them yet?
 wait 4s
-Sol: you there?
-> ok i won't
-  Sol: ok i trust you
-> J just texted you
-  trust +1
-  Sol: oh
-  Sol: just leave that one
-  Sol: i'll explain tomorrow
-> no promises
-  Sol: hey lol
-  Sol: don't open means don't open
+if not unlock
+  Sol: you there?
+  > ok i won't
+    Sol: ok i trust you
+  > J just texted you
+    trust +1
+    Sol: oh
+    Sol: just leave that one
+    Sol: i'll explain tomorrow
+  > no promises
+    Sol: hey lol
+    Sol: don't open means don't open
 
 // For anyone stuck on the lock screen. Never opening it leads to ending B.
 ## when start
@@ -287,8 +289,8 @@ if not unlock
   if not unlock
     Sol: your code's that day too btw haha
     Sol: oh
-    Sol: forget i said too
-    wait 15s
+    Sol: forget i said that
+    wait 8s
     if not unlock
       (There's a charger by the bed. The phone is still locked.)
       > (Leave it face down and go to sleep)
@@ -298,7 +300,7 @@ if not unlock
         Sol: you up?
         typing Sol 3s
         Sol: i have my messages open on my laptop
-        Sol: jay's still has the 1 on it
+        Sol: jay's still says delivered
         Sol: you really didn't look
         > you asked me not to
           Sol: yeah
@@ -309,6 +311,7 @@ if not unlock
         Sol: i had something to tell you
         typing Sol 4s
         Sol: next time
+        wait 3s
         ending Unopened
       > (Hold on to it a little longer)
       wait 30s
@@ -324,41 +327,62 @@ Sol: you asleep?
   Sol: who is it
   Sol: wait no don't tell me
 > yes
-  Sol: haha you type well for a sleeping person
+  Sol: haha you text pretty good for someone who's asleep
+> type: jay, twin, who is j, who's j, seeing someone, someone else, cheating
+  wait 20s
+> type:
 if act = 1
   Sol: this is so weird
   Sol: i'm literally texting myself
-  Sol: i'm on the left. you're on the right. you're me
+  Sol: on this end you're me
   wait 3s
   Sol: also
   typing Sol 3s
   Sol: why do you have so many pictures of me
   > you said don't open anything
-    Sol: i meant MY phone
+    Sol: i meant my phone
   > you look good in them
     Sol: my eyes are closed in every single one
   > it's like five pictures
     Sol: 214
+  > type: jay, twin, who is j, who's j, seeing someone, someone else, cheating
+    wait 20s
+  > type:
+    Sol: lol ok
   if act = 1
     Sol: what even is this one
     Sol: ![Popcorn](images/popcorn.svg)
     Sol: that's just my hand lol
     wait 5s
-    Sol: so
-    Sol: you haven't opened mine right?
-    > no i haven't
-      lies +1
+    if act = 1
+      Sol: so
+      Sol: you haven't opened mine right?
+      > no i haven't
+        lies +1
+      > i opened it
+        trust +1
+      > type: sorry
+        trust +1
+      > type: haven't, didn't, did not, nope
+        lies +1
+      > type: opened, i did, i have
+        trust +1
+      > type: right, no
+        lies +1
+      > type: jay, twin, who is j, who's j, seeing someone, someone else, cheating
+        wait 20s
+      > type:
+        Sol: nice subject change
       talk +1
-      Sol: wow
-      Sol: so i'm the only bad person here
-    > i opened it
-      trust +1
-      talk +1
-      Sol: hey
-      if said ok i won't
-        Sol: what happened to "ok i won't" lol
-      Sol: ..so you know what my code is
-      Sol: please don't go through it. please
+      if lies >= 1
+        Sol: wow
+        Sol: great so i'm the only snoop
+      else if act = 1
+        Sol: hey
+        if said ok i won't
+          Sol: what happened to "ok i won't" lol
+        Sol: ..so you know what my code is
+        Sol: please don't go through it. please
 
 ## when read J ♥ and act <= 2 and not unlock Hidden album
 traces +1
@@ -371,7 +395,7 @@ if not unlock Hidden album
     traces +1
     J ♥: TOMORROW
     J ♥: youve been saying tomorrow since december
-    J ♥: its due tomorrow. im done covering for you
+    J ♥: you have till tomorrow. im done covering for you
   > this isn't Sol
     J ♥: ?
     J ♥: wait
@@ -382,7 +406,7 @@ if not unlock Hidden album
     J ♥: im so dead
   > (Don't answer)
     J ♥: left on read. wow
-    J ♥: its due tomorrow you know that right
+    J ♥: you have till tomorrow you know that right
     J ♥: im done covering for you
 
 ## when talk >= 1 and read J ♥
@@ -406,6 +430,14 @@ if act = 1
 ## when talk >= 1
 wait 80s
 if act = 1
+  act = 2
+  battery 11%
+  time 02:10 You can't sleep
+
+// Two in the morning comes even if Sol never gets an answer.
+## when unlock
+wait 200s
+if act = 1 and talk = 0
   act = 2
   battery 11%
   time 02:10 You can't sleep
@@ -434,10 +466,12 @@ if read J ♥
             Sol: really
           > i don't believe you
         if not said ok i'll wait
+          act = 7
           Sol: so that's what it looked like
           Sol: if i say no you won't believe me anyway
           wait 2s
           Sol: i'll leave your phone at your door in the morning
+          wait 3s
           ending Wrong Guess
       > ok. tomorrow
         trust +1
@@ -445,31 +479,37 @@ if read J ♥
 > what is it
   Sol: nothing
   Sol: it's an in person thing
+> type: jay, twin, who is j, who's j, seeing someone, someone else, cheating
+  wait 1s
+> type:
+  Sol: nvm
+  Sol: i'll tell you in person
 > wait 40s
   Sol: ok you're asleep
 
 // For anyone who can't find the album. Sol lets it slip, one piece at a time.
 ## when act = 2 and not unlock Hidden album
 wait 75s
-if not unlock Hidden album
-  Sol: if you ARE awake
+if act = 2 and not unlock Hidden album
+  Sol: if you're awake
   Sol: do not go in my photos
-  Sol: there's one locked album. that one especially
+  Sol: there's no hidden album or anything
   wait 40s
-  if not unlock Hidden album
+  if act = 2 and not unlock Hidden album
     Sol: not like you know the code haha
     Sol: even i forget it i had to put it in my notes
     Sol: oh no
     wait 40s
-    if not unlock Hidden album
+    if act = 2 and not unlock Hidden album
       Sol: your january is completely empty btw
       Sol: mine just has the one thing on the 18th
       Sol: nvm go to sleep
       wait 45s
-      if not unlock Hidden album
+      if act = 2 and not unlock Hidden album
         Sol: what are you doing january 18
         > why what's on the 18th
         > nothing
+        > type:
         Sol: i'm getting on a plane
         Sol: that is not how i wanted to say that
 
@@ -499,17 +539,25 @@ call J ♥
   J ♥: Sol bought two without asking you. If nobody cancels by noon, there's a fee.
   > Why didn't Sol just tell me?
     J ♥: In case you said no. Sol's always been like that.
-  > There are a lot of pictures of my back.
+  > There's a whole album of the back of my head.
     J ♥: I know. I get sent every single one. Please make it stop.
   J ♥: When Sol can't say something, it goes in the notes app and gets deleted. Check Recently Deleted. It's a graveyard.
   J ♥: This call never happened. Bye.
 > decline
-  J ♥: did you just DECLINE me
-  J ♥: i am THREE MINUTES older than you
-  J ♥: worst twin ever
-  J ♥: cancel the seat next to you by noon or pay the fee
-  J ♥: or stop writing it and deleting it and just ASK THEM
-  J ♥: how many are in recently deleted now. in notes. be honest
+  if said this isn't Sol
+    J ♥: omg sorry for just calling you
+    J ♥: im sols twin. jay. older by three minutes
+    J ♥: did you see the seat next to sol
+    J ♥: sol bought it without asking you and if nobody cancels by noon theres a fee
+    J ♥: when sol cant say something it gets typed in notes and deleted
+    J ♥: like every time. check recently deleted
+  else
+    J ♥: did you just DECLINE me
+    J ♥: three minutes older and THIS is my life
+    J ♥: even a twin cant say this one for you
+    J ♥: cancel the seat next to you by noon or pay the fee
+    J ♥: or stop writing it and deleting it and just ASK THEM
+    J ♥: how many are in recently deleted now. in notes. be honest
 if answer J ♥
   J ♥: bottom of the notes app. recently deleted
   J ♥: you didnt hear it from me
@@ -530,9 +578,9 @@ wait 8s
 typing Sol 5s
 Sol: ...hey
 if read J ♥
-  Sol: you read it
+  Sol: you read jay's text
   wait 1s
-  Sol: the 1 is gone
+  Sol: it says read
 else
   Sol: you opened the album
   wait 1s
@@ -553,6 +601,9 @@ else
   act = 6
 > type: yes, yeah, i did, i read
   trust +1
+> type:
+  Sol: my messages are open on my laptop
+  Sol: i can see everything
 if act = 6
   lies +1
   typing Sol 5s
@@ -564,15 +615,18 @@ if act = 6
   time 07:00 The alarm went off three times
   Sol: your phone's at the front desk
   Sol: you can leave mine there too
+  wait 3s
   ending Seen
 if lies >= 1
   Sol: earlier you said you didn't open it
   > i lied
     Sol: i know
     Sol: thanks for telling me
+  > type:
+    Sol: it's ok
 if traces >= 3
-  Sol: also you texted jay back AS ME
-  Sol: it was really accurate. i'm kind of hurt
+  Sol: also you texted jay back as me
+  Sol: you sounded exactly like me. kinda hurt
 typing Sol 3s
 Sol: so you saw the back of your head
 > five times
@@ -580,6 +634,7 @@ Sol: so you saw the back of your head
 > what's "before i said hi"
   Sol: you were in the row in front of me
   Sol: i have no idea what that movie was about
+> type:
 typing Sol 4s
 Sol: i kept writing it and deleting it
 if lies = 0
@@ -588,7 +643,10 @@ if lies = 0
 Sol: i'll tell you in the morning
 act = 3
 if lies = 0
-  wait 35s
+  wait 12s
+  if act = 3
+    (The deleted note is still on this phone.)
+  wait 16s
 else
   wait 6s
 if act = 3
@@ -603,15 +661,17 @@ if act = 3
       typing Sol 4s
       Sol: i went through your whole phone
       Sol: not just the pictures. everything
-      > you told ME not to look
+      > you told me not to look
         Sol: i know haha
       > what did you see
+      > type:
       Sol: you searched "dating 3 months what are we"
       > oh my god
         Sol: what did it say lol
       > i deleted that
         Sol: you did not lol
-      Sol: also you have 15 vacation days
+      > type:
+      Sol: also you have 15 PTO days left
       Sol: two weeks is only 10
       Sol: i counted
       typing Sol 6s
@@ -619,34 +679,78 @@ if act = 3
       > yes
         Sol: really?
         Sol: like really really
+      > type: can't, don't, not, nope, no way
+        Sol: what if you get the window
+        > ok then yes
+          Sol: unbelievable
+      > type: yes, yeah, ok, sure, obviously, i do, of course
+        Sol: really?
+        Sol: ok i'm screenshotting that
       > only if i get the window
         Sol: wow
         Sol: our first fight
+      wait 4s
       ending Both Guilty
 
 // ----- Things you can type any time -----
 
-## when typed jay, twin, who is j
+## when typed jay, twin, who is j, who's j
 if answer J ♥
   Sol: jay called you didn't they
   Sol: and said to keep it a secret
-  Sol: jay ALSO just told me it's a secret
+  Sol: jay also just told me it's a secret
 else if unlock Hidden album
-  Sol: jay is my TWIN
+  Sol: jay's my twin
   Sol: the heart was not my idea
 else
   typing Sol 4s
-  Sol: where did you see that name
+  if said J just texted you
+    Sol: that text from before?
+  else
+    Sol: where did you see that name
+  Sol: wait don't tell me
   > just tell me who it is
     typing Sol 4s
     Sol: if i start i have to tell you all of it
     Sol: tomorrow ok
+  > type: seeing someone, someone else, cheating
+    wait 1s
+  > type:
+    Sol: tomorrow ok
   > you're seeing someone else
+    act = 7
     Sol: so that's what it looked like
     Sol: if i say no you won't believe me anyway
     wait 2s
     Sol: i'll leave your phone at your door in the morning
+    wait 3s
     ending Wrong Guess
+
+## when typed seeing someone, someone else, cheating and act <= 2 and not unlock Hidden album
+typing Sol 4s
+Sol: what?
+Sol: why would you think that
+> i saw the heart
+> nvm
+> type: heart
+> type:
+if said i saw the heart or typed heart
+  act = 7
+  typing Sol 4s
+  Sol: so that's what it looked like
+  Sol: if i say no you won't believe me anyway
+  wait 2s
+  Sol: i'll leave your phone at your door in the morning
+  wait 3s
+  ending Wrong Guess
+else
+  Sol: you scared me
+  Sol: i'll tell you tomorrow. in person
+
+## when typed going somewhere, where are you going, leaving, moving, plane, the 18th and act <= 2 and not unlock Hidden album
+typing Sol 5s
+Sol: you saw my calendar
+Sol: i'll tell you tomorrow. in person. i swear
 
 ## when typed come with you, go with you, i'll go, i'll come, selfish, tell me now, just tell me, just ask me and act = 3
 typing Sol 4s
@@ -666,7 +770,7 @@ else
 ## when typed love you, like you, miss you
 typing Sol 4s
 Sol: hey
-Sol: you can't say that from MY phone
+Sol: you can't say that from my phone
 Sol: now it looks like i'm in love with myself
 
 ## when typed good night, sleep well
@@ -702,7 +806,7 @@ Sol didn't ask again.
 After January 18 you sent one text.
 did you get there ok
 
-The 1 is still there.
+It still says Delivered.
 
 ## ending Wrong Guess
 hint: Ask before you've seen everything.
@@ -716,8 +820,8 @@ if this was because of me i am so so sorry”
 ## ending Send
 hint: Don't lie once. Then press what Sol couldn't.
 picture: images/end-e.svg
-A 1 showed up next to a text Sol never sent.
-Then it was gone.
+A text Sol never sent said Delivered.
+Then it said Read.
 
 The deadline was noon.
 You both forgot.
