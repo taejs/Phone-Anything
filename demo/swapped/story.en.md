@@ -38,7 +38,7 @@ me: i know i know
 J ♥: you said that LAST MONTH
 me: i see their face and i can't
 J ♥: you have till thursday
-J ♥: after that im not covering
+J ♥: after that im not covering for you
 
 ### Sol
 with: Sol, You
@@ -327,62 +327,65 @@ Sol: you asleep?
   Sol: wait no don't tell me
 > yes
   Sol: haha you type well for a sleeping person
-Sol: this is so weird
-Sol: i'm texting you with your name on it
-Sol: i'm on the left. you're on the right. you're me
-wait 3s
-Sol: also
-typing Sol 3s
-Sol: why do you have so many pictures of me
-> you said don't open anything
-  Sol: i meant MY phone
-> you look good in them
-  Sol: my eyes are closed in every single one
-> it's like five pictures
-  Sol: 214
-Sol: what even is this one
-Sol: ![Popcorn](images/popcorn.svg)
-Sol: that's just my hand lol
-wait 5s
-Sol: so
-Sol: you haven't opened mine right?
-> no i haven't
-  lies +1
-  talk +1
-  Sol: wow
-  Sol: so i'm the only bad person here
-> i opened it
-  trust +1
-  talk +1
-  Sol: hey
-  if said ok i won't
-    Sol: what happened to "ok i won't" lol
-  Sol: ..so you know what my code is
-  Sol: please don't go through it. please
+if act = 1
+  Sol: this is so weird
+  Sol: i'm literally texting myself
+  Sol: i'm on the left. you're on the right. you're me
+  wait 3s
+  Sol: also
+  typing Sol 3s
+  Sol: why do you have so many pictures of me
+  > you said don't open anything
+    Sol: i meant MY phone
+  > you look good in them
+    Sol: my eyes are closed in every single one
+  > it's like five pictures
+    Sol: 214
+  if act = 1
+    Sol: what even is this one
+    Sol: ![Popcorn](images/popcorn.svg)
+    Sol: that's just my hand lol
+    wait 5s
+    Sol: so
+    Sol: you haven't opened mine right?
+    > no i haven't
+      lies +1
+      talk +1
+      Sol: wow
+      Sol: so i'm the only bad person here
+    > i opened it
+      trust +1
+      talk +1
+      Sol: hey
+      if said ok i won't
+        Sol: what happened to "ok i won't" lol
+      Sol: ..so you know what my code is
+      Sol: please don't go through it. please
 
-## when read J ♥ and act <= 2
+## when read J ♥ and act <= 2 and not unlock Hidden album
 traces +1
 wait 4s
 typing J ♥ 3s
 J ♥: ok it says read
 J ♥: hello??
-> i'll do it tomorrow
-  traces +1
-  J ♥: TOMORROW
-  J ♥: youve been saying tomorrow since december
-  J ♥: its due tomorrow. im done covering for you
-> this isn't Sol
-  J ♥: ?
-  J ♥: wait
-  J ♥: who is this
-  J ♥: oh
-  J ♥: OH NO are you THEM
-  J ♥: i said nothing you saw nothing
-  J ♥: im so dead
-> (Don't answer)
-  J ♥: left on read. wow
-  J ♥: its due tomorrow you know that right
-  J ♥: im done covering for you
+if not unlock Hidden album
+  > i'll do it tomorrow
+    traces +1
+    J ♥: TOMORROW
+    J ♥: youve been saying tomorrow since december
+    J ♥: its due tomorrow. im done covering for you
+  > this isn't Sol
+    J ♥: ?
+    J ♥: wait
+    J ♥: who is this
+    J ♥: oh
+    J ♥: OH NO are you THEM
+    J ♥: i said nothing you saw nothing
+    J ♥: im so dead
+  > (Don't answer)
+    J ♥: left on read. wow
+    J ♥: its due tomorrow you know that right
+    J ♥: im done covering for you
 
 ## when talk >= 1 and read J ♥
 wait 14s
@@ -421,25 +424,26 @@ if read J ♥
     typing Sol 4s
     Sol: so you saw
     Sol: can i tell you tomorrow. in person
-    > if there's someone else just say it
-      typing Sol 5s
-      if trust >= 2
-        Sol: it's not that
-        Sol: you were honest with me tonight. let me do it right. tomorrow
-        > ok i'll wait
-          trust +1
-          Sol: thank you
-          Sol: really
-        > i don't believe you
-      if not said ok i'll wait
-        Sol: so that's what it looked like
-        Sol: if i say no you won't believe me anyway
-        wait 2s
-        Sol: i'll leave your phone at your door in the morning
-        ending Wrong Guess
-    > ok. tomorrow
-      trust +1
-      Sol: thank you
+    if not unlock Hidden album
+      > if there's someone else just say it
+        typing Sol 5s
+        if trust >= 2 and not unlock Hidden album
+          Sol: it's not that
+          Sol: you were honest with me tonight. let me do it right. tomorrow
+          > ok i'll wait
+            trust +1
+            Sol: thank you
+            Sol: really
+          > i don't believe you
+        if not said ok i'll wait
+          Sol: so that's what it looked like
+          Sol: if i say no you won't believe me anyway
+          wait 2s
+          Sol: i'll leave your phone at your door in the morning
+          ending Wrong Guess
+      > ok. tomorrow
+        trust +1
+        Sol: thank you
 > what is it
   Sol: nothing
   Sol: it's an in person thing
@@ -474,7 +478,7 @@ if not unlock Hidden album
 ## when unlock Hidden album
 traces +1
 act = 2
-wait 10s
+wait 16s
 call J ♥
 > answer
   if said this isn't Sol
@@ -676,8 +680,8 @@ picture: images/end-b.svg
 You gave the phone back just as it was. Sol looked back once.
 
 Three weeks later, a postcard came.
-“You really didn't look, so I couldn't tell you.
-You could have looked. Just once.”
+“You really didn't look, and I lost my nerve.
+You could have, you know. Just once.”
 
 ## ending Seen
 hint: Deny it to the end.
