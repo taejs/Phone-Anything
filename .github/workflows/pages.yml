@@ -1,0 +1,37 @@
+# 데모와 예제를 GitHub Pages에 올린다. 첫 주소는 데모, 그 아래 폴더는 예제와 site/의 파일이다.
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Build the demo and the examples
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          node bin/lorephone.js build demo/swapped --out _site --url "$SITE/"
+          node bin/lorephone.js build examples/moving --out _site/moving --url "$SITE/moving/"
+          node bin/lorephone.js build examples/hello --out _site/hello --url "$SITE/hello/"
+          cp -R site/. _site/
+      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/deploy-pages@v5
+        id: deployment
