@@ -82,6 +82,16 @@ ${meta.filter(([, , value]) => value).map(([kind, name, value]) => `<meta ${kind
 
 export const playerCss = () => fs.readFileSync(path.join(here, 'player/player.css'), 'utf8')
 
+/** 전에 만든 파일만 지운다. 같은 폴더에 있는 다른 파일(.git, CNAME)은 그대로 둔다. */
+function clean(out) {
+  const list = path.join(out, '.nojekyll')
+  if (!fs.existsSync(list)) return
+  for (const name of fs.readFileSync(list, 'utf8').split('\n').filter(Boolean)) {
+    const file = path.resolve(out, name)
+    if (file.startsWith(path.resolve(out) + path.sep)) fs.rmSync(file, { force: true })
+  }
+}
+
 /**
  * @param {import('./work.js').Work} work @param {string} out
  * @param {{trial?: boolean, url?: string}} [options]
@@ -101,10 +111,10 @@ export function build(work, out, { trial = false, url: address } = {}) {
     'story.js': storyScript(stories),
     'player.js': bundle(),
     'player.css': playerCss(),
-    '.nojekyll': '',
   }
-  // 전에 만든 결과물만 지운다. 다른 폴더를 실수로 가리켜도 남의 파일은 지우지 않는다.
-  if (fs.existsSync(path.join(out, 'story.js')) && fs.existsSync(path.join(out, 'player.js'))) fs.rmSync(out, { recursive: true })
+  // GitHub Pages가 파일을 그대로 내보내게 하는 표시. 다음에 만들 때 지울 우리 파일의 목록도 겸한다.
+  written['.nojekyll'] = `${[...Object.keys(written), ...files].join('\n')}\n`
+  clean(out)
   fs.mkdirSync(out, { recursive: true })
   let bytes = 0
   let first = 0

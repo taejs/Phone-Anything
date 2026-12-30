@@ -8,7 +8,7 @@ const example = path.join(path.dirname(fileURLToPath(import.meta.url)), '../exam
 /** 예제 작품을 새 폴더에 복사한다. 이미 있는 글은 덮어쓰지 않는다. @param {string} dir @param {'ko'|'en'} lang */
 export function init(dir, lang) {
   if (fs.existsSync(dir) && fs.readdirSync(dir).some((name) => /^story.*\.md$/i.test(name))) {
-    throw new WorkError(lang === 'ko' ? `${dir}에 이미 작품이 있습니다.` : `${dir} already has a story.`)
+    throw new WorkError(`${dir}에 이미 작품이 있습니다.`, `${dir} already has a story.`)
   }
   fs.mkdirSync(dir, { recursive: true })
   fs.copyFileSync(path.join(example, `story.${lang}.md`), path.join(dir, 'story.md'))

@@ -198,8 +198,11 @@ export function parse(source, { trial = false } = {}) {
   const hasKids = (node) => node.kids.some((k) => k.text)
   const flat = (nodes) => nodes.flatMap((n) => [n.text, ...flat(n.kids)])
 
-  /** 제목 바로 아래의 `이름: 값` 줄을 걷어 낸다. strict면 다른 줄이 올 수 없다. */
-  function settings(list, kind, strict = false) {
+  /**
+   * 제목 바로 아래의 `이름: 값` 줄을 걷어 낸다. strict면 다른 줄이 올 수 없다.
+   * 앱 제목 아래라면 app을 준다. 그러면 설정이 아닌 줄에는 항목을 어떻게 적는지 알려 준다.
+   */
+  function settings(list, kind, strict = false, app = '') {
     /** @type {Record<string, {value: string, n: number}>} */
     const found = {}
     const known = SETTINGS[kind]
@@ -220,7 +223,8 @@ export function parse(source, { trial = false } = {}) {
       if (hit && known.includes(key)) {
         if (found[key]) error(n, 'twiceSetting', { word: key })
         found[key] = { value: hit[2], n }
-      } else if (strict) error(n, hit ? 'unknownSetting' : 'strayLine', { word: hit ? key : text, near: hit && closest(key, known), list: known })
+      } else if (app && !(hit && /^[a-z]/.test(key))) error(n, ['messages', 'notes', 'photos'].includes(app) ? 'needHeading' : 'needDash', { app })
+      else if (strict) error(n, hit ? 'unknownSetting' : 'strayLine', { word: hit ? key : text, near: hit && closest(key, known), list: known })
       else if (hit && ALL_SETTINGS.includes(key) && kind !== 'entry') error(n, 'settingNotHere', { word: key, list: known })
       else {
         const near = hit && /^[a-z]+$/.test(key) && key !== 'me' && closest(key, known)
@@ -408,7 +412,7 @@ export function parse(source, { trial = false } = {}) {
     const app = appOf(section.kind)
     const first = section.lines.findIndex((l) => l.heading !== undefined || /^(-|!\[)/.test(l.text))
     const split = first < 0 ? section.lines.length : first
-    const { found } = settings(section.lines.slice(0, split), app.id === 'map' ? 'map' : 'app', true)
+    const { found } = settings(section.lines.slice(0, split), app.id === 'map' ? 'map' : 'app', true, app.id)
     common(app, found)
     if (found.picture) app.picture = picture(found.picture)
     const add = (item) => item && app.items.push(item)
@@ -810,13 +814,13 @@ export function parse(source, { trial = false } = {}) {
       const nth = (count.get(section.rest) ?? 0) + 1
       count.set(section.rest, nth)
       const body = block(nest(section.lines.filter((l) => l.heading === undefined || error(l.n, 'strayHeading'))), {})
-      if (!body.length) warn(section.n, 'emptyEvent')
+      if (!section.lines.some((l) => l.text)) warn(section.n, 'emptyEvent')
       if (when !== false) story.events.push({ id: section.rest + (nth > 1 ? `#${nth}` : ''), when, body, line: section.n })
     })
   }
   for (let i = 0; i < later.length; i++) later[i]()
 
-  if (!story.apps.length) error(1, 'noApps')
+  if (!story.apps.length && !problems.some((p) => p.code === 'unknownSection')) error(1, 'noApps')
   if (!story.endings.length) warn(1, 'noEndings')
   if (trial) dropUnusedStats(story)
   problems.sort((a, b) => a.line - b.line)

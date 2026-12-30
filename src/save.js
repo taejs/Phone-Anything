@@ -22,12 +22,12 @@ function number(n) {
   return out
 }
 
-/** 이름은 세 글자(18비트)로 줄인다. */
+/** 이름은 네 글자(24비트)로 줄인다. */
 function short(name) {
   let h = 0x811c9dc5
   for (const byte of new TextEncoder().encode(name)) h = Math.imul(h ^ byte, 0x01000193) >>> 0
   h = (h ^ (h >>> 15)) >>> 0
-  return ALPHABET[h & 63] + ALPHABET[(h >>> 6) & 63] + ALPHABET[(h >>> 12) & 63]
+  return [0, 6, 12, 18].map((shift) => ALPHABET[(h >>> shift) & 63]).join('')
 }
 
 const check = (text) => short(text).slice(0, 2)
@@ -74,7 +74,7 @@ export function decode(games, code) {
   if (!game) return null
   const names = new Map([...game.items.keys(), '', ...game.story.events.map((e) => e.id), ...game.programs.keys()].map((name) => [short(name), name]))
   // 글 파일이 바뀌어 없어진 이름은 그대로 둔다. 다시 돌릴 때 건너뛴다.
-  const name = () => names.get(body.slice(at, (at += 3))) ?? '?'
+  const name = () => names.get(body.slice(at, (at += 4))) ?? '?'
   const bits = read()
   const found = game.story.endings.map((_, i) => i).filter((i) => Math.floor(bits / 2 ** i) % 2)
   /** @type {[number, any][]} */

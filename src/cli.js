@@ -95,7 +95,7 @@ export async function main(argv) {
     return await commands[command](path.resolve(positionals[0] ?? '.'), values, asked, system)
   } catch (cause) {
     if (!(cause instanceof WorkError)) throw cause
-    console.error(cause.message)
+    console.error((asked ?? system) === 'ko' ? cause.ko : cause.message)
     return 1
   }
 }
@@ -112,7 +112,9 @@ function runInit(dir, values, asked, system) {
 
 async function runDev(dir, values, asked, system) {
   readWork(dir)
-  const { url } = await dev(dir, { port: Number(values.port ?? 4173), theme: values.theme })
+  const port = Number(values.port ?? 4173)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new WorkError(`--port에는 1에서 65535 사이의 숫자를 적으세요: ${values.port}`, `--port takes a number from 1 to 65535, not ${values.port}`)
+  const { url } = await dev(dir, { port, theme: values.theme && path.resolve(values.theme) })
   console.log((asked ?? system) === 'ko' ? `${url} 에서 보세요. 파일을 저장하면 화면이 바뀝니다. 끝내려면 Ctrl+C.` : `Open ${url}. Saving a file updates the page. Press Ctrl+C to stop.`)
   return new Promise(() => {})
 }

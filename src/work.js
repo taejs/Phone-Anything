@@ -15,13 +15,19 @@ import { DEFAULT_THEME, parseTheme } from './theme.js'
  * @typedef {{dir: string, stories: StoryFile[], theme: import('./theme.js').Theme, themeProblems: Problem[], files: string[]}} Work files는 결과물에 복사할 그림과 글꼴
  */
 
-export class WorkError extends Error {}
+/** 명령을 계속할 수 없는 까닭. 화면에는 고른 언어의 문장만 보인다. */
+export class WorkError extends Error {
+  constructor(ko, en) {
+    super(en)
+    this.ko = ko
+  }
+}
 
 /** @param {string} dir @param {{theme?: string}} [options] @returns {Work} */
 export function readWork(dir, { theme: themePath } = {}) {
-  if (!fs.existsSync(dir)) throw new WorkError(`no folder: ${dir}`)
+  if (!fs.existsSync(dir)) throw new WorkError(`폴더가 없습니다: ${dir}`, `There is no folder ${dir}`)
   const names = fs.readdirSync(dir).filter((name) => /^story(\.[a-z-]+)?\.md$/i.test(name)).sort()
-  if (!names.length) throw new WorkError(`no story.md in ${dir}`)
+  if (!names.length) throw new WorkError(`${dir}에 story.md가 없습니다. 새로 만들려면: lorephone init <폴더>`, `There is no story.md in ${dir}. To make one: lorephone init <folder>`)
   const files = new Set()
   const inFolder = (file) => fs.existsSync(path.join(dir, file)) && fs.statSync(path.join(dir, file)).isFile()
 
@@ -46,7 +52,7 @@ export function readWork(dir, { theme: themePath } = {}) {
   })
 
   const themeFile = themePath ?? path.join(dir, 'theme.json')
-  if (themePath && !fs.existsSync(themePath)) throw new WorkError(`no theme: ${themePath}`)
+  if (themePath && !fs.existsSync(themePath)) throw new WorkError(`테마 파일이 없습니다: ${themePath}`, `There is no theme file ${themePath}`)
   const { theme, problems: themeProblems } = fs.existsSync(themeFile) ? parseTheme(fs.readFileSync(themeFile, 'utf8')) : { theme: DEFAULT_THEME, problems: [] }
   for (const file of Object.values(theme.font?.files ?? {})) {
     if (/^[a-z]+:|^\/|\.\./i.test(file)) themeProblems.push({ level: 'error', line: 1, code: 'outsidePicture', file })

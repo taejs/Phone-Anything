@@ -188,10 +188,9 @@ export function explore(story, { budget = 24000 } = {}) {
     }
   }
   for (let round = 0; round < 300 && steps < budget / 3; round++) playOnce(round)
-  // 그다음 남은 일을 하나씩 다 해 본다. 작은 이야기는 여기서 빈틈없이 끝난다. 큰 이야기는 찾을 것을 다 찾았으면 멈춘다.
-  const missing = () => ends.size < story.endings.length || fired.size < story.events.length || shown.size < game.items.size
+  // 그다음 남은 일을 하나씩 다 해 본다. 작은 이야기는 여기서 빈틈없이 끝난다.
   let cell = root
-  while (open.length && steps < (missing() ? budget : budget / 2)) {
+  while (open.length && steps < budget) {
     if (!cell.todo.length) {
       const at = roll(open.length)
       cell = open[at]
