@@ -1,0 +1,16 @@
+{
+  "name": "lorephone",
+  "version": "0.1.0",
+  "description": "Write a found-phone story in one text file: live messages, cross-app clues, routes, endings. Static export.",
+  "type": "module",
+  "bin": { "lorephone": "bin/lorephone.js" },
+  "files": ["bin", "src", "docs", "examples/hello"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node bin/lorephone.js dev examples/hello",
+    "check": "node bin/lorephone.js check examples/hello"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/taejs/lorephone.git" },
+  "license": "MIT"
+}

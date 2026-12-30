@@ -1,0 +1,20 @@
+{
+  "name": "창가",
+  "color": {
+    "background": "#eceee8",
+    "surface": "#f8f9f5",
+    "text": "#1c2420",
+    "muted": "#59635c",
+    "line": "#cdd3c9",
+    "accent": "#0b6448",
+    "accentText": "#ffffff",
+    "bubble": "#d5ddcf",
+    "bubbleText": "#1c2420"
+  },
+  "font": {
+    "ui": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif",
+    "letter": "'Nanum Myeongjo', AppleMyungjo, 'Noto Serif KR', Georgia, serif"
+  },
+  "radius": { "control": 8, "bubble": 14, "card": 3 },
+  "space": 8
+}

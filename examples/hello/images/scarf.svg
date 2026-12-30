@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#c9d2c4"/>
+  <path d="M0 330h400v70H0z" fill="#8fa694"/>
+  <path d="M70 60h110v270H70z" fill="#b8322a"/>
+  <path d="M180 60h120c22 0 34 14 34 34s-12 34-34 34H180z" fill="#93241e"/>
+  <g stroke="#7d1d18" stroke-width="4">
+    <path d="M70 92h110M70 124h110M70 156h110M70 188h110M70 220h110M70 252h110M70 284h110"/>
+  </g>
+  <path d="M78 330v24M96 330v24M114 330v24M132 330v24M150 330v24M168 330v24" stroke="#b8322a" stroke-width="7" stroke-linecap="round"/>
+  <!-- 손 -->
+  <path d="M400 214c-60-14-104-6-150 8-18 6-16 24 2 24h52c-30 8-62 14-84 14-16 2-14 20 2 22 60 6 118 4 178-8z" fill="#f4ecd6"/>
+</svg>

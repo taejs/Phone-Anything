@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
+  <rect width="390" height="844" fill="#24423a"/>
+  <rect y="664" width="390" height="180" fill="#1a322c"/>
+  <path d="M0 664h390" stroke="#dfe5d8" stroke-width="2" opacity=".35"/>
+  <!-- 고양이: 앉은 뒷모습에 가까운 실루엣 -->
+  <path d="M96 748c-14-60-6-118 22-150-8-22-8-46-2-66l26 20c14-5 32-5 46 0l26-20c6 20 6 44-2 66 28 32 36 90 22 150z" fill="#dfe5d8"/>
+  <path d="M226 736c40 10 66-8 62-38-2-14 16-16 18 0 4 44-36 72-84 58z" fill="#dfe5d8"/>
+  <path d="M150 574c4 5 10 5 14 0M176 574c4 5 10 5 14 0" fill="none" stroke="#1a322c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M166 590h8l-4 5z" fill="#1a322c"/>
+  <path d="M130 590l-24-5M130 597l-24 3M210 590l24-5M210 597l24 3" stroke="#1a322c" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M112 640c10 8 22 8 30 0M108 668c12 9 26 9 36 0M198 640c10 8 22 8 30 0M196 668c12 9 26 9 36 0" fill="none" stroke="#24423a" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+  <!-- 케이크와 깃발 -->
+  <path d="M268 748v-44l74-14v58z" fill="#e0a83c"/>
+  <path d="M268 704l74-14v14l-74 14z" fill="#f4ecd6"/>
+  <path d="M306 698v-86" stroke="#f4ecd6" stroke-width="3"/>
+  <path d="M306 612h64l-12 17 12 17h-64z" fill="#f4ecd6"/>
+  <text x="313" y="636" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#24423a">3.14</text>
+</svg>

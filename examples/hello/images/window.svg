@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+  <rect width="390" height="844" fill="#c9d2c4"/>
+  <rect x="48" y="96" width="294" height="470" fill="#e7ebdf"/>
+  <path d="M48 420c60-34 110-10 150-30s96-28 144-4v180H48z" fill="#8fa694"/>
+  <path d="M48 486c80-22 180 14 294-18v98H48z" fill="#5d7d6b"/>
+  <path d="M195 96v470M48 300h294" stroke="#24423a" stroke-width="8"/>
+  <rect x="44" y="92" width="302" height="478" fill="none" stroke="#24423a" stroke-width="8"/>
+  <rect y="600" width="390" height="244" fill="#24423a"/>
+  <rect y="600" width="390" height="16" fill="#1a322c"/>
+  <!-- 책과 폰 -->
+  <path d="M54 600v-26h128v26z" fill="#e0a83c"/>
+  <path d="M66 574v-20h108v20z" fill="#f4ecd6"/>
+  <path d="M236 600l12-9h74l-10 9z" fill="#0f211c"/>
+</svg>
