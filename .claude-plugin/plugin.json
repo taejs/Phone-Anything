@@ -1,0 +1,10 @@
+{
+  "name": "lorephone",
+  "version": "0.1.0",
+  "description": "Write a playable found-phone story, romance or mystery in one text file. 글 파일 하나로 폰 속 이야기를 쓰는 것을 돕는 skill.",
+  "author": { "name": "taejs" },
+  "homepage": "https://github.com/taejs/lorephone",
+  "repository": "https://github.com/taejs/lorephone",
+  "license": "MIT",
+  "keywords": ["interactive-fiction", "visual-novel", "found-phone", "chat-fiction", "korean"]
+}

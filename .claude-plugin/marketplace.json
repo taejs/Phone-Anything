@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "lorephone",
+  "description": "Write a phone. Ship a story. 글 파일 하나로 만드는 폰 속 이야기.",
+  "owner": { "name": "taejs" },
+  "plugins": [
+    {
+      "name": "lorephone",
+      "source": "./",
+      "description": "Write a playable found-phone story, romance or mystery in one text file. 폰 속 이야기와 미연시를 글 파일 하나로 쓰는 것을 돕습니다.",
+      "category": "productivity",
+      "keywords": ["interactive-fiction", "visual-novel", "found-phone"]
+    }
+  ]
+}
