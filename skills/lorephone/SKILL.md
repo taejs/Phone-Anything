@@ -14,8 +14,8 @@ license: MIT
 
 | | 있을 때 | 없을 때 |
 |---|---|---|
-| 명령 | `node <그 폴더>/bin/lorephone.js` | `npx github:taejs/lorephone` |
-| 형식 문서 | `<그 폴더>/docs/FORMAT.md`, 영어는 `FORMAT.en.md` | `npx github:taejs/lorephone format --lang ko`, 영어는 `en` |
+| 명령 | `node <그 폴더>/bin/lorephone.js` | `npx --allow-git=root github:taejs/lorephone` |
+| 형식 문서 | `<그 폴더>/docs/FORMAT.md`, 영어는 `FORMAT.en.md` | `npx --allow-git=root github:taejs/lorephone format --lang ko`, 영어는 `en` |
 
 아래에서 `lorephone`은 이 명령이다. **글을 쓰기 전에 형식 문서를 처음부터 끝까지 읽는다.** 문법은 여기에 다시 적지 않는다.
 
