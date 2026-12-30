@@ -152,9 +152,9 @@ date: January 5
 - [x] passport
 - [x] visa
 - [x] give up the apartment
-- [ ] someone to take the cactus
-- [ ] cancel gym
 - [ ] tell them
+- [ ] cancel gym
+- [ ] someone to take the cactus
 
 ### dream
 date: January 3
@@ -180,20 +180,17 @@ movie account = it's J's, no idea
 ### ok so
 deleted: December 20
 show: answer J ♥ or decline J ♥
-ok so
 in january i'm
 there's this thing in january
 
-### a year
+### a year goes by so fast
 deleted: January 2
 show: answer J ♥ or decline J ♥
-a year goes by so fast
 no it doesn't
 
-### would it be selfish
+### would it be selfish to ask you to come
 deleted: January 7
 show: answer J ♥ or decline J ♥
-would it be selfish to ask you to come
 even just two weeks
 you can have the window
 
@@ -230,10 +227,11 @@ if act = 3 and lies = 0
         Sol: Take it. I'll be asleep.
       Sol: I saw your calendar. There's nothing in January.
       Sol: Come with me.
+      Sol: Also, look out your window. Second streetlight.
     > decline
       Sol: did you just hang up on me lol
-      Sol: i'm in a cab
       Sol: go look out your window
+      Sol: second streetlight
     ending Send
 
 ## map
@@ -521,7 +519,7 @@ if answer J ♥
 wait 70s
 talk = 9
 
-## when open would it be selfish or talk >= 9
+## when open would it be selfish to ask you to come or talk >= 9
 wait 8s
 typing Sol 5s
 Sol: ...hey
