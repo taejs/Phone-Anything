@@ -29,6 +29,8 @@ export function script(game, route, lang, title) {
         write('mid' in m ? `[${room(id)}] [${m.mid}]` : `[${room(id)}] ${m.from}: ${m.text ?? (m.spot ? `@ ${m.spot}` : `![${m.alt}]`)}`)
       }
     }
+    if (s.ending === null && (s.stage?.place ?? '') !== (before?.stage?.place ?? '')) write(s.stage ? `== ${s.stage.place || (ko ? '무대' : 'the stage')} ==` : ko ? '== 무대에서 폰으로 ==' : '== from the stage to the phone ==')
+    for (const line of s.lines.slice(before?.lines.length ?? 0)) write(line.from ? `${line.from === 'me' ? (ko ? '나' : 'me') : line.from}: ${line.text}` : `(${line.text})`)
     if (s.call && s.call.run !== before?.call?.run) write(ko ? `${s.call.from}에게서 전화가 온다` : `${s.call.from} is calling`)
     for (const line of s.call?.lines.slice(before?.call?.run === s.call.run ? before.call.lines.length : 0) ?? []) write(`${ko ? '통화' : 'call'} ${line.from}: ${line.text}`)
     if (before?.call && !s.call) write(ko ? '전화가 끊긴다' : 'The call ends')
@@ -39,7 +41,8 @@ export function script(game, route, lang, title) {
       const key = `${c.event}/${options}`
       if (shown.has(key) || !options.length) continue
       shown.add(key)
-      write(`${c.chat ? `[${room(c.chat)}]` : c.place === 'call' ? (ko ? '통화' : 'call') : ko ? '화면 아래' : 'caption'} ${options.join(' / ')}`, '?')
+      const place = c.place === 'call' ? (ko ? '통화' : 'call') : c.place === 'stage' ? (ko ? '무대' : 'stage') : ko ? '화면 아래' : 'caption'
+      write(`${c.chat ? `[${room(c.chat)}]` : place} ${options.join(' / ')}`, '?')
     }
     const changed = Object.entries(s.stats).filter(([name, value]) => before && before.stats[name] !== value)
     if (changed.length) write(changed.map(([name, value]) => `${name} ${value}`).join(', '), '#')

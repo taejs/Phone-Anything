@@ -1,11 +1,12 @@
-import { begin, clock, isOpen } from '../../engine.js'
+import { begin, clock, isOpen, nextWake } from '../../engine.js'
 import { decode, encode, mismatch } from '../../save.js'
 import { drawCard } from '../card.js'
 import { appOf } from '../bits.js'
 import { apps } from '../registry.js'
+import { sceneAsks, sceneTyping } from '../stage.js'
 import { time, WORDS } from '../words.js'
 import { draw, land } from './display.js'
-import { perform } from './flow.js'
+import { flow, perform } from './flow.js'
 import { back, go, open, showPad, tryCode } from './navigation.js'
 import { floor, moveTo, restore, save, saveLook, snapshot } from './storage.js'
 
@@ -25,14 +26,14 @@ export function startOver(p) {
   p.log = []
   p.now = 0
   p.s = begin(p.game)
-  Object.assign(p.ui, { on: true, path: null, pad: null, sheet: null, reply: null, month: null, dismissed: -1 })
+  Object.assign(p.ui, { on: true, path: null, pad: null, sheet: null, reply: null, month: null, dismissed: -1, backlog: false, revealed: -1 })
   save(p)
   land(p)
 }
 
 export function resume(p, from) {
   p.found = new Set([...p.found, ...(from.found ?? [])])
-  Object.assign(p.ui, { on: true, sheet: null })
+  Object.assign(p.ui, { on: true, sheet: null, backlog: false, revealed: -1 })
   restore(p, from)
   save(p)
   land(p)
@@ -142,7 +143,33 @@ export function actions(p) {
       const run = p.s.runs.find((r) => r.event === event)
       const text = run && p.game.programs.get(event)[run.pc]?.options?.[Number(i)]?.text
       ui.reply = null
+      ui.skip = false
       perform(p, { do: 'choose', event, i: Number(i), text })
+    },
+    auto() {
+      ui.auto = !ui.auto
+      ui.skip = false
+      draw(p)
+    },
+    skip() {
+      ui.skip = !ui.skip
+      draw(p)
+    },
+    backlog() {
+      ui.backlog = !ui.backlog
+      land(p)
+    },
+    /** 무대를 눌렀다. 한 번은 글자를 다 보여 주고, 그다음은 다음 줄로 간다. */
+    tap() {
+      const line = p.s.stage?.line
+      if (!line || sceneAsks(p.game, p.s).length) return
+      if (sceneTyping(p.s, ui, p.now)) {
+        ui.revealed = line.n
+        return draw(p)
+      }
+      const next = nextWake(p.s)
+      if (next !== null) flow(p, next - p.now + 50, true)
+      draw(p)
     },
     type({ id }, form) {
       const box = form.elements.text

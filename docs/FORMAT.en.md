@@ -44,7 +44,7 @@ cover: images/cover.png
 
 ## What is on the phone
 
-There are six apps. An app you leave out does not appear on the home screen.
+There are ten apps. An app you leave out does not appear on the home screen.
 
 ```
 ## lock
@@ -104,6 +104,46 @@ I'm not avoiding you.
 - Payphone, today 19:50, missed
 - Sua, April 8 23:10, voicemail
   You asleep? Never mind if you are.
+
+## insta
+user: Sua
+about: Yarn and needles
+picture: images/sua.svg
+followers: 412
+following: 180
+
+### Rainy days
+date: April 9
+place: Library
+likes: 37
+![Window](images/window.svg) This seat when it rains
+- Nuri: there again?
+- Sua: the seat is good
+Nobody came in all afternoon.
+
+## tweets
+user: Nuri @nuri_k
+
+### The scarf
+likes: 58
+views: 12k
+reposts: 2
+![Yarn](images/yarn.svg)
+- Sua @sua: nice colour
+Undid it one stitch at a time, thinking.
+
+## ai
+
+### What do I write
+date: April 9
+me: how do I apologise to a friend
+ai: Start with what you are sorry for.
+  Put the excuses on the line after that.
+
+## browser
+- 2026-04-09 22:10 Choosing a crochet hook @ yarn.example
+  A 5 mm is a safe choice.
+- April 10 Library opening hours
 ```
 
 - `[text]` appears small in the middle of the chat. A time at the end (`21:14`) becomes the time of the messages below it. Messages below `[unread]` have not been read yet.
@@ -112,6 +152,10 @@ I'm not avoiding you.
 - A photo is `![name](file) description`.
 - A place on the map is `- name @ across, down`. The top left is 0, 0 and the bottom right is 100, 100. Put `picture:` below `## map` to use a map you drew yourself.
 - A call is `- name, when, kind`. The kinds are `in` (answered), `out` (made from this phone), `missed` and `voicemail`.
+- `## insta` and `## tweets` write a post the same way. `### name` is how you refer to the post; it is never shown. In the body, `![name](file) caption` is a picture, `- name: text` is a comment, and the rest is the post itself.
+- A tweet can carry a handle, as in `Sua @sua`. Numbers like `likes: 12k` appear exactly as written.
+- `## ai` alternates `me:` and `ai:`. An indented line continues the line above it.
+- The browser takes the same `- date time title @ address` as the calendar. Without an address it is a search. Indented lines are the page itself.
 
 | Setting | Where | Meaning |
 |---|---|---|
@@ -125,8 +169,18 @@ I'm not avoiding you.
 | `with` | Chats | The people who talk in this chat. Needed for group chats, or when the chat has a different name from the person |
 | `accent` | Chats | `yes` puts the accent color on the other person's bubbles |
 | `input` | Chats | `yes` lets the player type and send anything at any time |
-| `date` | Notes, albums | The date shown in the list |
+| `date` | Notes, albums, posts, chats with the AI | The date shown in the list |
 | `deleted` | Notes | Moves the note to Recently deleted. The value is the date it was deleted |
+| `user` | `insta`, `tweets` | The account that belongs to this phone. A post with no `by` is posted under this name |
+| `about` | `insta`, `tweets` | The bio on the profile |
+| `followers` | `insta`, `tweets` | How many followers. Shown exactly as written |
+| `following` | `insta`, `tweets` | How many accounts are followed |
+| `by` | Posts | Who posted it. Without it, the `user` of the app |
+| `place` | Posts | The place shown above the post |
+| `likes` | Posts | How many likes |
+| `views` | Posts | How many views |
+| `reposts` | Posts | How many reposts |
+| `story` | Posts | `yes` puts it in the stories at the top instead of the list |
 
 ## Events
 
@@ -189,6 +243,45 @@ A choice starts with `>`. When the player picks it, its text is sent as a messag
 - Other events keep happening while choices are open. If new choices appear in the same chat, the old ones go away and their event ends there.
 - Indent a `>` below `if condition` to show that choice only when the condition is true. If that changes while the choices are open, it appears or disappears right away.
 - `> Send` inside the text of a note, photo, calendar entry, place or call becomes a button. Pressing it runs the indented lines below it.
+
+## The stage
+
+`scene` raises a scene over the phone. A background goes up, people stand on it, and the lines appear in a box at the bottom of the screen instead of a chat. While a scene is up the phone cannot be touched. A story can stay on the phone, stay on the stage, or move between the two.
+
+```
+## when open Yarn shop
+scene Yarn shop images/shop.svg
+stand Sua images/sua-smile.svg left
+(The bell over the door went off.)
+Sua: you came.
+me: Sorry I'm late.
+stand Nuri images/nuri.svg right
+Nuri: you two know each other?
+> Act like a stranger
+  Sua: Never met him.
+> Say hello
+  Nuri: Nice to meet you.
+in Sua
+Sua: we'll talk later
+in stage
+Sua: let's go.
+stand Nuri off
+scene off
+```
+
+| Line | What happens |
+|---|---|
+| `scene place picture` | Raises the stage at that place. The picture is optional. Writing it again crossfades the background and clears the people |
+| `scene off` | Takes the stage down and goes back to the phone |
+| `stand name picture spot` | Stands someone up. The spot is `left`, `center` or `right`, and without one they stand in the middle. Standing the same name again keeps the spot and only changes the picture |
+| `stand name off` | Takes that person away |
+| `Sua: text` | Goes in the box. Someone who speaks on the stage does not need a chat |
+| `me: text` | What the player says |
+| `(text)` | A line with no name on it |
+| `> choice` | The choices appear over the stage. What you pick is spoken as a line too |
+| `in Sua` | From the next message on, things go to that chat on the phone. Over a scene only a banner shows. `in stage` goes back to the box |
+
+A line stays as long as it takes to read, then the next one comes. The player can tap anywhere to go on sooner, and `Auto` and `Skip` change the pace. `time 09:00 text` still turns into a passage over the stage.
 
 ## Conditions
 

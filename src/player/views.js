@@ -10,6 +10,7 @@ import { dayName, time } from './words.js'
 import { skin, over } from './skin.js'
 import { editor, lockTime, wallpaper } from './look.js'
 import { homeScreen, tile } from './home.js'
+import { sceneView } from './stage.js'
 import { apps } from './registry.js'
 
 export function view(app) {
@@ -68,7 +69,7 @@ function appScreen(app, path) {
 function phone(app, screen) {
   const { s, ui, words, story } = app
   const locked = screen === 'lock'
-  const covered = Boolean(s.call || s.passage || ui.sheet)
+  const covered = Boolean(s.call || s.stage || s.passage || ui.sheet)
   const picture = locked ? story.lock?.picture : screen === 'home' ? story.home.picture : null
   return [
     h('div', { class: `body ${locked || screen === 'home' ? 'on-picture' : skin(app, screen)}`, key: 'body', inert: covered },
@@ -90,6 +91,7 @@ function phone(app, screen) {
       !locked && banner(app)),
     s.call && apps.phone.overlay(app),
     // 무대는 통화처럼 폰 본체 밖에 겹친다.
+    s.stage && sceneView(app),
     s.passage && h('div', { class: 'passage', key: 'passage', role: 'status' },
       h('p', { class: 'passage-time' }, time(clock(s))),
       h('p', { class: 'dim' }, dayName(story.lang, clock(s))),

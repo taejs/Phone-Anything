@@ -3,6 +3,7 @@
 export const WORDS = {
   ko: {
     settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
+    auto: '자동', skip: '스킵', backlog: '지나간 말', nothingYet: '아직 지나간 말이 없다', narration: '지문',
     start: '폰 켜기', resume: '이어서 하기', restart: '처음부터', menu: '이야기 메뉴', close: '닫기', back: '뒤로', home: '홈',
     by: (name) => `글 ${name}`, battery: (n) => `배터리 ${n}%`,
     unlock: '잠금 풀기', swipeUp: '위로 쓸어올려서 열기', code: '비밀번호', hint: (text) => `힌트: ${text}`, wrong: '맞지 않아요', erase: '지우기', ok: '확인', locked: '잠겨 있음',
@@ -32,6 +33,7 @@ export const WORDS = {
   },
   en: {
     settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
+    auto: 'Auto', skip: 'Skip', backlog: 'Log', nothingYet: 'Nothing has been said yet', narration: 'Narration',
     start: 'Turn on the phone', resume: 'Continue', restart: 'Start over', menu: 'Story menu', close: 'Close', back: 'Back', home: 'Home',
     by: (name) => `By ${name}`, battery: (n) => `Battery ${n}%`,
     unlock: 'Unlock', swipeUp: 'Swipe up to open', code: 'Code', hint: (text) => `Hint: ${text}`, wrong: 'That is not it', erase: 'Delete', ok: 'OK', locked: 'Locked',

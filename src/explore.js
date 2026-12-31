@@ -70,6 +70,7 @@ export function explore(story, { budget = 24000 } = {}) {
     [...counted].map((name) => s.stats[name]).join(),
     s.runs.map((r) => `${r.event}:${forks.get(r.event)[r.pc]}:${r.waiting === 'choice'}`).sort().join('|'),
     s.call ? s.call.active : '',
+    s.stage ? s.stage.place : '',
     readable.map((id) => s.chats[id].unread > 0).join(),
     s.viewing !== null && (readable.includes(s.viewing) || talking(s, s.viewing)) ? s.viewing : '',
     s.ending,

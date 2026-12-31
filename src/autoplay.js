@@ -125,7 +125,8 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   for (const [index, [t, action]] of route.entries()) {
     await reach(t + late)
     await until('s.passage === null')
-    if (!['choose', 'answer', 'decline', 'hangup'].includes(action.do)) await until('s.call === null')
+    // 전화와 무대는 폰을 덮는다. 폰을 눌러야 하는 행동은 덮개가 걷힐 때까지 기다린다.
+    if (!['choose', 'answer', 'decline', 'hangup'].includes(action.do)) await until('s.call === null && s.stage === null')
     await onStep?.(action, index)
     switch (action.do) {
       case 'unlock':

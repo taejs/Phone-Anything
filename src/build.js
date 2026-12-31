@@ -89,6 +89,7 @@ export function playerCss() {
   const files = [
     'tokens.css', 'ui.css', 'player.css', 'look.css', 'home.css',
     ...Object.keys(apps).map((id) => `apps/${id}/style.css`),
+    'stage.css',
   ]
   return files.map((file) => fs.readFileSync(path.join(here, 'player', file), 'utf8')).join('\n')
 }

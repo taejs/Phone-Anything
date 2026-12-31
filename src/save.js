@@ -108,7 +108,7 @@ export function decode(games, code) {
 export function shape(story) {
   const of = (body = []) => body.map((s) => s.k + (s.k === 'choice' ? s.options.map((o) => `${o.kind}(${of(o.body)})`) : s.k === 'if' ? [...s.branches.map((b) => b.body), s.other].map((b) => `(${of(b)})`) : s.k === 'call' ? `(${of(s.answer)})(${of(s.decline)})` : s.k === 'button' ? `(${of(s.body)})` : '')).join()
   return [
-    ...story.apps.map((app) => /** @type {[string, string]} */ ([app.id, app.items.map((item) => `${Boolean(item.code)}${item.photos?.length ?? ''}${item.log?.length ?? ''}${of((item.body ?? []).filter((s) => s.k === 'button' || s.k === 'if'))}`).join(';')])),
+    ...story.apps.map((app) => /** @type {[string, string]} */ ([app.id, app.items.map((item) => `${Boolean(item.code)}${[item.photos, item.log, item.pictures, item.comments, item.turns].map((list) => list?.length ?? '').join('.')}${of((item.body ?? []).filter((s) => s.k === 'button' || s.k === 'if'))}`).join(';')])),
     ...story.events.map((event, i) => /** @type {[string, string]} */ ([`when ${event.id}`, `${i}${of(event.body)}`])),
     ['ending', String(story.endings.length)],
     ['stats', String(story.stats.length)],

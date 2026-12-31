@@ -34,6 +34,11 @@ export function open(p, id) {
 
 export function back(p) {
   const { path } = p.ui
+  if (p.ui.backlog) {
+    p.ui.backlog = false
+    return land(p)
+  }
+  if (p.s.stage) return
   if (p.ui.pad) return go(p, path)
   if (path === null) return
   const item = p.game.items.get(path)

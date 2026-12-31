@@ -20,7 +20,17 @@ import { plain } from './text.js'
  * @typedef {{from: string, text?: string, img?: string, alt?: string, spot?: string, at: number, t: number} | {mid: string, t: number}} Message
  * @typedef {{log: Message[], unread: number, seen: number, typing: string | null, holder: number | null, readAt: number, readCount: number}} ChatState
  *   seen은 상대가 읽은 내 메시지의 끝, readAt과 readCount는 마지막으로 "1"이 사라진 때와 개수
- * @typedef {{id: number, event: string, pc: number, phase: number, wake: number | null, waiting: null | 'chat' | 'call' | 'caption' | 'choice' | 'ring', prompt?: string}} Run
+ * @typedef {{id: number, event: string, pc: number, phase: number, wake: number | null, waiting: null | 'chat' | 'call' | 'caption' | 'choice' | 'ring' | 'stage', prompt?: string}} Run
+ *
+ * 무대. 폰을 덮고 서는 한 장면이다. line은 지금 대사 상자에 보이는 줄이고,
+ * at은 그 줄이 뜬 때, type은 글자가 다 나올 때까지 걸리는 시간, run은 지금 말하는 사건이다.
+ * @typedef {{
+ *   place: string, picture: string | null, from: string | null,
+ *   cast: {who: string, picture: string | null, at: 'left'|'center'|'right'}[],
+ *   line: null | {n: number, from: string, text: string, at: number, type: number},
+ *   run: number | null
+ * }} Stage
+ *
  * @typedef {{
  *   t: number, base: number, baseT: number, battery: number,
  *   stats: Record<string, number>, facts: Record<string, number>, typed: string[],
@@ -30,6 +40,7 @@ import { plain } from './text.js'
  *   calls: {from: string, at: number, kind: 'in' | 'missed', ms: number}[],
  *   caption: null | {run: number, text: string},
  *   passage: null | {text: string},
+ *   stage: null | Stage, lines: {from: string, text: string}[],
  *   notices: {n: number, chat?: string, from: string, text: string, img?: boolean, at: number, t: number}[],
  *   ending: null | number | 'trial'
  * }} State
@@ -44,6 +55,10 @@ export const PASSAGE = 3200
 const typingTime = (step) => (step.text ? clamp(800, 420 + step.text.length * 65, 3400) : 1300)
 const voiceTime = (text) => clamp(1500, 900 + text.length * 85, 6500)
 const thinkTime = (text) => clamp(2200, 1300 + text.length * 80, 7000)
+/** 무대에서 글자가 한 자씩 다 나올 때까지 */
+const typeTime = (text = '') => clamp(260, text.length * 38, 1500)
+/** 무대에서 한 줄을 읽는 데 드는 시간. 자동으로 넘길 때 이만큼 기다린다. */
+const readTime = (text = '') => typeTime(text) + clamp(900, 380 + text.length * 48, 5200)
 
 // ── 준비 ──
 
@@ -130,7 +145,7 @@ export function begin(game) {
     t: 0, base: story.start, baseT: 0, battery: story.battery,
     stats: Object.fromEntries(story.stats.map((x) => [x.name, x.value])), facts: {}, typed: [],
     chats: {}, viewing: null, runs: [], seq: 0, dirty: true,
-    call: null, calls: [], caption: null, passage: null, notices: [], ending: null,
+    call: null, calls: [], caption: null, passage: null, stage: null, lines: [], notices: [], ending: null,
   }
   for (const chat of story.apps.find((a) => a.id === 'messages')?.items ?? []) {
     s.chats[chat.id] = { log: [], unread: chat.unread, seen: 0, typing: null, holder: null, readAt: -1, readCount: 0 }
@@ -146,7 +161,7 @@ function copy(s) {
   return {
     ...s, stats: { ...s.stats }, facts: { ...s.facts }, typed: s.typed.slice(), chats,
     runs: s.runs.map((r) => ({ ...r })), call: s.call && { ...s.call, lines: s.call.lines.slice() },
-    calls: s.calls.slice(), notices: s.notices.slice(),
+    calls: s.calls.slice(), notices: s.notices.slice(), lines: s.lines.slice(),
   }
 }
 
@@ -256,11 +271,18 @@ export function act(game, state, action) {
 
 const CALLING = ['answer', 'decline', 'hangup']
 
-/** 시간이 건너뛰는 화면에서는 아무것도 누를 수 없고, 전화가 오면 전화 화면만 누를 수 있다. */
+/** 그 자리의 선택지를 고르는 행동인가 */
+const answering = (game, s, action, place) => action.do === 'choose' && choices(game, s).some((c) => c.event === action.event && c.place === place)
+
+/**
+ * 시간이 건너뛰는 화면에서는 아무것도 누를 수 없고, 전화가 오면 전화 화면만 누를 수 있다.
+ * 무대도 폰을 덮는다. 무대에서는 무대의 선택지와 전화만 된다.
+ */
 function inReach(game, s, action) {
   if (s.passage) return false
-  if (!s.call || CALLING.includes(action.do)) return true
-  return action.do === 'choose' && choices(game, s).some((c) => c.event === action.event && c.place === 'call')
+  if (s.call) return CALLING.includes(action.do) || answering(game, s, action, 'call')
+  if (s.stage) return answering(game, s, action, 'stage')
+  return true
 }
 
 function apply(game, s, action) {
@@ -296,8 +318,10 @@ function apply(game, s, action) {
       const op = run && game.programs.get(run.event)[run.pc]
       const option = op?.options.find((o) => o.text !== undefined && o.text === action.text) ?? op?.options[action.i]
       if (!option || !['say', 'act'].includes(option.kind) || !holds(s, option.cond) || !canAnswer(game, s, op)) return false
+      const aloud = option.kind === 'say'
       if (op.place === 'call') s.call?.lines.push({ from: 'me', text: option.text })
-      else if (option.kind === 'say') send(s, op.chat, { from: 'me', text: option.text })
+      else if (op.place === 'stage') aloud && speak(s, 'me', option.text)
+      else if (aloud) send(s, op.chat, { from: 'me', text: option.text })
       know(s, `said:${option.text}`)
       resume(s, run, option.to, op.place === 'call' ? 700 : 0)
       return true
@@ -417,11 +441,28 @@ function isReady(game, s, run) {
   if (run.waiting === 'chat') return s.chats[game.programs.get(run.event)[run.pc].chat].holder === null
   if (run.waiting === 'call') return s.call === null
   if (run.waiting === 'caption') return s.caption === null
+  if (run.waiting === 'stage') return s.stage === null || s.stage.run === null
   return run.wake !== null && run.wake <= s.t
 }
 
 function release(s, run) {
   for (const id in s.chats) if (s.chats[id].holder === run.id) Object.assign(s.chats[id], { holder: null, typing: null })
+  if (s.stage?.run === run.id) s.stage = { ...s.stage, run: null }
+}
+
+/** 무대에도 한 사건만 말한다. 다른 사건이 말하는 중이면 끝날 때까지 기다린다. */
+function takeStage(s, run) {
+  if (s.stage.run === run.id) return true
+  release(s, run)
+  if (s.stage.run !== null) return block(run, 'stage')
+  s.stage = { ...s.stage, run: run.id }
+  return true
+}
+
+/** 무대의 대사 상자에 한 줄을 올린다. 이름이 비어 있으면 지문이다. */
+function speak(s, from, text) {
+  s.lines.push({ from, text })
+  if (s.stage) s.stage = { ...s.stage, line: { n: s.seq++, from, text, at: s.t, type: typeTime(text), hold: readTime(text) } }
 }
 
 /** 한 방에는 한 사건만 말한다. 다른 사건이 말하는 중이면 끝날 때까지 기다린다. */
@@ -449,6 +490,12 @@ function step(game, s, run) {
   if (s.caption?.run === run.id && !QUIET.includes(op?.k)) s.caption = null
   const next = (delay = 0) => resume(s, run, run.pc + 1, delay)
   const later = (delay) => Object.assign(run, { phase: run.phase + 1, wake: s.t + delay })
+  // 무대에 떠 있는 말은 다 읽히고 나서 다음 일이 일어난다. 고른 말도 한 줄이라 같은 시간을 가진다.
+  const reading = () => {
+    const left = s.stage?.line ? s.stage.line.at + s.stage.line.hold - s.t : 0
+    if (left > 0) run.wake = s.t + left
+    return left > 0
+  }
 
   if (!op) {
     release(s, run)
@@ -490,6 +537,26 @@ function step(game, s, run) {
       if (s.caption && s.caption.run !== run.id) return void block(run, 'caption')
       s.caption = { run: run.id, text: op.text }
       return later(thinkTime(op.text))
+    case 'scene':
+      if (reading()) return
+      // 장소가 바뀌면 사람은 다시 세운다. from은 넘어가는 동안 겹쳐 보일 앞 배경이다.
+      s.stage = op.off ? null : { place: op.place, picture: op.img ?? null, from: s.stage?.picture ?? null, cast: [], line: null, run: s.stage?.run ?? null }
+      return next()
+    case 'stand': {
+      if (!s.stage) return next()
+      const was = s.stage.cast.find((one) => one.who === op.who)
+      const made = { who: op.who, picture: op.img ?? was?.picture ?? null, at: op.at ?? was?.at ?? 'center' }
+      // 같은 사람을 다시 세우면 서 있던 자리를 지킨다. 표정만 바꿀 때 자리가 튀지 않는다.
+      const cast = op.off ? s.stage.cast.filter((one) => one.who !== op.who) : was ? s.stage.cast.map((one) => (one.who === op.who ? made : one)) : [...s.stage.cast, made]
+      s.stage = { ...s.stage, cast }
+      return next()
+    }
+    case 'line':
+      if (!s.stage) return next()
+      if (!takeStage(s, run)) return
+      if (reading()) return
+      speak(s, op.from, op.text)
+      return next()
     case 'voice':
       s.call.lines.push({ from: op.from, text: op.text ?? op.alt ?? op.spot })
       return next(voiceTime(op.text ?? ''))
@@ -500,6 +567,7 @@ function step(game, s, run) {
       know(s, `unlock:${op.id}`)
       return next()
     case 'time': {
+      if (run.phase === 0 && reading()) return
       if (run.phase === 1) {
         s.passage = null
         return next(300)
@@ -543,8 +611,9 @@ function step(game, s, run) {
       return next(400)
     case 'ending':
     case 'trial':
+      if (reading()) return
       s.ending = op.k === 'trial' ? 'trial' : game.story.endings.findIndex((e) => e.name === op.name)
-      Object.assign(s, { runs: [], call: null, caption: null, passage: null, viewing: null })
+      Object.assign(s, { runs: [], call: null, caption: null, passage: null, stage: null, viewing: null })
       return
   }
   throw new Error(`unknown step ${op.k}`)
@@ -564,14 +633,19 @@ export function moves(game, s) {
   if (s.ending !== null || s.passage) return []
   /** @type {Action[]} */
   const out = []
+  const pick = (c) => c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text }))
   if (s.call) {
     out.push(...(s.call.active ? [{ do: 'hangup' }] : [{ do: 'answer' }, { do: 'decline' }]))
-    for (const c of choices(game, s)) if (c.place === 'call') out.push(...c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text })))
+    for (const c of choices(game, s)) if (c.place === 'call') out.push(...pick(c))
+    return out
+  }
+  if (s.stage) {
+    for (const c of choices(game, s)) if (c.place === 'stage') out.push(...pick(c))
     return out
   }
   for (const c of choices(game, s)) {
     if (!canAnswer(game, s, c)) continue
-    out.push(...c.options.map((o) => ({ do: 'choose', event: c.event, i: o.i, text: o.text })))
+    out.push(...pick(c))
     if (c.chat && canType(game, s, c.chat)) out.push(...c.typed.map((o) => ({ do: 'type', chat: c.chat, text: o.words[0] ?? '…' })))
   }
   if (!isOpen(game, s, '')) return [...out, { do: 'unlock', id: '' }]

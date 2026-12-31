@@ -9,12 +9,13 @@ import { plain } from './text.js'
  * @typedef {boolean | ['and'|'or', ...any[]] | ['not', any] | ['f', string] | ['n', string, string, number] | ['t', string[]]} Cond
  *
  * 다음 선택지가 뜰 곳. rooms가 있으면 갈래마다 방이 달라서 분명하지 않다.
- * @typedef {({chat: string} | {place: 'caption'}) & {rooms?: string[]}} Place
+ * stage는 무대가 열린 채로 폰의 대화방을 가리키고 있다는 표시다(`in 방 이름`).
+ * @typedef {({chat: string} | {place: 'caption'|'stage'}) & {rooms?: string[], stage?: boolean}} Place
  *
  * @typedef {{kind: 'say'|'act'|'type'|'wait', text?: string, words?: string[], ms?: number, cond?: Cond, body: Step[]}} Option
  *
  * 사건 안의 한 줄. k가 종류다.
- * say mid think wait typing call voice stat time battery unlock if ending choice trial
+ * say mid think wait typing call voice stat time battery unlock if ending choice trial scene stand line
  * @typedef {{k: string, line?: number, [field: string]: any}} Step
  *
  * @typedef {{id: string, name: string, show?: Cond, code?: string, hint?: string, clue?: string[], line?: number, [field: string]: any}} Item
@@ -29,19 +30,28 @@ import { plain } from './text.js'
  * }} Story
  */
 
-export const APPS = ['messages', 'phone', 'calendar', 'photos', 'notes', 'map']
+export const APPS = ['messages', 'phone', 'calendar', 'photos', 'notes', 'map', 'insta', 'tweets', 'ai', 'browser']
 
 const SECTIONS = ['lock', 'home', ...APPS, 'when', 'ending', 'trial']
 
+/** `### 이름`으로 항목을 적는 앱. 나머지는 `- `로 적는다. */
+const BY_HEADING = ['messages', 'notes', 'photos', 'insta', 'tweets', 'ai']
+/** 앱 제목 아래에 적을 수 있는 설정을 고를 때 쓰는 이름 */
+const APP_KIND = { map: 'map', insta: 'feed', tweets: 'feed' }
+
+const COMMON = ['code', 'hint', 'clue', 'show']
 const SETTINGS = {
   story: ['lang', 'by', 'about', 'start', 'battery', 'stats', 'cover'],
   lock: ['picture', 'code', 'hint', 'clue'],
   home: ['picture'],
-  app: ['code', 'hint', 'clue', 'show', 'theme'],
-  map: ['code', 'hint', 'clue', 'show', 'theme', 'picture'],
-  messages: ['code', 'hint', 'clue', 'show', 'pinned', 'with', 'accent', 'input', 'picture'],
-  photos: ['code', 'hint', 'clue', 'show', 'date'],
-  notes: ['code', 'hint', 'clue', 'show', 'date', 'pinned', 'deleted'],
+  app: [...COMMON, 'theme'],
+  map: [...COMMON, 'theme', 'picture'],
+  feed: [...COMMON, 'theme', 'user', 'about', 'picture', 'followers', 'following'],
+  messages: [...COMMON, 'pinned', 'with', 'accent', 'input', 'picture'],
+  photos: [...COMMON, 'date'],
+  notes: [...COMMON, 'date', 'pinned', 'deleted'],
+  post: [...COMMON, 'by', 'picture', 'date', 'place', 'likes', 'views', 'reposts', 'story'],
+  ai: [...COMMON, 'date'],
   entry: ['show'],
   ending: ['hint', 'picture'],
 }
@@ -50,8 +60,13 @@ const ALL_SETTINGS = [...new Set(Object.values(SETTINGS).flat())]
 const CONDITIONS = ['start', 'unlock', 'open', 'read', 'said', 'typed', 'answer', 'decline']
 const CALL_KINDS = ['in', 'out', 'missed', 'voicemail']
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+/** 무대에서 사람이 설 자리 */
+const SPOTS = ['left', 'center', 'right']
 
 const PICTURE = /^!\[([^\]]*)\]\(([^)]+)\)\s*(.*)$/
+const IMAGE = /\.(?:svg|png|jpe?g|webp|gif|avif)$/i
+/** `scene 장소 그림파일`. 그림은 빼도 된다. */
+const SCENE = /^(.*?)(?:\s+(\S+\.(?:svg|png|jpe?g|webp|gif|avif)))?$/i
 
 /** 이야기 시각은 시간대가 없는 '분'이다. */
 const minutes = (y, m, d, hh = 0, mm = 0) => Date.UTC(y, m - 1, d, hh, mm) / 60000
@@ -225,7 +240,7 @@ export function parse(source, { trial = false } = {}) {
       if (hit && known.includes(key)) {
         if (found[key]) error(n, 'twiceSetting', { word: key })
         found[key] = { value: hit[2], n }
-      } else if (app && !(hit && /^[a-z]/.test(key))) error(n, ['messages', 'notes', 'photos'].includes(app) ? 'needHeading' : 'needDash', { app })
+      } else if (app && !(hit && /^[a-z]/.test(key))) error(n, BY_HEADING.includes(app) ? 'needHeading' : 'needDash', { app })
       else if (strict) error(n, hit ? 'unknownSetting' : 'strayLine', { word: hit ? key : text, near: hit && closest(key, known), list: known })
       else if (hit && ALL_SETTINGS.includes(key) && kind !== 'entry') error(n, 'settingNotHere', { word: key, list: known })
       else {
@@ -332,6 +347,14 @@ export function parse(source, { trial = false } = {}) {
     return item
   }
 
+  /** 날짜로 시작하는 줄(일정, 방문 기록). tail은 `@` 뒤에 적는 것을 담을 이름이다. */
+  function dated(app, text, node, tail) {
+    const date = readDate(text, start)
+    if (!date?.rest) return error(node.n, date ? 'dayWithoutName' : 'badDate', { word: text })
+    const [, name, mark] = /^(.*?)\s*(?:@\s*(.+))?$/.exec(date.rest) ?? []
+    return entry(addItem(app, name || mark, node.n, false, { at: date.at, allDay: !date.hasTime, [tail]: mark }), node)
+  }
+
   const readers = {
     messages(app, { name, n, lines: list }) {
       const { found, body } = settings(list, 'messages')
@@ -391,12 +414,53 @@ export function parse(source, { trial = false } = {}) {
       if (!album.photos.length) warn(n, 'emptyAlbum', { word: name })
       return album
     },
-    calendar(app, text, node) {
-      const date = readDate(text, start)
-      if (!date?.rest) return error(node.n, date ? 'dayWithoutName' : 'badDate', { word: text })
-      const [, name, spot] = /^(.*?)\s*(?:@\s*(.+))?$/.exec(date.rest) ?? []
-      return entry(addItem(app, name || spot, node.n, false, { at: date.at, allDay: !date.hasTime, spot }), node)
+    /** 사진 한 장, 글 한 꼭지, 댓글 몇 줄. 인스타와 트윗이 같이 쓴다. */
+    post(app, { name, n, lines: list }) {
+      const { found, body } = settings(list, 'post')
+      const item = addItem(app, name, n, true, {
+        by: found.by?.value ?? app.user ?? '', picture: picture(found.picture), date: found.date?.value, place: found.place?.value,
+        likes: found.likes?.value, views: found.views?.value, reposts: found.reposts?.value, story: isYes(found.story?.value),
+        pictures: [], comments: [],
+      })
+      common(item, found)
+      const rest = []
+      for (const node of nest(body)) {
+        const image = PICTURE.exec(node.text)
+        // `- [ ]`는 할 일 목록이라서 댓글이 아니다
+        const comment = !/^-\s*\[/.test(node.text) && /^-\s+([^:：]{1,40}?)\s*[:：]\s*(.*)$/.exec(node.text)
+        if (image) {
+          if (!image[1]) warn(node.n, 'noAlt')
+          item.pictures.push({ file: usePicture(image[2], node.n), alt: image[1], ...(image[3] ? { text: image[3] } : {}) })
+          rest.push(...node.kids)
+        } else if (comment) {
+          const text = [comment[2], ...flat(node.kids)].join('\n').trim()
+          if (!text) warn(node.n, 'emptySpeech')
+          item.comments.push({ from: comment[1], text })
+        } else rest.push(node)
+      }
+      later.push(() => (item.body = prose(rest)))
+      return item
     },
+    /** 챗봇과 주고받은 말. 다른 줄은 올 수 없다. */
+    ai(app, { name, n, lines: list }) {
+      const { found, body } = settings(list, 'ai')
+      const talk = addItem(app, name, n, true, { date: found.date?.value, turns: [] })
+      common(talk, found)
+      for (const node of nest(body)) {
+        if (!node.text) continue
+        const hit = /^(me|ai)\s*[:：]\s*(.*)$/i.exec(node.text)
+        if (!hit) {
+          error(node.n, 'needTurn', { word: node.text })
+          continue
+        }
+        const text = [hit[2], ...flat(node.kids)].join('\n').trim()
+        if (!text) warn(node.n, 'emptySpeech')
+        talk.turns.push({ from: hit[1].toLowerCase(), text })
+      }
+      return talk
+    },
+    calendar: (app, text, node) => dated(app, text, node, 'spot'),
+    browser: (app, text, node) => dated(app, text, node, 'site'),
     map(app, text, node) {
       const [, name, x, y] = /^(.+?)\s*@\s*(\d{1,3}(?:\.\d+)?)\s*,\s*(\d{1,3}(?:\.\d+)?)$/.exec(text) ?? []
       if (!name || +x > 100 || +y > 100) return error(node.n, 'badPin', { word: text })
@@ -410,14 +474,16 @@ export function parse(source, { trial = false } = {}) {
       return entry(addItem(app, name, node.n, false, { kind: kind.toLowerCase(), when, length: more.join(', ') }), node)
     },
   }
+  readers.insta = readers.tweets = readers.post
 
   function readApp(section) {
     const app = appOf(section.kind)
     const first = section.lines.findIndex((l) => l.heading !== undefined || /^(-|!\[)/.test(l.text))
     const split = first < 0 ? section.lines.length : first
-    const { found } = settings(section.lines.slice(0, split), app.id === 'map' ? 'map' : 'app', true, app.id)
+    const { found } = settings(section.lines.slice(0, split), APP_KIND[app.id] ?? 'app', true, app.id)
     common(app, found)
     if (found.picture) app.picture = picture(found.picture)
+    for (const key of ['user', 'about', 'followers', 'following']) if (found[key]) app[key] = found[key].value
     if (found.theme) {
       const { value: file, n } = found.theme
       if (isOutside(file) || !file) error(n, 'outsideTheme', { file })
@@ -428,7 +494,7 @@ export function parse(source, { trial = false } = {}) {
     }
     const add = (item) => item && app.items.push(item)
 
-    if (['messages', 'notes', 'photos'].includes(app.id)) {
+    if (BY_HEADING.includes(app.id)) {
       const groups = []
       for (const line of section.lines.slice(split)) {
         if (line.heading !== undefined) groups.push({ n: line.n, name: line.heading, lines: [] })
@@ -632,11 +698,14 @@ export function parse(source, { trial = false } = {}) {
         i = next - 1
       } else if (/^(if|else)(\s|$)/.test(text) && !/[:：]/.test(text)) error(line, text.startsWith('if') ? 'emptyBranch' : 'strayElse')
       else {
+        const open = sceneOn(ctx)
         const step = single(node, ctx)
         if (!step) continue
         out.push(step)
-        if (step.k === 'say' || step.k === 'mid') ctx.place = { chat: step.chat }
+        // 무대가 열린 채로 폰에 말하면, 다음 줄은 그 방으로 가고 무대는 그대로 있다
+        if (step.k === 'say' || step.k === 'mid') ctx.place = { chat: step.chat, ...(open ? { stage: true } : {}) }
         if (step.k === 'think') ctx.place = { place: 'caption' }
+        if (step.k === 'line') ctx.place = { place: 'stage' }
         if (step.k === 'call') {
           const after = []
           for (let j = i + 1; j < nodes.length; j++) {
@@ -647,14 +716,18 @@ export function parse(source, { trial = false } = {}) {
             } else if (nodes[j].text) break
           }
           meet(ctx, [ctx.place, ...after])
-        } else if (hasKids(node) && step.k !== 'say' && step.k !== 'voice') error(node.kids.find((k) => k.text).n, 'strayIndent')
+        } else if (hasKids(node) && !['say', 'voice', 'line'].includes(step.k)) error(node.kids.find((k) => k.text).n, 'strayIndent')
       }
     }
     if (!['ending', 'trial'].includes(out[out.length - 1]?.k)) ends.push(ctx.place)
     return out
   }
 
-  const where = (/** @type {Place | undefined} */ place) => (place && 'chat' in place ? { chat: place.chat } : { place: 'caption' })
+  const where = (/** @type {Place | undefined} */ place) => (place && 'chat' in place ? { chat: place.chat } : { place: place?.place === 'stage' ? 'stage' : 'caption' })
+  /** 지금 줄이 무대의 대사 상자로 가는가. `in 방 이름`으로 폰을 가리키고 있으면 아니다. */
+  const onStage = (ctx) => !ctx.call && ctx.place?.place === 'stage'
+  /** 무대가 열려 있는가. 폰의 대화방을 가리키고 있어도 무대는 그대로 있다. */
+  const sceneOn = (ctx) => ctx.place?.place === 'stage' || ctx.place?.stage === true
 
   /**
    * 갈래들이 다시 만난 뒤의 자리. 모두 같은 곳에서 끝났으면 그곳을 이어받는다.
@@ -706,16 +779,16 @@ export function parse(source, { trial = false } = {}) {
     if (/^(answer|decline)$/i.test(text)) error(node.n, 'strayAnswer', { word: text })
     if (!text) error(node.n, 'emptyOption')
     const act = /^\((.*)\)$/.exec(text)
-    const silent = act || (!ctx.call && !(ctx.place && 'chat' in ctx.place))
+    const silent = act || (!ctx.call && !(ctx.place && 'chat' in ctx.place) && !onStage(ctx))
     return { kind: silent ? 'act' : 'say', text: act ? act[1] : text, body }
   }
 
-  /** `이름: 할 말`. 들여 쓴 다음 줄은 같은 말풍선에서 이어진다. */
+  /** `이름: 할 말`. 들여 쓴 다음 줄은 같은 말풍선에서 이어진다. allowed가 null이면 누구나 말할 수 있다(무대). */
   function speech(node, allowed) {
     const hit = /^([^:：]{1,40}?)\s*[:：]\s*(.*)$/.exec(node.text)
     if (!hit) return error(node.n, 'unknownLine', { word: node.text })
     const from = hit[1].toLowerCase() === 'me' ? 'me' : hit[1]
-    if (from !== 'me' && !allowed.includes(from)) return error(node.n, 'unknownPerson', { word: from, near: closest(from, allowed), list: [...new Set(allowed)] })
+    if (from !== 'me' && allowed && !allowed.includes(from)) return error(node.n, 'unknownPerson', { word: from, near: closest(from, allowed), list: [...new Set(allowed)] })
     /** @type {Step} */
     const step = { k: 'say', from, line: node.n }
     const image = PICTURE.exec(hit[2])
@@ -736,7 +809,7 @@ export function parse(source, { trial = false } = {}) {
     const bad = (code, args = {}) => error(line, code, { word: text, ...args })
     const here = ctx.chat !== undefined ? ctx.chat : ctx.place?.chat
     const think = /^\((.*)\)$/.exec(text)
-    if (think) return { k: 'think', text: think[1], line }
+    if (think) return onStage(ctx) ? { k: 'line', from: '', text: [think[1], ...flat(node.kids)].join('\n').trim(), line } : { k: 'think', text: think[1], line }
     const mid = /^\[(.*)\]$/.exec(text)
     if ((mid || /^me\s*[:：]/i.test(text)) && ctx.chat === undefined && !ctx.call) sure(ctx, line)
     if (mid) return here ? { k: 'mid', text: mid[1], chat: here, line } : bad('midWithoutChat')
@@ -753,9 +826,38 @@ export function parse(source, { trial = false } = {}) {
         return chat ? { k: 'typing', from: who, chat, ms: duration(long), line } : null
       }
       case 'in':
+        // `in stage`는 폰에 말하다가 무대의 대사 상자로 돌아온다
+        if (/^stage$/i.test(arg)) {
+          if (!sceneOn(ctx)) return bad('needScene')
+          ctx.chat = undefined
+          ctx.place = { place: 'stage' }
+          return null
+        }
         ctx.chat = resolve(arg, line, isChat, 'notChat')
-        ctx.place = ctx.chat ? { chat: ctx.chat } : undefined
+        ctx.place = ctx.chat ? { chat: ctx.chat, ...(sceneOn(ctx) ? { stage: true } : {}) } : undefined
         return null
+      case 'scene': {
+        if (/^off$/i.test(arg)) {
+          ctx.place = ctx.chat ? { chat: ctx.chat } : undefined
+          return { k: 'scene', off: true, line }
+        }
+        const [, name = '', file] = SCENE.exec(arg) ?? []
+        if (!name && !file) return bad('needName')
+        ctx.chat = undefined
+        ctx.place = { place: 'stage' }
+        return { k: 'scene', place: name, img: file ? usePicture(file, line) : undefined, line }
+      }
+      case 'stand': {
+        if (!sceneOn(ctx)) return bad('needScene')
+        const gone = /^(.+?)\s+off$/i.exec(arg)
+        if (gone) return { k: 'stand', who: gone[1], off: true, line }
+        const bits = arg.split(/\s+/).filter(Boolean)
+        const at = SPOTS.includes(bits[bits.length - 1]?.toLowerCase()) ? bits.pop().toLowerCase() : undefined
+        const file = IMAGE.test(bits[bits.length - 1] ?? '') ? bits.pop() : undefined
+        const who = bits.join(' ')
+        if (!who) return bad('needName')
+        return { k: 'stand', who, img: file ? usePicture(file, line) : undefined, at, line }
+      }
       case 'call':
         if (ctx.call) return bad('callInCall')
         return arg ? { k: 'call', from: arg, line, answer: [], decline: [] } : bad('needName')
@@ -783,9 +885,11 @@ export function parse(source, { trial = false } = {}) {
       return { k: 'stat', name, op: op === '−' ? '-' : op, value: +value, line }
     }
 
-    const said = speech(node, ctx.call ? [ctx.call, ...people] : [...people])
+    const stage = onStage(ctx)
+    const said = speech(node, ctx.call ? [ctx.call, ...people] : stage ? null : [...people])
     if (!said) return null
     if (ctx.call) return { ...said, k: 'voice' }
+    if (stage) return said.img || said.spot ? bad('stagePicture') : { k: 'line', from: said.from, text: said.text, line }
     if (said.from !== 'me') {
       const chat = chatOf(said.from, ctx, line)
       return chat ? { ...said, chat } : null
@@ -831,7 +935,8 @@ export function parse(source, { trial = false } = {}) {
   }
   for (let i = 0; i < later.length; i++) later[i]()
 
-  if (!story.apps.length && !problems.some((p) => p.code === 'unknownSection')) error(1, 'noApps')
+  // 무대만으로 된 이야기에는 앱이 없어도 된다
+  if (!story.apps.length && !JSON.stringify(story.events).includes('"k":"scene"') && !problems.some((p) => p.code === 'unknownSection')) error(1, 'noApps')
   if (!story.endings.length) warn(1, 'noEndings')
   if (trial) dropUnusedStats(story)
   problems.sort((a, b) => a.line - b.line)

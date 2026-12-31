@@ -41,6 +41,7 @@ export function createPlayer(root, { stories, dev = false }, params) {
   const ui = {
     on: false, path: null, pad: null, sheet: null, reply: null, month: null, confirm: null,
     look: null, lookError: false, torch: false,
+    auto: false, skip: false, backlog: false, revealed: -1, calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
     speed: Number(params.get('speed')) || kept?.speed || 1, dismissed: -1, copied: null, badCode: false, card: null, canShare: false,
   }
   /** @type {[number, import('../../engine.js').Action][]} */
@@ -87,7 +88,7 @@ export function restore(p, save) {
   p.log = save.log
   p.s = replay(p.game, p.log, save.t)
   p.now = p.s.t
-  Object.assign(p.ui, { path: p.s.viewing ?? stillThere(p, save.path), pad: null, reply: null, month: null, dismissed: p.s.seq })
+  Object.assign(p.ui, { path: p.s.viewing ?? stillThere(p, save.path), pad: null, reply: null, month: null, dismissed: p.s.seq, backlog: false, revealed: -1 })
   noteEnding(p)
 }
 

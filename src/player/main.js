@@ -32,7 +32,7 @@ Object.assign(window, {
     pause() { p.manual = true },
     resume() { p.manual = false },
     advance(ms) {
-      flow(p, ms)
+      flow(p, ms, true)
       draw(p)
     },
     setTheme(theme) {

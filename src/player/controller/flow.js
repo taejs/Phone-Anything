@@ -1,15 +1,23 @@
 import { act, advance, nextWake } from '../../engine.js'
 import { tick } from '../../save.js'
+import { sceneHolds, sceneTyping } from '../stage.js'
 import { WORDS } from '../words.js'
 import { draw } from './display.js'
 import { floor, noteEnding, save } from './storage.js'
 
+/** 스킵은 이야기 시간을 열 배로 흘린다 */
+const SKIP = 10
+
 export function startClock(p) {
   let lastFrame = 0
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  calm.addEventListener?.('change', () => (p.ui.calm = calm.matches))
   function frame(at) {
     const passed = Math.min(at - lastFrame, 250)
     lastFrame = at
-    if (!p.manual) flow(p, passed * p.ui.speed)
+    if (!p.manual) flow(p, passed * p.ui.speed * (p.ui.skip ? SKIP : 1))
+    // 글자가 한 자씩 나오는 동안에는 이야기가 멈춰 있어도 다시 그린다
+    if (sceneTyping(p.s, p.ui, p.now)) draw(p)
     requestAnimationFrame(frame)
   }
   requestAnimationFrame((at) => {
@@ -18,8 +26,10 @@ export function startClock(p) {
   })
 }
 
-export function flow(p, ms) {
+/** force는 자동 플레이처럼 사람의 손을 기다리지 않는 곳에서 쓴다. */
+export function flow(p, ms, force = false) {
   if (!p.ui.on || p.ui.sheet || p.s.ending !== null) return
+  if (!force && sceneHolds(p.game, p.s, p.ui, p.now)) return
   p.now += ms
   const to = floor(p.now)
   const next = nextWake(p.s)
