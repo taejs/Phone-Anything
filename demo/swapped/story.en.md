@@ -256,6 +256,157 @@ if act = 3 and lies = 0
 - Mom, January 4 18:20, in, 2 min
 - Gym, January 2 11:00, missed
 
+## insta
+user: sol.zzz
+about: not asleep. listening.
+picture: images/popcorn.svg
+followers: 214
+following: 198
+
+### The Thing
+by: jay_3min
+picture: images/face-jay.svg
+date: 5h
+story: yes
+![The moon in the night sky](images/moon.svg)
+will this fit in a cab
+
+### Cactus
+date: January 5
+likes: 41
+![A potted cactus by a window](images/cactus.svg)
+no. 3 needs a new home. water once a month. likes being talked to
+might not actually like it
+- jay_3min: not me. i killed no. 2
+- mom_of_two_: I'll take it but why
+- max.bowls: are you going somewhere?
+- sol.zzz: yes. bowling
+
+### Window seat
+date: December 18
+place: The usual
+likes: 37
+![Two coffees by a second-floor window](images/cafe.svg)
+lost the outlet
+- jay_3min: belongs to whoever got there first
+- max.bowls: who's this with
+- jay_3min: :)
+
+### The sleeper in G11
+by: g_row_cinema
+date: January 4
+place: The movies
+likes: 1,204
+![Popcorn](images/popcorn.svg)
+To the guest in G11: you left your popcorn. This is the third time.
+- casey.nails: isn't this sol
+- robin_strike: it's always sol
+- sol.zzz: i was LISTENING
+
+### Moon
+date: November 2
+likes: 12
+![The moon, very small](images/moon.svg)
+it was bigger in person
+
+## tweets
+user: Sol @sol_zzz
+about: nobody i know is here. if you are, leave.
+followers: 9
+following: 61
+
+### telling
+date: 3h
+views: 31
+likes: 1
+said i'd get some water first and then say it
+i have had three glasses of water
+
+### practice
+date: Jan 6
+views: 58
+likes: 4
+practiced in the mirror and the mirror cried first
+- Casey @brokenail: did the mirror break one too
+
+### passport photo
+date: Jan 2
+views: 77
+likes: 11
+reposts: 1
+passport photo guy told me not to smile so i didn't
+and then he said ok maybe smile a little
+
+### the movies
+by: The Movies @g_row_cinema
+date: Jan 4
+views: 8.1K
+likes: 1.2K
+reposts: 302
+The movie is over. Guest in G11, please wake up.
+- Sol @sol_zzz: i was listening
+
+### countdown
+date: Dec 31
+views: 20
+likes: 2
+counted down from ten by myself
+next to someone fast asleep
+
+## ai
+
+### How to bring something up
+date: Today
+me: how do i bring something up naturally
+ai: Great question! Try this.
+  1. Pick a comfortable place.
+  2. Start with "so, hey".
+  3. Say the thing.
+me: i've been on step 2 for three months
+ai: You're doing great! Only step 3 is left.
+me: that's the one i'm asking about
+ai: So, hey
+
+### Cactus on a plane
+date: Yesterday
+me: can i take a cactus on a plane
+ai: Rules differ by country, and plants may need an inspection. Where are you going?
+me: i haven't said yet
+ai: To me?
+me: to anyone
+
+### Gym refund text
+date: January 2
+me: write a text asking my gym for a refund. not sorry sounding
+ai: "Hello, I would like a refund for my membership."
+me: too harsh
+ai: "Hello, would a refund be possible, if that's okay?"
+me: just say i'll come next week
+
+### Dream meaning
+date: January 3
+me: what does it mean if you dream about a meeting with ducks
+ai: You may feel left out of an important decision. What was the meeting about?
+me: bread
+ai: Then I don't know either.
+
+## browser
+- 2026-01-07 18:40 how to bring something up naturally
+  Start with "so, hey". You will forget everything you prepared, so memorize one sentence.
+  You have visited this page 6 times.
+- 2026-01-07 18:52 why not to have a serious talk at the movies
+  Because the other person is watching the movie.
+- 2026-01-06 23:15 Flight cancellation fees @ sky-refund.example
+  Free until noon, ten days before departure. After that, $60.
+  Average wait on the phone: 19 minutes.
+- 2026-01-05 01:30 Cactus boarding @ plant-hotel.example
+  $2 a night. Long stays welcome. We will call it by name.
+- 2026-01-02 11:20 why you lose when you ask for a gym refund out loud
+  Most people say "I'll come next week" and hang up.
+- 2025-12-22 21:10 forgot front door code
+  Call someone who is home.
+- 2025-12-22 21:12 forgot front door code nobody home
+
 // ----- Act 1. 11:40 pm -----
 
 ## when start
