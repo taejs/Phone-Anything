@@ -57,14 +57,14 @@ import { steps } from './apps/steps/index.js'
 Replace the existing `apps` declaration with this line.
 
 ```js
-export const apps = { messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser, steps }
+export const apps = ordered({ messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser, steps })
 ```
 
-The build now reads `apps/steps/style.css` automatically. Home follows the order of `story.apps`. To use the dock, give the app a numeric `dock` rank. The lowest four ranks win.
+The order on the home screen follows the list in `src/apps.js`, and an app that is not on it goes last. The build now reads `apps/steps/style.css` automatically. Within a story, home follows the order of `story.apps`. To use the dock, give the app a numeric `dock` rank. The lowest four ranks win.
 
 ## 4. Run with story data
 
-The parser currently reads six apps. A new `## steps` section needs a separate format change. For this example, add the data to the `story` returned by `parse`. Run this before calling `load(story)` or `storyScript`.
+The parser reads the ten apps listed in `src/apps.js`. A new `## steps` section needs a change to that list and to the story format. For this example, add the data to the `story` returned by `parse`. Run this before calling `load(story)` or `storyScript`.
 
 ```js
 story.apps.push({

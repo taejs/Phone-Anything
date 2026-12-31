@@ -1,6 +1,7 @@
 // 글 파일을 이야기 데이터로 바꾼다. DOM도 파일 시스템도 쓰지 않는다.
 
 import { plain } from './text.js'
+import { APPS } from './apps.js'
 
 /**
  * @typedef {{level: 'error'|'warn'|'note', line: number, code: string, [arg: string]: any}} Problem
@@ -30,7 +31,6 @@ import { plain } from './text.js'
  * }} Story
  */
 
-export const APPS = ['messages', 'phone', 'calendar', 'photos', 'notes', 'map', 'insta', 'tweets', 'ai', 'browser']
 
 const SECTIONS = ['lock', 'home', ...APPS, 'when', 'ending', 'trial']
 
@@ -280,7 +280,7 @@ export function parse(source, { trial = false } = {}) {
   /** @type {Story} */
   const story = {
     title: title ?? '', lang, by: info.by?.value ?? '', about: info.about?.value ?? '', cover: picture(info.cover),
-    start, battery, stats, home: {}, apps: [], events: [], endings: [],
+    start, battery, stats, stage: false, home: {}, apps: [], events: [], endings: [],
   }
 
   // ── 3. 항목. 조건은 뒤에 나오는 항목을 가리킬 수 있으므로 이름을 다 모은 뒤(later)에 읽는다 ──
@@ -845,6 +845,7 @@ export function parse(source, { trial = false } = {}) {
         if (!name && !file) return bad('needName')
         ctx.chat = undefined
         ctx.place = { place: 'stage' }
+        story.stage = true
         return { k: 'scene', place: name, img: file ? usePicture(file, line) : undefined, line }
       }
       case 'stand': {

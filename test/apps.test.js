@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { act, begin, isOpen, moves } from '../src/engine.js'
-import { APPS } from '../src/parse.js'
+import { APPS } from '../src/apps.js'
 import { shape } from '../src/save.js'
 import { game, read } from './helpers.js'
 

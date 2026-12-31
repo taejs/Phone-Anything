@@ -53,7 +53,7 @@ function startScreen(app) {
       h('p', null, story.about),
       story.by && h('p', { class: 'dim' }, words.by(story.by))),
     h('div', { class: 'start-buttons' },
-      h('button', { class: 'main', 'data-do': 'start' }, saved ? words.resume : words.start),
+      h('button', { class: 'main', 'data-do': 'start' }, saved ? words.resume : (story.stage ? words.begin : words.start)),
       saved && h('button', { 'data-do': 'restart' }, ui.confirm === 'restart' ? words.restartSure : words.restart),
       h('button', { 'data-do': 'sheet', 'data-sheet': 'code' }, words.enterCode),
       found.size > 0 && h('button', { 'data-do': 'sheet', 'data-sheet': 'gallery' }, `${words.gallery} ${words.galleryCount(found.size, story.endings.length)}`)))

@@ -1,3 +1,4 @@
+import { APPS } from '../apps.js'
 import { messages } from './apps/messages/index.js'
 import { phone } from './apps/phone/index.js'
 import { calendar } from './apps/calendar/index.js'
@@ -24,8 +25,11 @@ import { browser } from './apps/browser/index.js'
  * }} AppView
  */
 
+/** 홈에 놓이는 차례는 apps.js의 차례다. 그 목록에 없는 앱은 뒤에 붙는다. */
+const ordered = (all) => Object.fromEntries(Object.entries(all).sort((a, b) => (APPS.indexOf(a[0]) + 1 || 99) - (APPS.indexOf(b[0]) + 1 || 99)))
+
 /** @type {Record<string, AppView>} */
-export const apps = { messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser }
+export const apps = ordered({ messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser })
 
 export function appNames(lang) {
   return Object.fromEntries(Object.entries(apps).map(([id, app]) => [id, app.name[lang]]))

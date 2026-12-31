@@ -57,14 +57,14 @@ import { steps } from './apps/steps/index.js'
 기존 `apps` 선언을 다음 줄로 바꾼다.
 
 ```js
-export const apps = { messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser, steps }
+export const apps = ordered({ messages, phone, calendar, photos, notes, map, insta, tweets, ai, browser, steps })
 ```
 
-이제 빌드가 `apps/steps/style.css`를 자동으로 읽는다. 홈의 순서는 `story.apps`를 따른다. 독에 넣으려면 앱에 `dock` 순위를 준다. 작은 수부터 네 개를 고른다.
+홈에 놓이는 차례는 `src/apps.js`의 목록을 따르고, 그 목록에 없는 앱은 뒤에 붙는다. 이제 빌드가 `apps/steps/style.css`를 자동으로 읽는다. 작품의 홈 화면은 `story.apps`를 따른다. 독에 넣으려면 앱에 `dock` 순위를 준다. 작은 수부터 네 개를 고른다.
 
 ## 4. 데이터로 실행하기
 
-현재 파서는 여섯 앱을 읽는다. `## steps`를 쓰려면 별도의 형식 변경이 필요하다. 여기서는 `parse`가 돌려준 `story`에 직접 넣는다. `load(story)`나 `storyScript`를 호출하기 전에 다음 코드를 실행한다.
+파서는 `src/apps.js`에 적힌 열 앱을 읽는다. `## steps`를 쓰려면 그 목록과 글 형식을 함께 고쳐야 한다. 여기서는 `parse`가 돌려준 `story`에 직접 넣는다. `load(story)`나 `storyScript`를 호출하기 전에 다음 코드를 실행한다.
 
 ```js
 story.apps.push({

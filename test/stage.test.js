@@ -160,3 +160,10 @@ hint: 힌트
   assert.equal(found.result.ends.size, 2)
   assert.ok(found.result.complete)
 })
+
+test('무대가 있는 이야기는 story.stage로 표시한다', () => {
+  const { story } = parse(`# 무대\nlang: ko\nstart: 2026-04-10 20:05\n\n${SCENE}료: 왔구나.\n${END}`)
+  assert.equal(story.stage, true)
+  const { story: plain } = parse(`# 폰\nlang: ko\nstart: 2026-04-10 20:05\n\n${CHAT}\n## when start\n솔: 안녕\n${END}`)
+  assert.equal(plain.stage, false)
+})

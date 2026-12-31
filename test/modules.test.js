@@ -7,7 +7,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 import { bundle, playerCss } from '../src/build.js'
 import { begin, load } from '../src/engine.js'
-import { APPS, parse } from '../src/parse.js'
+import { APPS } from '../src/apps.js'
+import { parse } from '../src/parse.js'
 import { apps, appNames } from '../src/player/registry.js'
 import { WORDS } from '../src/player/words.js'
 
@@ -19,7 +20,8 @@ test('등록한 앱마다 폴더, 두 언어의 이름, 아이콘, 화면, 스�
   const dir = path.join(src, 'player/apps')
   const folders = fs.readdirSync(dir, { withFileTypes: true }).filter((file) => file.isDirectory()).map((file) => file.name)
   assert.deepEqual(Object.keys(apps).sort(), folders.sort())
-  for (const id of [...APPS, 'insta', 'tweets', 'ai', 'browser']) assert.ok(apps[id], id)
+  for (const id of APPS) assert.ok(apps[id], id)
+  assert.deepEqual(Object.keys(apps), APPS)
   const css = playerCss()
   for (const [id, app] of Object.entries(apps)) {
     for (const lang of ['ko', 'en']) assert.ok(app.name[lang]?.trim(), id)
