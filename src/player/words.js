@@ -5,7 +5,7 @@ export const WORDS = {
     settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
     start: '폰 켜기', resume: '이어서 하기', restart: '처음부터', menu: '이야기 메뉴', close: '닫기', back: '뒤로', home: '홈',
     by: (name) => `글 ${name}`, battery: (n) => `배터리 ${n}%`,
-    unlock: '잠금 풀기', code: '비밀번호', hint: (text) => `힌트: ${text}`, wrong: '맞지 않아요', erase: '지우기', ok: '확인', locked: '잠겨 있음',
+    unlock: '잠금 풀기', swipeUp: '위로 쓸어올려서 열기', code: '비밀번호', hint: (text) => `힌트: ${text}`, wrong: '맞지 않아요', erase: '지우기', ok: '확인', locked: '잠겨 있음',
     reply: '답장', me: '나', now: '지금', unread: (n) => `안 읽은 메시지 ${n}개`, notReadYet: '아직 안 읽음', sentMark: '1', newMark: '1', pinned: '고정됨',
     typing: '입력 중', typingBy: (name) => `${name} 입력 중`, write: '메시지', send: '보내기', nothingToSay: '지금은 보낼 말이 없다', newChat: '아직 나눈 대화가 없다', picture: '사진', seeOnMap: '지도에서 보기',
     prevMonth: '지난달', nextMonth: '다음 달', noEvents: '일정 없음', allDay: '종일', today: '오늘',
@@ -34,7 +34,7 @@ export const WORDS = {
     settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
     start: 'Turn on the phone', resume: 'Continue', restart: 'Start over', menu: 'Story menu', close: 'Close', back: 'Back', home: 'Home',
     by: (name) => `By ${name}`, battery: (n) => `Battery ${n}%`,
-    unlock: 'Unlock', code: 'Code', hint: (text) => `Hint: ${text}`, wrong: 'That is not it', erase: 'Delete', ok: 'OK', locked: 'Locked',
+    unlock: 'Unlock', swipeUp: 'Swipe up to open', code: 'Code', hint: (text) => `Hint: ${text}`, wrong: 'That is not it', erase: 'Delete', ok: 'OK', locked: 'Locked',
     reply: 'Reply', me: 'Me', now: 'now', unread: (n) => `${n} unread`, notReadYet: 'Not read yet', sentMark: 'Delivered', newMark: 'New', pinned: 'Pinned',
     typing: 'typing', typingBy: (name) => `${name} is typing`, write: 'Message', send: 'Send', nothingToSay: 'Nothing to say right now', newChat: 'No messages yet', picture: 'Picture', seeOnMap: 'See on map',
     prevMonth: 'Previous month', nextMonth: 'Next month', noEvents: 'No events', allDay: 'All day', today: 'Today',
@@ -79,6 +79,8 @@ export function dayName(lang, at) {
   const { m, d, w } = parts(at)
   return lang === 'ko' ? `${m + 1}월 ${d}일 ${DAYS.ko[w]}요일` : `${LONG_DAYS[w]}, ${LONG_MONTHS[m]} ${d}`
 }
+/** 잠금화면의 날짜 */
+export const lockDay = (lang, at) => (lang === 'ko' ? `${monthName(lang, parts(at).m)} ${parts(at).d}일 (${DAYS.ko[parts(at).w]})` : `${DAYS.en[parts(at).w]}, ${dayName(lang, at).split(', ')[1]}`)
 export function shortDay(lang, at) {
   const { m, d } = parts(at)
   return lang === 'ko' ? `${m + 1}월 ${d}일` : `${LONG_MONTHS[m].slice(0, 3)} ${d}`

@@ -12,7 +12,7 @@ const isNight = (at) => parts(at).hh >= 20 || parts(at).hh < 6
 /** 색이 있는 앱 아이콘. 테마를 따로 입힌 앱은 그 테마의 강조색으로 칠한다. */
 export const tile = (app, id) => {
   const at = parts(clock(app.s))
-  return h('span', { class: `app-icon icon-${id} ${skin(app, id)}` }, apps[id].icon({ day: at.d, week: weekdays(app.story.lang)[at.w] }))
+  return h('span', { class: `app-icon icon-${id} ${skin(app, id)}` }, apps[id].icon({ day: at.d, week: weekdays(app.story.lang)[at.w] + (app.story.lang === 'ko' ? '요일' : '') }))
 }
 
 export function homeScreen(app) {

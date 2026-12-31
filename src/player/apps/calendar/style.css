@@ -1,13 +1,14 @@
 .stock .body:not(.skin) .in-calendar { --tint: var(--red) }
-.icon-week { fill: #111; font-size: 11px; font-weight: 600; text-anchor: middle; letter-spacing: 0 }
-.icon-day { fill: #1d1d1f; font-size: 38px; font-weight: 300; text-anchor: middle; letter-spacing: -.04em }
+.icon-week { fill: #111; font-size: 11.7px; font-weight: 500; text-anchor: middle; letter-spacing: 0 }
+.icon-day { fill: #111; font-size: 37.6px; font-weight: 400; text-anchor: middle; letter-spacing: -.04em }
 /* ── 캘린더 ── */
-.calendar-app .app-head { padding: 6px 20px 2px }
+.calendar-app .nav-title h1 { font-size: 25px; font-weight: 700; line-height: 44px; letter-spacing: -.02em; white-space: nowrap }
+.calendar-app .nav-title .year { color: color-mix(in srgb, var(--muted) 55%, transparent) }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) }
 .weekday { padding: 6px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-align: center }
 .cell { display: grid; justify-items: stretch; align-content: start; min-width: 0; min-height: 82px; padding: 4px 1px 6px; border-top: 1px solid var(--line) }
 .cell:active { background: var(--press) }
-.date { display: grid; place-items: center; justify-self: center; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
+.date { display: grid; place-items: center; justify-self: center; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
 .weekday:nth-child(7n + 1), .weekday:nth-child(7n), .cell:nth-child(7n + 1) .date, .cell:nth-child(7n) .date { color: var(--muted) }
 .cell.picked .date { background: var(--text); color: var(--background) !important; font-weight: 600 }
 .cell .date.today { background: var(--tint); color: var(--background) !important; font-weight: 600 }
@@ -24,4 +25,5 @@
 .agenda .dim { font-size: 14px }
 .agenda-body { padding: 0 16px 12px 97px; font-size: 16px; line-height: 1.45 }
 .agenda .open { background: color-mix(in srgb, var(--tint) 7%, var(--background)) }
-.today-button { display: grid; place-items: center; height: 48px; padding: 0 17px; border-radius: 24px; font-weight: 500 }
+.today-button { display: grid; place-content: center; justify-items: center; width: 48px; height: 48px; border-radius: 50%; font-size: 19px; font-weight: 500; line-height: 19px }
+.today-button small { font-size: 10px; font-weight: 600; line-height: 11px }

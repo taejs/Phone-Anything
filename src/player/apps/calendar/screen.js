@@ -1,7 +1,7 @@
 import { clock, isShown } from '../../../engine.js'
 import { h } from '../../dom.js'
 import { icon } from '../../icons.js'
-import { deco, glassBack, title, tools } from '../../ui.js'
+import { deco, glassBack, tools } from '../../ui.js'
 import { prose, visible } from '../../bits.js'
 import { monthName, parts, shortDay, time, weekdays, yearName } from '../../words.js'
 
@@ -16,10 +16,9 @@ export function screen(app, path, { items }) {
   const days = parts(Date.UTC(y, m + 1, 0) / 60000).d
   const cells = Array.from({ length: Math.ceil((first + days) / 7) * 7 }, (_, i) => i - first + 1)
   return h('div', { class: 'calendar-app' },
-    h('header', { class: 'nav' }, glassBack(app.words, words.home, yearName(story.lang, y)),
-      h('span', { class: 'nav-title' }),
-      h('div', { class: 'glass deco', role: 'group' }, h('button', { 'data-do': 'month', 'data-by': '-1', 'aria-label': words.prevMonth }, icon('back')), h('button', { 'data-do': 'month', 'data-by': '1', 'aria-label': words.nextMonth }, icon('next')), h('span', { 'aria-hidden': 'true' }, icon('plus')))),
-    title(monthName(story.lang, m)),
+    h('header', { class: 'nav' }, glassBack(app.words, words.home),
+      h('div', { class: 'nav-title' }, h('h1', null, story.lang === 'ko' ? [h('span', { class: 'year' }, yearName('ko', y)), ' ', monthName('ko', m)] : [monthName('en', m), ' ', h('span', { class: 'year' }, y)])),
+      h('div', { class: 'glass deco', role: 'group' }, h('button', { 'data-do': 'month', 'data-by': '-1', 'aria-label': words.prevMonth }, icon('back')), h('button', { 'data-do': 'month', 'data-by': '1', 'aria-label': words.nextMonth }, icon('next')))),
     h('div', { class: 'grid', 'data-month': `${y}-${m + 1}` },
       weekdays(story.lang).map((name) => h('span', { class: 'weekday' }, name)),
       cells.map((d) => {
@@ -43,7 +42,7 @@ export function screen(app, path, { items }) {
             h('span', { class: 'dim' }, e.allDay ? words.allDay : time(e.at))),
           open && h('div', { class: 'agenda-body' }, prose(app, e), hasPin && h('button', { class: 'text-button', 'data-do': 'open', 'data-id': `map/${e.spot}` }, icon('place'), words.seeOnMap)))
       })),
-    tools(h('button', { class: 'glass worded today-button', 'data-do': 'open', 'data-id': 'calendar' }, words.today), h('span', { class: 'grow' }), deco(['calendar', 'tray'], 'big')))
+    tools(h('button', { class: 'glass today-button', 'data-do': 'open', 'data-id': 'calendar', 'aria-label': words.today }, h('small', null, weekdays(story.lang)[today.w]), today.d), h('span', { class: 'grow' }), deco(['calendar', 'tray', 'search'], 'big'), h('span', { class: 'grow' }), deco(['plus'], 'big')))
 }
 
 export function month({ root, ui }, { by }) {

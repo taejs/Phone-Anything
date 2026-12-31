@@ -30,7 +30,7 @@ button.main { min-height: 50px; padding: 0 22px; border-radius: 25px; background
 button.main:active { opacity: .7 }
 
 /* ── 유리 ── */
-.glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: var(--lift), inset 0 .5px 0 rgb(255 255 255 / .8); color: var(--text) }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: var(--lift), inset 0 0 3px 1px color-mix(in srgb, var(--surface) 70%, transparent); color: var(--text) }
 .glass-dark { background: rgb(255 255 255 / .13); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .22), inset 0 1px 1px rgb(255 255 255 / .25); color: #fff }
 button.glass:active, .glass button:active { background: color-mix(in srgb, var(--surface) 60%, var(--other)); transform: scale(1.06) }
 button.glass { transition: transform .25s var(--ease) }

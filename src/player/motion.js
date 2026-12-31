@@ -23,11 +23,11 @@ function copy(el) {
   twin.inert = true
   return twin
 }
-/** 복제본은 처음으로 올라가 있으므로 원래 자리까지 내려 준다. */
-function keepScroll(from, to) {
-  const list = '.stage, .log, .strip, .slides'
-  const [a, b] = [[from, ...from.querySelectorAll(list)], [to, ...to.querySelectorAll(list)]]
-  a.forEach((el, i) => b[i] && Object.assign(b[i], { scrollTop: el.scrollTop, scrollLeft: el.scrollLeft }))
+/** 복제본은 처음으로 올라가 있으므로 원래 자리를 적어 두었다가 내려 준다. */
+function scrolls(el) {
+  const all = (root) => [root, ...root.querySelectorAll('.stage, .log, .strip, .slides')]
+  const spots = all(el).map(({ scrollTop, scrollLeft }) => ({ scrollTop, scrollLeft }))
+  return (twin) => all(twin).forEach((one, i) => Object.assign(one, spots[i]))
 }
 
 const iconOf = (body, app) => body.querySelector(`[data-do="open"][data-id="${app}"] .app-icon`)
@@ -42,7 +42,12 @@ const shape = (r, W, H, round) => {
   const scale = r.w / W
   return { transform: `translate(${r.x}px, ${r.y}px) scale(${scale})`, clipPath: `inset(0 0 ${Math.max(0, H - r.h / scale)}px 0 round ${round / scale}px)`, transformOrigin: '0 0' }
 }
-const behind = (p) => ({ filter: `blur(${mix(0, 18, p)}px) brightness(${mix(1, 0.8, p)})`, transform: `scale(${mix(1, 0.93, p)})` })
+/** 창 뒤의 홈. 배경은 그대로 화면을 채우고 아이콘만 살짝 물러난다. */
+function behind(body, seconds, draw) {
+  const blur = (p) => `blur(${mix(0, 18, p)}px) brightness(${mix(1, 0.8, p)})`
+  const moves = [['.wallpaper', 1.12], ['.stage', 0.93]].map(([part, scale]) => play(body.querySelector(part), seconds, (t) => ({ filter: blur(draw(t)), transform: `scale(${mix(1, scale, draw(t))})` })))
+  return Promise.allSettled(moves.map((one) => one.finished))
+}
 
 /**
  * 화면을 바꾸고, 바뀐 만큼 움직인다.
@@ -64,13 +69,13 @@ export function move(root, { from, to, still, inline, pulled = 0 }, change) {
     const rect = icon && spot(icon, phone)
     const ghost = copy(body)
     const tiles = icon && copy(icon)
-    const scroll = body
+    const settle = scrolls(body)
     change()
     phone.append(ghost)
-    keepScroll(scroll, ghost)
+    settle(ghost)
     if (opening) {
       ghost.style.zIndex = '-1'
-      play(ghost, 0.5, (t) => behind(spring(t, 0.34))).finished.then(() => ghost.remove(), () => ghost.remove())
+      behind(ghost, 0.5, (t) => spring(t, 0.34)).then(() => ghost.remove())
       if (!rect || !tiles) return void body.animate([{ opacity: 0, transform: 'scale(.92)' }, {}], { duration: 260, easing: 'ease-out' })
       const hidden = iconOf(ghost, app(to))
       if (hidden) hidden.style.visibility = 'hidden'
@@ -88,7 +93,7 @@ export function move(root, { from, to, still, inline, pulled = 0 }, change) {
     ghost.style.transform = ''
     body.style.transform = body.style.clipPath = ''
     const target = iconOf(body, app(from))
-    play(body, 0.55, (t) => behind(1 - spring(Math.max(0, t - 0.06), 0.42)))
+    behind(body, 0.55, (t) => 1 - spring(Math.max(0, t - 0.06), 0.42))
     if (!target) return void ghost.animate([{}, { opacity: 0, transform: 'scale(.8)' }], { duration: 240, easing: 'ease-in' }).finished.then(() => ghost.remove(), () => ghost.remove())
     const home = spot(target, phone)
     const tile = copy(target)
@@ -119,13 +124,14 @@ export function move(root, { from, to, still, inline, pulled = 0 }, change) {
   const sideways = app(from) !== app(to) || /\/~(me|all)$/.test(to) || /\/~(me|all)$/.test(from)
   const old = /** @type {HTMLElement} */ (body.querySelector('.stage'))
   const top = old.offsetTop, tall = old.offsetHeight
+  const settle = scrolls(old)
   const ghost = copy(old)
   change()
   const fresh = /** @type {HTMLElement} */ (body.querySelector('.stage'))
   if (fresh === old) return
   Object.assign(ghost.style, { position: 'absolute', top: `${top}px`, left: '0', right: '0', height: `${tall}px`, margin: '0', zIndex: deeper || sideways ? '-1' : '1' })
   body.append(ghost)
-  keepScroll(old, ghost)
+  settle(ghost)
   const gone = () => ghost.remove()
   if (sideways) {
     ghost.style.zIndex = '1'

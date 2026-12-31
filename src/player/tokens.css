@@ -1,5 +1,5 @@
-/* 아이폰을 재서 옮긴 화면. 치수와 색은 iOS 시뮬레이터에서 잰 값(402pt 폭)이고, 색은 테마 변수에서 온다. */
-html { color-scheme: var(--scheme); -webkit-text-size-adjust: 100%; --red: #ff383c; --green: #34c759; --ease: cubic-bezier(.32, .72, 0, 1); --hair: color-mix(in srgb, var(--text) 9%, var(--background)); --press: color-mix(in srgb, var(--text) 7%, var(--background)); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --lift: 0 6px 28px rgb(0 0 0 / .1), 0 0 0 .5px rgb(0 0 0 / .03) }
+/* 아이폰을 재서 옮긴 화면. 치수와 색은 iOS 27.3 시뮬레이터에서 잰 값(402pt 폭)이고, 색은 테마 변수에서 온다. */
+html { color-scheme: var(--scheme); -webkit-text-size-adjust: 100%; --red: #ff383c; --green: #34c759; --ease: cubic-bezier(.32, .72, 0, 1); --hair: color-mix(in srgb, var(--text) 9%, var(--background)); --press: color-mix(in srgb, var(--text) 7%, var(--background)); --glass: color-mix(in srgb, color-mix(in srgb, var(--surface) 97%, #000) 80%, transparent); --lift: 0 0 0 .5px color-mix(in srgb, var(--text) 17%, transparent), 0 4px 16px rgb(0 0 0 / .035) }
 /* 아이폰의 원래 색. 테마를 하나라도 바꾸면 쓰지 않는다 */
 html.stock, .stock .skin-0 { --accent: #0088ff; --tint: #0088ff; --accent-ink: #0088ff; --bubble: #0091ff; --muted: #8a8a8e; --line: #e8e8e8; --sunk: #f2f2f7; --other: #e9e9eb }
 

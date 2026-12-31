@@ -17,7 +17,7 @@ export function view(app) {
   const screen = !ui.on ? 'start' : s.ending !== null ? 'ending' : !isOpen(app.game, s, '') ? 'lock' : ui.path ?? 'home'
   return [
     side(app),
-    h('div', { class: `phone ${screen === 'lock' || screen === 'home' ? 'on-picture' : ''}`, 'data-screen': screen, lang: app.story.lang },
+    h('div', { class: 'phone', 'data-screen': screen, lang: app.story.lang },
       screen === 'start' ? startScreen(app)
         : screen === 'ending' ? endingScreen(app)
           : phone(app, screen),
@@ -71,7 +71,7 @@ function phone(app, screen) {
   const covered = Boolean(s.call || s.passage || ui.sheet)
   const picture = locked ? story.lock?.picture : screen === 'home' ? story.home.picture : null
   return [
-    h('div', { class: `body ${!locked && ui.path ? skin(app, ui.path) : ''}`, key: 'body', inert: covered },
+    h('div', { class: `body ${locked || screen === 'home' ? 'on-picture' : skin(app, screen)}`, key: 'body', inert: covered },
       (locked || screen === 'home') && wallpaper(app, screen, picture),
       statusBar(app),
       h('main', { class: `stage in-${appOf(ui.path) ?? 'home'}`, key: screen, tabindex: '-1', 'data-stage': true },
@@ -80,7 +80,7 @@ function phone(app, screen) {
       locked
         ? h('div', { class: 'foot lock-foot', key: 'foot-lock' },
           h('button', { class: `round ${ui.torch ? 'on' : ''}`, 'data-do': 'torch', 'aria-label': words.torch, 'aria-pressed': String(ui.torch) }, icon('torch')),
-          h('button', { class: 'unlock', 'data-do': 'pad', 'data-id': '' }, words.unlock, h('i', { class: 'bar' })),
+          h('button', { class: 'unlock', 'data-do': 'pad', 'data-id': '' }, words.swipeUp, h('i', { class: 'bar' })),
           h('span', { class: 'round', 'aria-hidden': 'true' }, icon('camera')))
         : h('nav', { class: 'foot', key: 'foot' },
           h('button', { class: 'home-bar', 'data-do': 'home', 'aria-label': words.home, disabled: ui.path === null }, h('i', { class: 'bar' }))),
@@ -142,7 +142,7 @@ function lockScreen(app) {
   const asked = choices(game, s).filter((c) => c.chat && c.options.length)
   for (const c of asked) if (!rooms.includes(c.chat)) rooms.push(c.chat)
   return h('div', { class: 'lock', 'data-hold': 'look' },
-    h('p', { class: 'lock-day' }, dayName(story.lang, at)),
+    h('p', { class: 'lock-day' }, app.dayText),
     lockTime(app, time(at)),
     h('ul', { class: 'notices', 'aria-live': 'polite' }, rooms.map((room) => {
       const notes = s.notices.filter((n) => (n.chat ?? `call ${n.from}`) === room)

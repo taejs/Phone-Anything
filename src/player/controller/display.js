@@ -2,7 +2,7 @@ import { clock } from '../../engine.js'
 import { encode } from '../../save.js'
 import { render } from '../dom.js'
 import { view } from '../views.js'
-import { dayName, time, WORDS } from '../words.js'
+import { lockDay, time, WORDS } from '../words.js'
 import { appNames } from '../registry.js'
 import { snapshot } from './storage.js'
 
@@ -10,7 +10,7 @@ export function draw(p) {
   const { root, game, story, s, ui, look, now, stories, skins, found, dev, said, kept, store } = p
   const words = { ...WORDS[story.lang], apps: appNames(story.lang) }
   render(root, view({
-    game, story, s, ui, look, clockText: time(clock(s)), dayText: dayName(story.lang, clock(s)), now, stories, skins, found, dev, said, words,
+    game, story, s, ui, look, clockText: time(clock(s)), dayText: lockDay(story.lang, clock(s)), now, stories, skins, found, dev, said, words,
     saved: Boolean(kept?.log?.length || kept?.t > 3000), storage: store.works, code: () => encode(snapshot(p), p.language),
   }))
   follow(root)
