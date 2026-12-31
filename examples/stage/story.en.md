@@ -5,6 +5,7 @@ by: Phone-Anything
 about: A used bookshop closes in three days. Two people keep talking to you while you pack the last box.
 start: 2026-11-18 16:00
 battery: 62%
+cover: images/cover.png
 stats: Seri 0, Dogyeom 0
 
 // This example moves between a stage and the phone. scene walks on, scene off goes back to the phone.
@@ -40,9 +41,9 @@ Hook the left side first.
 Two pulls when it rains.
 
 ## when start
-scene The Folded Page images/shop.svg
+scene The Folded Page images/shop.webp
 (In three days a different sign hangs here.)
-stand Seri images/seri-calm.svg right
+stand Seri images/seri-calm.webp right
 Seri: Twenty-two.
 Seri: Boxes. That was your count yesterday.
 me: I packed two more today.
@@ -52,28 +53,28 @@ Seri: Twenty-four.
   Seri +1
   Seri: I can count alone.
   me: Two of us, no mistakes.
-  stand Seri images/seri-warm.svg right
+  stand Seri images/seri-warm.webp right
   Seri: Twenty-four. It checks out.
 > go back to the counter
   Seri: Fine.
 wait 2s
 (The bell I hung on the door went off.)
-stand Dogyeom images/gyeom-calm.svg left
+stand Dogyeom images/gyeom-calm.webp left
 Dogyeom: Still open.
 me: Until Friday.
 Dogyeom: Ah. Friday.
 Dogyeom: The corner seat, is it.
 > clear the seat for him
   Dogyeom +1
-  stand Dogyeom images/gyeom-shy.svg left
+  stand Dogyeom images/gyeom-shy.webp left
   Dogyeom: I should have cleared it.
 > open the order book
   Dogyeom: You're busy.
 wait 2s
 time 2026-11-19 20:40 Thursday night, two days left
-scene The Folded Page images/night.svg
+scene The Folded Page images/night.webp
 stand Seri off
-stand Dogyeom images/gyeom-calm.svg center
+stand Dogyeom images/gyeom-calm.webp center
 (With the lights off every spine is the same colour.)
 Dogyeom: About that book.
 Dogyeom: The one that changed weekly.
@@ -87,13 +88,13 @@ in stage
 scene off
 
 ## when open Order book or read Seri
-scene The Folded Page images/night.svg
-stand Dogyeom images/gyeom-calm.svg center
+scene The Folded Page images/night.webp
+stand Dogyeom images/gyeom-calm.webp center
 Dogyeom: That took a while.
 if open Order book
   > Last four, 7014
     Dogyeom +1
-    stand Dogyeom images/gyeom-shy.svg center
+    stand Dogyeom images/gyeom-shy.webp center
     Dogyeom: Ah.
     Dogyeom: Then you know.
     me: Two years.
@@ -108,28 +109,28 @@ Dogyeom: What time do you close tomorrow.
 me: Nine.
 Dogyeom: Then I'll come at half eight.
 time 2026-11-20 21:10 Friday night, the last one
-scene Outside the shop images/alley.svg
+scene Outside the shop images/alley.webp
 stand Dogyeom off
 (The rain doubled in volume the moment the shutter came down.)
-stand Seri images/seri-calm.svg left
-stand Dogyeom images/gyeom-calm.svg right
+stand Seri images/seri-calm.webp left
+stand Dogyeom images/gyeom-calm.webp right
 Seri: All twenty-four are loaded.
 Dogyeom: Where is anyone going in this.
 Seri: The roof. My uncle smoked up there.
 (There is one umbrella.)
 > give it to Seri
   Seri +1
-  stand Seri images/seri-warm.svg left
+  stand Seri images/seri-warm.webp left
   Seri: And you.
   me: I'll run.
 > give it to Dogyeom
   Dogyeom +1
-  stand Dogyeom images/gyeom-shy.svg right
+  stand Dogyeom images/gyeom-shy.webp right
   Dogyeom: I'm fine, really.
 > all three under it
   Seri: Tight.
   Dogyeom: Tight.
-scene The roof images/roof.svg
+scene The roof images/roof.webp
 (From up here our sign shows only its back.)
 Seri: The letters run backwards from here.
 Dogyeom: So they do.
@@ -150,7 +151,7 @@ if open Order book
 
 ## ending The third case
 hint: If you don't leave the counting to one person.
-picture: images/shop.svg
+picture: images/shop.webp
 Seri never gave the storeroom key back.
 
 "I didn't sell the third case. That one I have to count myself."
@@ -159,7 +160,7 @@ Three months later a sign hung in the same place. One letter longer.
 
 ## ending Night shift
 hint: If you keep the corner seat open.
-picture: images/night.svg
+picture: images/night.webp
 Dogyeom came at half eight. He paid full price for the last book.
 
 "What's the book of the week?"
@@ -168,7 +169,7 @@ We settled on sending one a week, timed to the end of a night shift.
 
 ## ending The folded place
 hint: If you leave what you know where you found it.
-picture: images/roof.svg
+picture: images/roof.webp
 The order book stayed on the second shelf under the counter.
 
 A text came from a number ending 7014. One photo, nothing else. The fourth week of July, shelved in a hospital room.
@@ -177,7 +178,7 @@ I never asked who had brought it.
 
 ## ending The last box
 hint: If you take the rain and go down first.
-picture: images/alley.svg
+picture: images/alley.webp
 The shutter needed two pulls. Exactly as the note said.
 
 The bus window fogged up. I thought about writing something and didn't.

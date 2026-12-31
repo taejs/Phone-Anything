@@ -12,7 +12,7 @@ const temp = scratch()
 const moving = readWork(path.join(root, 'examples/moving'))
 build(readWork(path.join(root, 'demo/swapped')), path.join(temp, 'swapped'))
 build(moving, path.join(temp, 'moving'))
-const server = await serve({ stage: here, swapped: path.join(temp, 'swapped'), moving: path.join(temp, 'moving') })
+const server = await serve({ film: here, swapped: path.join(temp, 'swapped'), moving: path.join(temp, 'moving') })
 const browser = await launch()
 const assets = path.join(root, 'docs/assets')
 fs.mkdirSync(assets, { recursive: true })
@@ -50,9 +50,9 @@ for (const lang of ['ko', 'en']) {
     await page.locator('[data-do=home]').click()
     await page.waitForTimeout(500)
   }
-  await page.setViewportSize({ width: 1200, height: 1050 })
+  await page.setViewportSize({ width: 1200, height: 400 })
   await page.setContent(`<style>
-    body { margin: 0; padding: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; background: #fff }
+    body { margin: 0; padding: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; align-content: start; background: #fff }
     img { width: 100%; display: block; border-radius: 26px; border: 1px solid #d6d6da; box-sizing: border-box }
   </style>${tour.map((png) => `<img src="data:image/png;base64,${png.toString('base64')}">`).join('')}`)
   await page.waitForTimeout(200)

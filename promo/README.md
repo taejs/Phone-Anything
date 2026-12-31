@@ -2,7 +2,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `phone-anything-ko.mp4`, `phone-anything-en.mp4` | X에 올릴 영상. 1080x1080, 30fps, 약 31초 |
+| `phone-anything-ko.mp4`, `phone-anything-en.mp4` | X에 올릴 영상. 1080x1080, 30fps, 약 36초 |
 | `film/` | 영상과 README 그림을 다시 만드는 스크립트 |
 
 영상은 실제 데모를 내보낸 다음 브라우저에서 눌러 가며 찍습니다. 대사를 고치면 스크립트를 다시 돌리면 됩니다. 소리는 `film/sound.mjs`가 처음부터 합성합니다.

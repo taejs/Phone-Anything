@@ -16,23 +16,23 @@ const WORDS = ko ? {
   small: '실제 플레이 화면을 이어 붙였습니다. 빨리 감은 곳은 없습니다.',
   swapped: '데이트하고 집에 왔는데\n주머니에 든 게 솔의 폰이다', who: '…J가 누군데?', hint: '비밀번호 힌트는 ‘처음 본 날’',
   opened: '열어 버렸다', album: '숨긴 앨범. 힌트는 ‘떠나는 날’', backs: '안에는 내 뒷모습 사진이\n다섯 장 있었다',
-  caught: '그런데 솔은\n읽음 표시를 보고 있었다', file: '방금 그 장면은\n글 파일에 이렇게 적혀 있다', themes: '앱마다 다른 테마를\n입힐 수도 있다',
-  line: '글 파일 하나로\n만드는 폰 속 이야기', end: '오픈소스 (MIT)\n브라우저에서 바로 플레이 ↓',
-  first: '솔: …너', seen: ['…너', '제이 거 읽었지', '1이 사라졌어'], yes: '응 다 봤어', sol: 'messages/솔', mover: 'messages/실장님', photos: 'photos/3층 집', door: 'photos/현관', list: 'notes/이삿날 할 일', home: 'map/새집',
+  caught: '그런데 솔은\n읽음 표시를 보고 있었다', file: '방금 그 장면은\n글 파일에 이렇게 적혀 있다', apps: '아웃스타그램, Y, 채찍피티.\n앱이 열 개 들어 있다', novel: '배경과 인물이 나오는\n미연시도 같은 파일로',
+  line: '나만의 이야기를\n폰 속에', end: '오픈소스 (MIT)\n브라우저에서 바로 플레이 ↓',
+  first: '솔: …너', seen: ['…너', '제이 거 읽었지', '1이 사라졌어'], yes: '응 다 봤어', sol: 'messages/솔',
 } : {
   small: 'Real gameplay, cut for length. Nothing is sped up.',
   swapped: "You get home from a date.\nThe phone in your pocket isn't yours.", who: "...who's J?", hint: 'Passcode hint:\n“the first time i saw you”',
   opened: 'So you opened it.', album: 'A hidden album. Hint:\n“the day i leave”', backs: 'Photos of the back of your head.\nFive of them.',
-  caught: 'And Sol can see\nwhat you read.', file: 'That scene, as written\nin the story file.', themes: 'Each app can wear\nits own theme.',
-  line: 'Write a phone story\nin one text file.', end: 'Open source (MIT)\nPlay it in your browser ↓',
-  first: 'Sol: ...hey', seen: ['...hey', "you read jay's text", 'it says read'], yes: 'yeah. all of it', sol: 'messages/Sol', mover: 'messages/Mover', photos: 'photos/Third floor', door: 'photos/Front door', list: 'notes/Moving list', home: 'map/New place',
+  caught: 'And Sol can see\nwhat you read.', file: 'That scene, as written\nin the story file.', apps: 'Ten apps. You may\nrecognize a few.', novel: 'Visual novels too,\nin the same file.',
+  line: 'Turn any story into a\nphone you can snoop through.', end: 'Open source (MIT)\nPlay it in your browser ↓',
+  first: 'Sol: ...hey', seen: ['...hey', "you read jay's text", 'it says read'], yes: 'yeah. all of it', sol: 'messages/Sol',
 }
 
 const temp = scratch()
-const works = { swapped: readWork(path.join(root, 'demo/swapped')), moving: readWork(path.join(root, 'examples/moving')) }
+const works = { swapped: readWork(path.join(root, 'demo/swapped')), stage: readWork(path.join(root, 'examples/stage')) }
 for (const [name, work] of Object.entries(works)) build(work, path.join(temp, name))
 const fileOf = (work) => work.stories.find((one) => one.story.lang === lang)
-const server = await serve({ stage: here, swapped: path.join(temp, 'swapped'), moving: path.join(temp, 'moving') })
+const server = await serve({ film: here, swapped: path.join(temp, 'swapped'), stage: path.join(temp, 'stage') })
 const browser = await launch()
 
 /** 첫 메시지들이 오는 이야기 시각(ms). */
@@ -163,32 +163,32 @@ if (kind === 'gif') {
   await film.stage('mark', start + 11)
   await film.play(550)
 
-  // 앱마다 다른 테마
-  const { source: moving, story } = fileOf(works.moving)
-  const rows = moving.split('\n')
-  const apps = ['messages', 'calendar', 'photos', 'notes', 'map']
-  const heads = apps.map((app) => rows.indexOf(`## ${app}`))
-  if (heads.some((n) => n < 0 || !rows[n + 1].startsWith('theme: '))) throw new Error('an app in examples/moving lost its theme')
-  await film.stage('code', `examples/moving/story.${lang}.md`, heads.flatMap((n) => [[n + 1, rows[n]], [n + 2, rows[n + 1]]]))
-  await film.load(`moving/?fresh&lang=${lang}`)
-  await film.press('[data-do=start]')
-  await film.skip(12000)
-  film.say(WORDS.themes)
-  film.cut({ left: 816, y: 370, scale: 1.17 })
-  await film.play(900)
-  const inside = { messages: [WORDS.mover], calendar: [], photos: [WORDS.photos, WORDS.door], notes: [WORDS.list], map: [WORDS.home] }
-  for (const [i, app] of apps.entries()) {
+  // 어디서 본 듯한 앱들
+  await film.stage('code', '', null)
+  await film.load(`swapped/?lang=${lang}`, codes.home)
+  film.say(WORDS.apps)
+  film.cut({ left: 540, y: 300, scale: 1.72 })
+  await film.skip(300)
+  await film.play(500)
+  for (const [i, app] of ['insta', 'tweets', 'ai', 'browser'].entries()) {
     if (i) await film.press('[data-do=home]')
-    await film.skip(20)
-    if (i) await film.press(`[data-do=open][data-id=${app}]`)
-    else await film.tap(`[data-do=open][data-id=${app}]`)
+    await film.skip(700)
+    await film.tap(`[data-do=open][data-id=${app}]`)
     film.touch = null
-    for (const id of inside[app]) { await film.skip(20); await film.press(`[data-id=${JSON.stringify(id)}]`) }
-    await film.skip(400)
-    await film.stage('mark', heads[i] + 2)
-    if (i) film.sound('tap')
-    await film.play(i ? 660 : 760)
+    await film.play(420)
+    if (app === 'ai') await film.press('.stage [data-id^="ai/"]')
+    await film.play(app === 'ai' ? 900 : 600)
   }
+
+  // 미연시 장면
+  await film.load(`stage/?fresh&lang=${lang}`)
+  await film.press('[data-do=start]')
+  await film.skip(600)
+  film.say(WORDS.novel)
+  film.cut({ y: 480, scale: 1.72 })
+  await film.play(400)
+  for (let i = 0; i < 4 && !(await film.phone.locator('[data-do=choose]').count()); i++) { await film.press('[data-do=tap]'); await film.play(520) }
+  await film.play(500)
 
   // 끝
   await film.stage('code', '', null)

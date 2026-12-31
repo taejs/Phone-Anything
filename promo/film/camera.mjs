@@ -22,7 +22,7 @@ export async function launch() {
 
 /** @param {Record<string, string>} folders 주소의 첫 마디 → 폴더 */
 export async function serve(folders) {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' }
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' }
   const server = http.createServer((request, response) => {
     const [, first, ...rest] = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname).split('/')
     const file = folders[first] && path.join(folders[first], rest.join('/') || 'index.html')
@@ -72,7 +72,7 @@ export class Camera {
     this.page = await context.newPage()
     this.page.on('pageerror', (error) => { throw error })
     await this.page.clock.install({ time: new Date('2026-01-07T23:40:00') })
-    await this.page.goto(`${this.url}/stage/stage.html`)
+    await this.page.goto(`${this.url}/film/stage.html`)
     await this.page.clock.pauseAt(new Date('2026-01-07T23:40:01'))
     this.cdp = await context.newCDPSession(this.page)
     fs.rmSync(this.out, { recursive: true, force: true })

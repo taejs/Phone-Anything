@@ -74,6 +74,8 @@ J의 메시지를 열어 본 사람에게만 솔이 이렇게 말합니다. `>`�
 - **앱마다 다른 모양.** 앱 하나에만 [테마](docs/FORMAT.md#themejson)를 입히거나, `theme` 명령으로 웹사이트의 색을 가져옵니다. [예제](https://taejs.github.io/Phone-Anything/moving/)
 - **주소 하나에 두 언어**, 저장, 엔딩 도감, 체험판.
 
+<img src="docs/assets/novel.ko.png" width="620" alt="미연시 장면. 헌책방에 두 사람이 서 있고 대사창과 선택지가 보인다. 옆은 목요일 20시 40분으로 넘어가는 화면.">
+
 ## 어떤 앱이든 모양 옮기기
 
 [app-look 스킬](skills/app-look/SKILL.md)에 캡처나 앱 이름을 줍니다. 픽셀을 세어 색, 크기, 모서리를 모두 적고, 폰 안의 앱 하나에 입힐 껍데기로 바꿉니다. 에이전트가 없으면 [마스터 프롬프트](docs/MASTER-PROMPT.md)를 아무 AI 대화창에 붙여 넣으세요.

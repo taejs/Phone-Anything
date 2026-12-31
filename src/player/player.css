@@ -59,6 +59,7 @@
 .typing-line { display: flex; align-items: center; gap: 6px; font-size: 14px }
 @container (max-height: 700px) { .lock { padding-top: 0; padding-bottom: 78px } .lock-day { font-size: 17px; line-height: 22px; min-height: 22px } .lock-time { --size: calc(76px * var(--grow, 1)) } .notices { padding-top: 8px } }
 .lock-foot { display: flex; align-items: flex-end; justify-content: space-between; height: 86px; padding: 0 46px 34px; color: #fff }
+.caption:has(+ .lock-foot) { margin-bottom: 92px }
 .round { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgb(20 20 24 / .32); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .22), inset 0 1px 1px rgb(255 255 255 / .22); transition: transform .3s var(--ease), background .2s }
 .round:active { transform: scale(1.18) }
 .round.on { background: #fff; color: #000 }
