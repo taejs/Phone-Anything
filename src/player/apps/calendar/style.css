@@ -1,0 +1,27 @@
+.stock .body:not(.skin) .in-calendar { --tint: var(--red) }
+.icon-week { fill: #111; font-size: 11px; font-weight: 600; text-anchor: middle; letter-spacing: 0 }
+.icon-day { fill: #1d1d1f; font-size: 38px; font-weight: 300; text-anchor: middle; letter-spacing: -.04em }
+/* ── 캘린더 ── */
+.calendar-app .app-head { padding: 6px 20px 2px }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) }
+.weekday { padding: 6px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-align: center }
+.cell { display: grid; justify-items: stretch; align-content: start; min-width: 0; min-height: 82px; padding: 4px 1px 6px; border-top: 1px solid var(--line) }
+.cell:active { background: var(--press) }
+.date { display: grid; place-items: center; justify-self: center; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
+.weekday:nth-child(7n + 1), .weekday:nth-child(7n), .cell:nth-child(7n + 1) .date, .cell:nth-child(7n) .date { color: var(--muted) }
+.cell.picked .date { background: var(--text); color: var(--background) !important; font-weight: 600 }
+.cell .date.today { background: var(--tint); color: var(--background) !important; font-weight: 600 }
+.chips { display: grid; gap: 2px; margin-top: 1px; min-width: 0 }
+.chips i { overflow: hidden; padding: 0 5px; border-radius: 7.500px; background: color-mix(in srgb, var(--tint) 18%, transparent); color: color-mix(in srgb, var(--tint) 62%, var(--text)); font-size: 10.500px; font-style: normal; font-weight: 600; line-height: 15px; letter-spacing: -.03em; white-space: nowrap }
+.agenda { border-top: 1px solid var(--line) }
+.agenda > .dim { padding: 34px 16px; font-size: 20px; text-align: center }
+.agenda li { border-bottom: 1px solid var(--line) }
+.agenda button:not(.text-button, .act) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 7px 16px }
+.agenda-day { width: 58px; flex: none; font-size: 14px; font-variant-numeric: tabular-nums }
+.agenda-main { position: relative; flex: 1; min-width: 0; padding-left: 13px }
+.agenda-main::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--tint) }
+.agenda-main > * { display: block }
+.agenda .dim { font-size: 14px }
+.agenda-body { padding: 0 16px 12px 97px; font-size: 16px; line-height: 1.45 }
+.agenda .open { background: color-mix(in srgb, var(--tint) 7%, var(--background)) }
+.today-button { display: grid; place-items: center; height: 48px; padding: 0 17px; border-radius: 24px; font-weight: 500 }

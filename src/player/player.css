@@ -1,74 +1,13 @@
-/* 아이폰을 재서 옮긴 화면. 치수와 색은 iOS 시뮬레이터에서 잰 값(402pt 폭)이고, 색은 테마 변수에서 온다. */
-
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent }
-html { color-scheme: var(--scheme); -webkit-text-size-adjust: 100%; --red: #ff383c; --green: #34c759; --ease: cubic-bezier(.32, .72, 0, 1); --hair: color-mix(in srgb, var(--text) 9%, var(--background)); --press: color-mix(in srgb, var(--text) 7%, var(--background)); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --lift: 0 6px 28px rgb(0 0 0 / .1), 0 0 0 .5px rgb(0 0 0 / .03) }
-/* 아이폰의 원래 색. 테마를 하나라도 바꾸면 쓰지 않는다 */
-html.stock, .stock .skin-0 { --accent: #0088ff; --tint: #0088ff; --accent-ink: #0088ff; --bubble: #0091ff; --muted: #8a8a8e; --line: #e8e8e8; --sunk: #f2f2f7; --other: #e9e9eb }
-body { background: var(--sunk); color: var(--text); font: 17px/1.294 var(--font-ui); letter-spacing: -.024em; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased }
-button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-radius: 0; text-align: inherit }
-button { cursor: pointer; touch-action: manipulation }
-button:disabled { cursor: default }
-ul, ol { list-style: none }
-img { display: block; max-width: 100% }
-b, h1, h2, h3 { font-weight: 600 }
-small { font-size: 13px; letter-spacing: -.006em }
-::placeholder { color: color-mix(in srgb, var(--muted) 62%, transparent); opacity: 1 }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
-[tabindex='-1']:focus-visible { outline: none }
-
-.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none }
-.i-more, .i-keypad { stroke-width: 3.8 }
-.full:is(.i-photos, .i-house, .i-person, .i-phone, .i-stack) { fill: currentColor }
-.i-photos.full { fill: none }
-.dim, .soft, .under { color: var(--muted) }
-.letter { font-family: var(--font-letter) }
-.grow { flex: 1; min-width: 0 }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-.bare { display: grid; place-items: center; width: 44px; height: 44px; flex: none }
-.bare:active, .text-button:active { opacity: .35 }
-.text-button { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--tint) }
-.text-button .icon { width: 18px; height: 18px }
-.badge { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 7px; border-radius: 13px; background: var(--red); color: #fff; font-size: 16px; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums }
-.round-close { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--glass); box-shadow: var(--lift) }
-.round-close .icon { width: 22px; height: 22px }
-button.main { min-height: 50px; padding: 0 22px; border-radius: 25px; background: var(--accent); color: var(--accent-text); font-weight: 600; text-align: center }
-button.main:active { opacity: .7 }
-
-/* ── 유리 ── */
-.glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: var(--lift), inset 0 .5px 0 rgb(255 255 255 / .8); color: var(--text) }
-.glass-dark { background: rgb(255 255 255 / .13); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .22), inset 0 1px 1px rgb(255 255 255 / .25); color: #fff }
-button.glass:active, .glass button:active { background: color-mix(in srgb, var(--surface) 60%, var(--other)); transform: scale(1.06) }
-button.glass { transition: transform .25s var(--ease) }
-.round-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50% }
-.round-button.big { width: 48px; height: 48px }
-.deco { display: inline-flex; align-items: center; height: 44px; padding: 0 5px; border-radius: 22px }
-.deco > * { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 22px }
-.deco > .icon { width: 24px; height: 24px; margin: 0 8px }
-.deco > .icon:only-child { margin: 0 5px }
-.deco.big { height: 48px; border-radius: 24px }
-.deco.big > .icon { margin: 0 12px }
-.deco.big > .icon:only-child { margin: 0 7px }
-.deco.huge { width: 62px; height: 62px; border-radius: 31px; justify-content: center }
-.deco.huge > .icon { width: 28px; height: 28px }
-
 /* ── 폰 틀 ── */
 #app { height: 100vh; height: 100dvh }
 .side, .island { display: none }
-.phone { --status: 54px; --foot: 34px; --tint: var(--accent-ink); position: relative; isolation: isolate; container-type: size; width: 100%; height: 100%; overflow: hidden; background: #000 }
-.stock .phone { --tint: var(--accent) }
+.phone { position: relative; isolation: isolate; container-type: size; width: 100%; height: 100%; overflow: hidden; background: #000 }
 .body { --page: var(--background); position: absolute; inset: 0; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; background: var(--page) }
-.body:has(.note-list, .web) { --page: var(--sunk) }
 /* 앱에 따로 입힌 테마. 변수는 index.html의 skin-번호에 있고, 물려받은 것은 여기서 다시 정한다 */
 .skin { --tint: var(--accent-ink); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --hair: color-mix(in srgb, var(--text) 9%, var(--background)); --press: color-mix(in srgb, var(--text) 7%, var(--background)); color: var(--text); font-family: var(--font-ui); color-scheme: var(--scheme) }
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; background: var(--page) }
 .stage > * { display: flex; flex-direction: column; min-height: 100% }
 .on-picture .stage { background: none }
-.stock .body:not(.skin) .in-calendar { --tint: var(--red) }
-.stock .body:not(.skin) .in-notes { --tint: #dd9f00; --fill: #ffcc00 }
-.in-notes { --fill: var(--accent) }
-.wallpaper { position: absolute; inset: 0; overflow: hidden; background: var(--night) }
-.wallpaper img, .wallpaper svg { display: block; width: 100%; height: 100%; object-fit: cover }
-
 .status { position: relative; z-index: 3; display: flex; align-items: center; height: var(--status); padding: 10px 14px 0 calc(50% - 146px); flex: none; font-size: 17px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums }
 .status-right { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 calc(50cqw - 185px) 0 12px }
 .signal { width: 19.3px; height: 12.3px; fill: currentColor }
@@ -104,16 +43,6 @@ button.glass { transition: transform .25s var(--ease) }
 /* ── 잠금화면 ── */
 .on-picture .body { background: var(--night) }
 .lock { padding: 13px 14px 92px; color: #fff; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-.lock-day { min-height: 32px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 32px; text-align: center; opacity: .92; text-shadow: 0 0 14px rgb(0 0 0 / .18) }
-/* 유리로 된 숫자: 뒤 그림이 비치고 가장자리만 밝다 */
-.lock-time { --size: min(calc(122px * var(--grow, 1)), calc(30cqw * var(--grow, 1)), 34cqw); margin: -5px -10px 0; font-size: var(--size); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink, #fff) 58%, transparent); text-shadow: 0 0 22px rgb(0 0 0 / .1) }
-.lock-time.solid { color: var(--ink, #fff) }
-.face-0 { font-family: ui-rounded, 'SF Pro Rounded', var(--font-ui) }
-.face-1 { font-family: ui-rounded, 'SF Pro Rounded', var(--font-ui); font-weight: 300 !important }
-.face-2 { font-family: var(--font-ui); font-weight: 800 !important }
-.face-3 { font-family: ui-serif, 'New York', Georgia, serif; font-weight: 500 !important }
-.face-4 { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 600 !important; letter-spacing: -.09em !important }
-.face-5 { font-family: var(--font-ui); font-weight: 200 !important }
 .notices { display: grid; gap: 8px; margin-top: auto; padding-top: 24px }
 .notice { padding: 14px 16px 14px 14px; border-radius: 26px; background: rgb(70 82 86 / .42); -webkit-backdrop-filter: blur(22px) saturate(1.9); backdrop-filter: blur(22px) saturate(1.9); box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .18), inset 0 1px 0 rgb(255 255 255 / .2); color: #fff; font-size: 15px; line-height: 18px; animation: arrive .55s var(--ease); --tint: #fff; --muted: rgb(255 255 255 / .72) }
 .notice.themed { background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--text) }
@@ -139,45 +68,6 @@ button.glass { transition: transform .25s var(--ease) }
 .beam { position: absolute; z-index: 3; inset: 0; pointer-events: none; background: radial-gradient(120% 60% at 50% -8%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 70%); animation: fade .25s }
 .unlock { position: absolute; inset: 0 104px; padding-bottom: 20px; font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 1px 8px rgb(0 0 0 / .5) }
 
-/* ── 잠금화면 꾸미기 ── */
-.look { position: absolute; z-index: 8; inset: 0; color: #fff; background: #000; animation: fade .25s }
-.gallery-look { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px }
-.look-title { font-size: 17px; font-weight: 500 }
-.look-cards { display: flex; align-self: stretch; gap: 24px; padding: 8px calc(50cqw - 35cqw); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
-.look-cards li { flex: none; width: 70cqw; scroll-snap-align: center }
-.look-card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; width: 100%; height: min(70cqh, 152cqw); overflow: hidden; border-radius: 46px; background: #111; text-align: center; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); transition: box-shadow .2s }
-.look-card.on { box-shadow: 0 0 0 3px #000, 0 0 0 6px #fff }
-.look-card > img, .look-card > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.look-card-day { position: relative; display: block; padding-top: 42px; font-size: 15px; font-weight: 600 }
-.look-card .lock-time { position: relative; display: block; --size: calc(20cqw * var(--grow, 1)) }
-.look-dots { display: flex; gap: 9px }
-.look-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / .35) }
-.look-dots .on { background: #fff }
-.look-foot { display: flex; align-items: center; justify-content: center; gap: 16px }
-.look-foot > * { min-height: 50px; padding: 0 20px; border-radius: 25px; font-weight: 500; text-align: center }
-.look-wide { min-width: 140px }
-.look-add { display: grid; place-items: center; width: 50px; padding: 0 !important; cursor: pointer }
-.look-add:focus-within { outline: 2px solid #fff; outline-offset: 2px }
-.look-error { font-size: 14px }
-.edit-look { display: flex; flex-direction: column; padding: 58px 21px 8px }
-.edit-look > :not(.wallpaper) { position: relative }
-.edit-look header { display: flex; justify-content: space-between; margin-bottom: 10px }
-.edit-look header button { min-width: 72px; min-height: 38px; padding: 0 16px; border-radius: 19px; font-size: 15px; font-weight: 600; text-align: center }
-.framed { border-radius: 16px; box-shadow: 0 0 0 2px rgb(255 255 255 / .28) }
-.clock-frame { margin-top: 9px; overflow: hidden; border-radius: 18px }
-.look-panel { margin: auto -13px 0; padding: 20px 0 14px; border-radius: 34px; background: rgb(60 70 110 / .5); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 0 0 .7px rgb(255 255 255 / .35) }
-.look-panel h2 { font-size: 15px; text-align: center }
-.look-fonts, .look-colors { display: flex; gap: 14px; padding: 16px 26px 12px; overflow-x: auto; scrollbar-width: none }
-.look-fonts button { flex: none; width: 72px; height: 58px; border-radius: 14px; font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -.03em; text-align: center }
-.look-fonts [aria-pressed='true'] { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .45) }
-.look-panel input { display: block; width: calc(100% - 60px); margin: 4px 30px 12px; accent-color: #fff }
-.look-colors { padding-top: 14px; border-top: .5px solid rgb(255 255 255 / .16) }
-.look-colors button { flex: none; width: 34px; height: 34px; margin: 4px; border-radius: 50%; background: var(--ink) }
-.look-colors [aria-pressed='true'] { box-shadow: 0 0 0 3px rgb(60 70 110), 0 0 0 5.5px #fff }
-.look-kinds { display: flex; justify-content: center; gap: 4px; padding-top: 2px }
-.look-kinds button { min-width: 126px; min-height: 44px; border-radius: 22px; font-size: 15px; text-align: center; opacity: .65 }
-.look-kinds [aria-pressed='true'] { background: rgb(255 255 255 / .22); opacity: 1 }
-
 /* ── 암호 ── */
 .pad { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 40px 24px 20px; background: rgb(20 22 30 / .5); -webkit-backdrop-filter: blur(38px) saturate(1.6) brightness(.8); backdrop-filter: blur(38px) saturate(1.6) brightness(.8); color: #fff; animation: fade .28s }
 .pad-head { display: grid; justify-items: center; gap: 6px; text-align: center }
@@ -200,256 +90,12 @@ button.glass { transition: transform .25s var(--ease) }
 .pad-form p { grid-column: 1 / -1; text-align: center }
 @container (max-height: 700px) { .keys { gap: 9px 22px; grid-template-columns: repeat(3, 64px) } .keys button { width: 64px; height: 64px; font-size: 29px } .pad { gap: 8px; padding-top: 14px } .pad-foot { width: 236px } }
 
-/* ── 홈 ── */
-.home { padding: 26px 0 17px; color: #fff }
-.widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 0 27px }
-.widgets figure { display: grid; justify-items: center; gap: 6px }
-.widget { width: 100%; aspect-ratio: 1; padding: 16px; border-radius: 28px; background: #fff; color: #000; overflow: hidden; box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .5) }
-.day-widget { padding: 15px 12px }
-.day-widget b { display: block; margin-left: 5px; color: var(--red); font-size: 12px }
-.day-widget div { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 3px }
-.day-widget i { display: grid; place-items: center; aspect-ratio: 1; font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
-.day-widget i:nth-child(-n + 7), .day-widget i:nth-child(7n), .day-widget i:nth-child(7n + 1) { color: #85858b }
-.day-widget .now { border-radius: 50%; background: var(--red); color: #fff !important }
-.clock-widget { padding: 9px; background: #1c1c1e }
-.clock-widget circle { fill: #fff }
-.clock-widget text { fill: #1c1c1e; font-size: 9.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; letter-spacing: 0 }
-.clock-widget .hands { stroke: #1c1c1e; stroke-width: 3; stroke-linecap: round }
-.clock-widget .hub { fill: #ff9500 }
-.clock-widget.night circle:first-child { fill: #000 }
-.clock-widget.night text { fill: #fff }
-.clock-widget.night .hands { stroke: #fff }
-.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; padding: 18px calc(50% - 185px) }
-.home li button { display: grid; justify-items: center; gap: 6px; width: 100% }
-.home li button:active .app-icon { filter: brightness(.68) }
-.app-name { font-size: 12px; font-weight: 500; letter-spacing: -.01em; line-height: 16px; text-align: center; white-space: nowrap; text-shadow: 0 0 5px rgb(0 0 0 / .4), 0 1px 2px rgb(0 0 0 / .2) }
-.spotlight { display: flex; align-items: center; gap: 4px; align-self: center; margin-top: auto; margin-bottom: 20px; padding: 0 12px; height: 30px; border-radius: 15px; font-size: 13px }
-.spotlight .icon { width: 13px; height: 13px; stroke-width: 2.6 }
-.dock { display: flex; justify-content: space-around; margin: 0 17px; padding: 19.6px 7px; border-radius: 40px; background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 .7px rgb(255 255 255 / .28), inset 0 1px 1px rgb(255 255 255 / .3) }
-.dock li { flex: 1; max-width: 92px }
-.dock .app-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@container (max-height: 700px) { .home { padding-top: 8px } .widgets { padding: 0 64px } .apps { gap: 8px 0; padding-top: 10px; padding-bottom: 8px } .spotlight { display: none } .dock { margin-top: auto; padding: 12px 7px; border-radius: 32px } }
-.app-tile { position: relative; display: block }
-.app-tile .badge { position: absolute; top: -8px; right: -9px }
-.app-icon { position: relative; display: block; width: 64px; height: 64px; flex: none; border-radius: 27%; overflow: hidden; background: #fff; color: #fff }
-.app-icon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .28), inset 0 .8px .8px rgb(255 255 255 / .45); pointer-events: none }
-.app-icon .art { display: block; width: 100%; height: 100% }
-.app-icon .plain { display: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
-.icon-week { fill: #111; font-size: 11px; font-weight: 600; text-anchor: middle; letter-spacing: 0 }
-.icon-day { fill: #1d1d1f; font-size: 38px; font-weight: 300; text-anchor: middle; letter-spacing: -.04em }
-html:not(.stock) .app-icon:not(.icon-settings), .app-icon.themed { background: var(--accent); color: var(--accent-text) }
-html:not(.stock) .app-icon:not(.icon-settings) .drawn, .app-icon.themed .drawn { display: none }
-html:not(.stock) .app-icon:not(.icon-settings) .plain, .app-icon.themed .plain { display: block }
-/* 앱을 열고 닫을 때 창 위에 겹치는 아이콘. 창과 함께 커지고 작아진다 */
-.window-icon { position: absolute !important; z-index: 9; inset: 0 auto auto 0; width: 100% !important; height: auto !important; aspect-ratio: 1; visibility: visible !important; border-radius: 0 !important }
-.window-icon::after { display: none }
-
-/* ── 앱의 머리와 발 ── */
-.nav { position: sticky; z-index: 3; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 16px 2px; pointer-events: none }
-.nav > * { pointer-events: auto }
-.nav::before, .top-tools::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(var(--page) 45%, transparent); pointer-events: none }
-.nav-title { flex: 1; min-width: 0; display: flex; justify-content: center }
-.nav-title h1 { font-size: 17px }
-.nav-back { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 22px; flex: none }
-.nav-back .icon { width: 25px; height: 25px; margin-left: -3px; stroke-width: 2.3 }
-.worded { padding: 0 16px 0 9px; gap: 3px }
-.worded .icon { margin-left: 0 }
-.nav-right { min-width: 44px; display: flex; justify-content: flex-end }
-.top-tools { position: sticky; z-index: 3; top: 0; display: flex; justify-content: flex-end; min-height: 54px; padding: 8px 16px 2px }
-.app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 3px 16px 8px }
-.app-head h1 { font-size: 34px; font-weight: 700; line-height: 41px; letter-spacing: -.012em }
-.app-head .under { font-size: 15px; font-weight: 600; color: var(--text) }
-.under { font-size: 17px }
-.tools { position: sticky; z-index: 3; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 26px 28px 28px; pointer-events: none }
-.tools::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--page) 88%, transparent) 62%) }
-.tools > * { pointer-events: auto; flex: none }
-.tools > .grow { flex: 1 }
-.search-bar { display: flex; flex: 1; align-items: center; gap: 9px; height: 48px; padding: 0 17px; border-radius: 24px; color: var(--muted) }
-.search-bar .icon { width: 22px; height: 22px; color: var(--text); stroke-width: 2.1 }
-.tab-bar { display: flex; height: 62px; margin-left: -6px; padding: 4px; border-radius: 31px }
-.tab { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 86px; height: 54px; padding: 0 10px; border-radius: 27px; font-size: 10px; font-weight: 600; letter-spacing: -.01em; text-align: center }
-.tab .icon { width: 29px; height: 29px }
-.tab.on { background: color-mix(in srgb, var(--text) 7.5%, transparent); color: var(--tint) }
 .gated { min-height: 100% }
 .gate { flex: 1; display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 70cqh; padding: 24px; text-align: center }
 .gate .icon { width: 44px; height: 44px; color: var(--muted) }
 .gate h1 { font-size: 22px }
 .gate .main { margin-top: 10px; min-width: 150px }
 
-/* ── 메시지 ── */
-.pins { display: grid; grid-template-columns: repeat(3, 1fr); justify-content: center; gap: 14px 0; padding: 4px 12px 14px }
-.pins li:only-child { grid-column: 2 }
-.pins button { display: grid; justify-items: center; gap: 7px; width: 100% }
-.pins .face { width: 88px; height: 88px; font-size: 36px }
-.pin-name { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted) }
-.pin-name b { font-weight: 400 }
-.pin-name .icon { width: 13px; height: 13px }
-.unread { display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--accent) }
-.rows button { display: flex; width: 100%; padding-left: 6px }
-.rows button:active { background: var(--press) }
-.chat-dot { display: grid; place-items: center; width: 20px; height: 86px; flex: none }
-.face { display: grid; place-items: center; width: 45px; height: 45px; flex: none; border-radius: 50%; overflow: hidden; background: linear-gradient(#a5bbdd, #8088bb); color: #fff; font-size: 20px; font-weight: 600; letter-spacing: 0 }
-.rows .face { margin-top: 20px }
-.themed .face, html:not(.stock) .face { background: var(--other); color: var(--text) }
-.face img { width: 100%; height: 100%; object-fit: cover }
-.chat-main { flex: 1; min-width: 0; min-height: 86.7px; margin: 0 16px 0 12px; padding: 12px 0; border-bottom: 1px solid var(--line) }
-.rows li:last-child .chat-main { border: 0 }
-.chat-name { display: flex; align-items: center; gap: 5px }
-.chat-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.chat-when { display: flex; align-items: center; gap: 7px; margin-left: auto; flex: none; color: var(--muted); font-size: 15px }
-.chat-when .icon { width: 15px; height: 15px; margin-right: -3px; stroke-width: 2.8; opacity: .5 }
-.preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: 15px; line-height: 20px }
-
-.stage.in-messages:has(.room) { overflow: hidden }
-.room { height: 100% }
-.room .nav { position: absolute; left: 0; right: 0; height: 100px }
-.room .nav::before { inset: 0 0 -26px; background: linear-gradient(var(--page) 60%, transparent) }
-.nav-face { display: grid; justify-items: center }
-.nav-face .face { width: 60px; height: 60px; font-size: 27px; box-shadow: var(--lift) }
-.nav-face h1 { position: relative; display: flex; align-items: center; gap: 3px; max-width: 50cqw; margin-top: -5px; padding: 0 8px 0 13px; border-radius: 16px; font-size: 16px; line-height: 32px; white-space: nowrap }
-.nav-face h1 .icon { width: 13px; height: 13px; stroke-width: 2.8; color: var(--muted) }
-.log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 116px 16px 10px; outline-offset: -3px }
-.mid { margin: 16px 0 8px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; text-align: center }
-.message { margin-top: 4px }
-.message.first { margin-top: 8px }
-.speaker { display: block; margin: 0 0 3px 15px; color: var(--muted); font-size: 11px; letter-spacing: 0 }
-.line { display: flex; align-items: flex-end; gap: 6px }
-.mine .line { flex-direction: row-reverse }
-.bubble { --fill: var(--other); position: relative; max-width: 74%; padding: 9px 15px; border-radius: calc(var(--radius-bubble) + 2px); background: var(--fill); color: var(--text); line-height: 22px }
-.mine .bubble { --fill: var(--bubble); color: var(--bubble-text) }
-.accented .message:not(.mine) .bubble { --fill: var(--accent); color: var(--accent-text) }
-/* 묶음의 마지막 말풍선에만 꼬리가 달린다. 아래로 처지는 짧은 갈고리다 */
-.last .bubble:not(.picture)::before { content: ''; position: absolute; left: 3px; bottom: -6.5px; width: 24px; height: 17px; background: var(--fill); clip-path: path('M3 0C6.500 4.500 9 8.500 5 14.500 4.300 16 5.300 17 6.800 16.400 12 14.300 14.500 10.500 20 10.400L24 4 14 0z') }
-.mine.last .bubble:not(.picture)::before { left: auto; right: 3px; transform: scaleX(-1) }
-.message.last { margin-bottom: 11px }
-.bubble.picture { padding: 0; overflow: hidden }
-.bubble.picture img { width: 240px }
-.bubble.picture figcaption { padding: 8px 14px }
-.bubble.spot { display: flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px }
-.meta { flex: none; padding-bottom: 2px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; line-height: 1.3 }
-.line.under { flex-wrap: wrap; row-gap: 0 }
-.under .meta { flex-basis: 100%; padding: 0 12px }
-.under .meta:not(:empty) { padding-top: 9px }
-.mine .under .meta { text-align: right }
-.one { color: var(--accent-ink); font-weight: 600 }
-.under .one { color: var(--muted) }
-.one.fading { display: inline-block; animation: gone 1.6s .5s ease-in forwards }
-.message.new { transform-origin: 0 100%; animation: pop .42s var(--spring) }
-.message.mine.new { transform-origin: 100% 100%; animation-name: send }
-.typing { display: inline-block; padding: 12px 15px }
-
-.dots { display: inline-flex; gap: 4px; vertical-align: middle }
-.dots i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; animation: typing 1.3s infinite }
-.dots i:nth-child(2) { animation-delay: .2s }
-.dots i:nth-child(3) { animation-delay: .4s }
-.typing-line .dots i { width: 6px; height: 6px }
-
-.reply { flex: none; max-height: 60%; padding: 7px 16px 28px; overflow-y: auto }
-.reply form, .no-type { position: relative; display: flex; align-items: center; gap: 12px }
-.reply .options + * { margin-top: 10px }
-.reply .round-button { width: 40px; height: 40px }
-.reply input, .no-type p { flex: 1; min-width: 0; height: 40px; padding: 0 50px 0 16px; border-radius: 20px; outline: none; background: var(--glass); box-shadow: var(--lift) }
-.reply input:focus { box-shadow: var(--lift), 0 0 0 1px var(--line) }
-.send { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 38px; height: 28px; border-radius: 14px; background: var(--bubble); color: var(--bubble-text) }
-.send .icon { width: 18px; height: 18px; stroke-width: 2.9 }
-.send:active { opacity: .6 }
-input:placeholder-shown + .send { opacity: .35 }
-.no-type p { padding: 0 16px; line-height: 40px; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-
-/* ── 전화: 최근 통화 ── */
-.calls li { padding-left: 16px }
-.call-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left }
-.calls .face { width: 45px; height: 45px }
-.call-main { flex: 1; min-width: 0; padding: 11px 0 }
-.call-row::before { content: none }
-.call-row > :not(.face) { align-self: stretch }
-.calls .call-row { border-bottom: 1px solid var(--line) }
-.calls .open .call-row { border-bottom-color: transparent }
-.call-body { border-bottom: 1px solid var(--line) }
-.call-name { display: block; font-weight: 600 }
-.call-kind { display: flex; align-items: center; gap: 4px; font-size: 15px }
-.call-kind .icon { width: 13px; height: 13px; fill: currentColor; stroke-width: 1 }
-.call-kind .i-voicemail { fill: none; stroke-width: 2.4 }
-.call-when { display: flex; align-items: center; gap: 9px; padding-right: 16px; font-size: 15px }
-.call-when .icon { width: 23px; height: 23px; stroke-width: 1.6; color: var(--tint) }
-.calls .missed .call-name { color: var(--red) }
-.themed .calls .missed .call-name { color: var(--tint) }
-.call-body { padding: 0 16px 16px 57px; line-height: 1.5 }
-.wave { display: block; width: 100%; max-width: 250px; margin: 2px 0 8px; stroke: var(--tint); stroke-width: 2.4; stroke-linecap: round; fill: none }
-
-/* ── 캘린더 ── */
-.calendar-app .app-head { padding: 6px 20px 2px }
-.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) }
-.weekday { padding: 6px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-align: center }
-.cell { display: grid; justify-items: stretch; align-content: start; min-width: 0; min-height: 82px; padding: 4px 1px 6px; border-top: 1px solid var(--line) }
-.cell:active { background: var(--press) }
-.date { display: grid; place-items: center; justify-self: center; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
-.weekday:nth-child(7n + 1), .weekday:nth-child(7n), .cell:nth-child(7n + 1) .date, .cell:nth-child(7n) .date { color: var(--muted) }
-.cell.picked .date { background: var(--text); color: var(--background) !important; font-weight: 600 }
-.cell .date.today { background: var(--tint); color: var(--background) !important; font-weight: 600 }
-.chips { display: grid; gap: 2px; margin-top: 1px; min-width: 0 }
-.chips i { overflow: hidden; padding: 0 5px; border-radius: 7.500px; background: color-mix(in srgb, var(--tint) 18%, transparent); color: color-mix(in srgb, var(--tint) 62%, var(--text)); font-size: 10.500px; font-style: normal; font-weight: 600; line-height: 15px; letter-spacing: -.03em; white-space: nowrap }
-.agenda { border-top: 1px solid var(--line) }
-.agenda > .dim { padding: 34px 16px; font-size: 20px; text-align: center }
-.agenda li { border-bottom: 1px solid var(--line) }
-.agenda button:not(.text-button, .act) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 7px 16px }
-.agenda-day { width: 58px; flex: none; font-size: 14px; font-variant-numeric: tabular-nums }
-.agenda-main { position: relative; flex: 1; min-width: 0; padding-left: 13px }
-.agenda-main::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--tint) }
-.agenda-main > * { display: block }
-.agenda .dim { font-size: 14px }
-.agenda-body { padding: 0 16px 12px 97px; font-size: 16px; line-height: 1.45 }
-.agenda .open { background: color-mix(in srgb, var(--tint) 7%, var(--background)) }
-.today-button { display: grid; place-items: center; height: 48px; padding: 0 17px; border-radius: 24px; font-weight: 500 }
-
-/* ── 사진 ── */
-.shelf { display: flex; align-items: center; gap: 4px; padding: 14px 24px 9px; font-size: 22px; font-weight: 700 }
-.shelf .icon { width: 17px; height: 17px; color: var(--muted); stroke-width: 3 }
-.albums ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 24px 8px }
-.cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: linear-gradient(#cfcfd6, #8f8f96); color: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / .12) }
-.cover:active { transform: scale(.97) }
-.cover img { width: 100%; height: 100%; object-fit: cover }
-.cover .icon { width: 38px; height: 38px }
-.cover-name { position: absolute; inset: auto 0 0; padding: 34px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .52)) }
-.cover-name > * { display: block; font-weight: 500; line-height: 1.25 }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.7px }
-.tiles button { display: block; width: 100% }
-.tiles img { width: 100%; aspect-ratio: 1; object-fit: cover }
-.tiles button:focus-visible { outline-offset: -4px }
-.photo-name { display: grid; align-content: center; min-width: 120px; height: 44px; padding: 0 22px; border-radius: 22px; text-align: center }
-.photo-name h1 { font-size: 15px; line-height: 18px }
-.photo-name small { font-size: 11px; line-height: 13px }
-.frame { flex: 1; display: grid; place-items: center; min-height: 0 }
-.frame img { width: 100%; max-height: 54cqh; object-fit: contain }
-.viewer-text { min-height: 54px; padding: 12px 20px; text-align: center }
-.strip { display: flex; justify-content: safe center; gap: 2px; flex: none; margin-bottom: -14px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none }
-.strip button { display: block; width: 21px; height: 30px; overflow: hidden; border-radius: 3px; transition: width .3s var(--ease), margin .3s var(--ease) }
-.strip [aria-current] { width: 31px; margin: 0 10px }
-.strip img { width: 100%; height: 100%; object-fit: cover }
-.viewer .tools { padding: 26px 28px 28px }
-
-/* ── 메모 ── */
-.note-list > .under { margin: -10px 16px 12px; font-size: 15px }
-.group-name { padding: 12px 20px 8px; font-size: 20px }
-.papers { margin: 0 16px 18px; border-radius: 26px; overflow: hidden; background: var(--surface) }
-.papers li + li { position: relative }
-.papers li + li::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: var(--line) }
-.paper { display: block; width: 100%; padding: 12px 20px 13px; font-family: var(--font-letter) }
-.paper:active, .trash-row:active, .visit:active { background: var(--press) }
-.paper b, .paper-line .dim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.paper-line { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 15px }
-.paper-line .dim { min-width: 0 }
-.paper-line .icon { width: 14px; height: 14px; color: var(--muted) }
-.paper-date { flex: none; font-variant-numeric: tabular-nums }
-.trash-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px 0 20px }
-.trash-row > .icon:first-child { color: var(--tint) }
-.trash-row .dim { margin-left: auto }
-.trash-row .icon:last-child { width: 15px; height: 15px; margin-left: -6px; color: var(--muted); stroke-width: 2.8; opacity: .6 }
-.note { font-family: var(--font-letter); line-height: 1.42 }
-.note > :not(.nav, .tools) { margin-left: 20px; margin-right: 20px }
-.note > .tools { font-family: var(--font-ui) }
-.note-date { padding: 2px 0 14px; color: var(--muted); font-family: var(--font-ui); font-size: 13px; text-align: center }
-.note h1 { margin-bottom: 8px; font-size: 28px; font-weight: 700; line-height: 1.25 }
 .check { display: flex; gap: 11px; padding: 4px 0 }
 .check .box { display: grid; place-items: center; width: 23px; height: 23px; flex: none; border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 50% }
 .check.done .box { border-color: var(--fill, var(--accent)); background: var(--fill, var(--accent)); color: #fff }
@@ -461,219 +107,13 @@ input:placeholder-shown + .send { opacity: .35 }
 .act:disabled { background: var(--other) !important; color: var(--muted) !important }
 figure img { width: 100% }
 
-/* ── 지도 ── */
-.stage.in-map { margin-top: calc(-1 * var(--status)) }
-.map { position: relative; overflow: hidden; flex: none; background: var(--sunk) }
-.map > img, .streets { display: block; width: 100%; height: auto }
-.streets { fill: none; stroke-linecap: round; background: #f7f4ec }
-.streets .road { stroke: #fff; stroke-width: 9; filter: drop-shadow(0 0 .7px #9aa6b8) }
-.streets .lane { stroke: #fff; stroke-width: 4; filter: drop-shadow(0 0 .4px #b7bfcc) }
-.streets .river { stroke: #82cffa; stroke-width: 38 }
-.streets .park { fill: #b4e59b }
-.streets .rail { stroke: #a9b0bb; stroke-width: 2.5; stroke-dasharray: 5 4 }
-.themed .streets, html:not(.stock) .streets { background: var(--background) }
-.themed .streets .road, .themed .streets .lane, html:not(.stock) .streets .road, html:not(.stock) .streets .lane { stroke: var(--line); filter: none }
-.themed .streets .river, html:not(.stock) .streets .river { stroke: var(--bubble) }
-.themed .streets .park, html:not(.stock) .streets .park { fill: var(--other) }
-.pin { position: absolute; display: flex; align-items: center; transform: translate(-22px, -38px); min-height: 44px; font-size: 12px; font-weight: 600; white-space: nowrap }
-.pin .icon { width: 34px; height: 34px; margin: 0 0 0 5px; fill: var(--red); stroke: #fff; stroke-width: 1.2; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)) }
-.themed .pin .icon, html:not(.stock) .pin .icon { fill: var(--accent); stroke: var(--accent-text) }
-.pin span { text-shadow: 0 0 3px var(--background), 0 0 3px var(--background), 0 0 3px var(--background), 0 0 3px var(--background) }
-.stock .map-app .pin span { color: #111 }
-.pin.left { flex-direction: row-reverse; transform: translate(calc(-100% + 22px), -38px) }
-.pin.left .icon { margin: 0 5px 0 0 }
-.pin.picked { z-index: 1 }
-.pin.picked .icon { transform: scale(1.35); transform-origin: 50% 90%; transition: transform .45s var(--spring) }
-.place { position: relative; z-index: 2; min-height: 44cqh; margin: -34px 8px 8px; padding: 22px 16px 34px; border-radius: 38px 38px 50px 50px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); box-shadow: 0 4px 30px rgb(0 0 0 / .16), inset 0 0 0 .6px rgb(255 255 255 / .7); line-height: 1.45 }
-.grabber { position: absolute; left: 50%; top: 6px; width: 54px; height: 5px; margin-left: -27px; border-radius: 3px; background: color-mix(in srgb, var(--text) 32%, transparent) }
-.map-search { display: flex; align-items: center; gap: 9px; height: 42px; margin-bottom: 16px; padding: 0 12px; border-radius: 21px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted) }
-.map-search .icon { width: 21px; height: 21px; color: var(--text) }
-.place h2 { padding: 0 5px; font-size: 20px; font-weight: 700; line-height: 1.3 }
-.place > p, .place > .act { margin-left: 5px; margin-right: 5px }
-.place-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px }
-.place-head h2 { font-size: 24px }
-.places { margin-top: 6px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 70%, transparent); overflow: hidden }
-.places button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 14px }
-.places button:active { background: var(--press) }
-.places li + li { box-shadow: inset 0 1px 0 var(--hair) }
-.place-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff }
-.themed .place-dot, html:not(.stock) .place-dot { background: var(--accent); color: var(--accent-text) }
-.place-dot .icon { width: 20px; height: 20px }
-
-/* ── 사진 피드 ── */
-.avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; overflow: hidden; color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0 }
-.avatar img { width: 100%; height: 100%; object-fit: cover }
-.stage:has(.bottomed) { background: var(--background) }
-.flat-tabs { position: sticky; z-index: 3; bottom: 0; display: flex; justify-content: space-around; margin-top: auto; padding: 5px 6px 30px; border-top: 1px solid var(--line); background: var(--background) }
-.flat-tabs > * { display: grid; place-items: center; width: 60px; height: 44px }
-.flat-tabs .icon { width: 27px; height: 27px }
-.flat-tabs .avatar { width: 27px; height: 27px; font-size: 12px }
-.flat-tabs [aria-current] .avatar { box-shadow: 0 0 0 1.5px var(--background), 0 0 0 3px var(--text) }
-.ig { font-size: 14px; letter-spacing: -.01em; line-height: 18px }
-.ig-top { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 48px; padding: 0 4px; background: var(--background); text-align: center }
-.ig-top > .icon { justify-self: center; width: 27px; height: 27px }
-.ig-top h1 { font-size: 17px }
-.ig-top .script { font: italic 600 27px/1 'Snell Roundhand', 'Savoye LET', 'Brush Script MT', cursive; letter-spacing: 0 }
-.ig-top .script:lang(ko) { font: 800 22px/1.1 var(--font-ui); letter-spacing: -.05em }
-.ig-stories { display: flex; gap: 14px; flex: none; padding: 6px 12px 10px; overflow-x: auto; scrollbar-width: none }
-.ig-stories li, .ig-stories button { display: grid; justify-items: center; gap: 6px; flex: none; font-size: 12px }
-.ig-stories .avatar { width: 78px; height: 78px; margin: 4px; font-size: 28px }
-.ringed { background-clip: padding-box; box-shadow: 0 0 0 3px var(--background), 0 0 0 5px #e1306c; outline: 0 }
-.ig-stories .ringed { box-shadow: 0 0 0 3px var(--background), 0 0 0 5.4px #ee3a6a, 0 -1px 0 5.4px #c22fb0, 0 1px 0 5.4px #ff9a3c }
-.ig-stories .seen { box-shadow: 0 0 0 3px var(--background), 0 0 0 4px var(--line) }
-.ig-post { padding-bottom: 14px }
-.ig-post > header { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px }
-.ig-post header .avatar { box-shadow: 0 0 0 2px var(--background), 0 0 0 3.600px #e6356f }
-.ig-post header small { display: block; font-size: 11.500px; line-height: 14px }
-.ig-post header b { display: block }
-.ig-post header .icon { width: 20px }
-.ig-shot { display: block; width: 100% }
-.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
-.slides figure { position: relative; flex: 0 0 100%; scroll-snap-align: center }
-.slides img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover }
-.slide-count { position: absolute; right: 12px; top: 12px; padding: 4px 9px; border-radius: 13px; background: rgb(0 0 0 / .6); color: #fff; font-size: 12px; font-style: normal }
-.ig-acts { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px }
-.ig-acts .icon { width: 26px; height: 26px }
-.ig-acts b { margin-right: 8px }
-.ig-words { display: grid; justify-items: start; gap: 5px; padding: 0 14px }
-.ig-words .soft { min-height: 24px }
-.ig-short button { display: inline }
-.ig-date { color: var(--muted); font-size: 12px }
-.ig-comments { display: grid; gap: 16px; width: 100%; padding: 14px 0 6px }
-.ig-comments li { display: flex; gap: 12px }
-.ig-comments p { flex: 1 }
-.ig-comments .icon { width: 15px; height: 15px; align-self: center; color: var(--muted) }
-.ig-locked { display: grid; place-items: center; align-content: center; gap: 6px; width: 100%; aspect-ratio: 1; background: var(--other); text-align: center }
-.ig-me { display: flex; align-items: center; gap: 28px; padding: 8px 16px }
-.ig-me .avatar { width: 86px; height: 86px; font-size: 32px }
-.ig-me dl { display: flex; flex: 1; justify-content: space-between; padding-right: 14px }
-.ig-me dl div { display: grid }
-.ig-me dd { font-size: 17px; font-weight: 600 }
-.ig-about { padding: 4px 16px 14px }
-.ig-tab { display: flex; justify-content: space-around; padding: 10px 0; border-bottom: 1px solid var(--line) }
-.ig-tab .icon:not(:first-child) { opacity: .4 }
-.tiles.tall img, .tile-lock { width: 100%; aspect-ratio: 3 / 4 }
-.tile-lock { display: grid; place-items: center; background: var(--other) }
-.ig-story { position: relative; padding: 14px 10px 40px; background: #111; color: #fff; font-size: 14px }
-.stage:has(.ig-story) { margin-top: calc(-1 * var(--status)) }
-.body:has(.ig-story) .status { color: #fff }
-.ig-story > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.ig-story::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(0 0 0 / .45), transparent) }
-.ig-story > :not(img) { position: relative; z-index: 1 }
-.story-bar { flex: none; height: 2.500px; margin: calc(var(--status) - 4px) 0 10px; border-radius: 2px; background: linear-gradient(#fff 0 0) 0 / 100% no-repeat rgb(255 255 255 / .4); animation: story 6s linear }
-.ig-story header { display: flex; align-items: center; gap: 10px }
-.ig-story header span:not(.avatar) { opacity: .8 }
-.story-words { margin: auto auto 40px; max-width: 86% }
-.story-words p { width: fit-content; margin: 2px auto; padding: 5px 12px; border-radius: 8px; background: rgb(255 255 255 / .94); color: #111; font-size: 19px; font-weight: 600; line-height: 1.3; text-align: center }
-
-/* ── 짧은 글 ── */
-.twitter { font-size: 15px; letter-spacing: -.01em; line-height: 20px }
-.tw-top { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; min-height: 48px; background: var(--background); text-align: center }
-.tw-top h1 { font-size: 17px }
-.tw-top button { display: grid; place-items: center; min-height: 44px }
-.tw-logo { font: 800 27px/1 var(--font-ui) !important }
-.tw-tabs { display: flex; justify-content: space-around; padding: 10px 0 0; border-bottom: 1px solid var(--line); color: var(--muted) }
-.tw-tabs > * { padding-bottom: 11px }
-.tw-tabs b { color: var(--text); box-shadow: inset 0 -4px 0 -.500px #1d9bf0 }
-.tw > * { display: flex; gap: 9px; width: 100%; padding: 11px 14px 9px; border-bottom: 1px solid var(--line) }
-.tw > button:active { background: var(--press) }
-.tw .avatar, .tw-whole .avatar { width: 40px; height: 40px; font-size: 17px }
-.tw-main { flex: 1; min-width: 0 }
-.tw-name { display: flex; align-items: center; gap: 4px }
-.tw-name .soft { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.tw-name .icon { width: 17px; color: var(--muted) }
-.tw-text { display: block }
-.tw-text .icon { width: 15px; height: 15px }
-.tw-shot { display: block; margin-top: 10px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line) }
-.tw-shot img { width: 100%; max-height: 380px; object-fit: cover }
-.tw-acts { display: flex; justify-content: space-between; margin-top: 9px; color: var(--muted); font-size: 13px }
-.tw-acts > span { display: flex; align-items: center; gap: 3px; min-width: 44px }
-.tw-acts .icon { width: 18px; height: 18px; stroke-width: 1.7 }
-.tw-acts.wide { margin: 0; padding: 12px 18px; border: solid var(--line); border-width: 1px 0 }
-.tw-acts.wide .icon { width: 22px; height: 22px }
-.tw-whole { padding: 8px 14px 0 }
-.tw-whole > header { display: flex; align-items: center; gap: 10px }
-.tw-whole header span > * { display: block }
-.tw-body { padding: 12px 0 4px; font-size: 17px; line-height: 24px }
-.tw-when, .tw-count { padding: 12px 0; white-space: pre-wrap }
-.tw-when b, .tw-count b, .tw-me b { color: var(--text) }
-.tw-count { border-top: 1px solid var(--line) }
-.tw-whole .tw-acts { margin: 0 -14px }
-.tw-new { position: sticky; z-index: 3; bottom: 96px; display: grid; place-items: center; align-self: flex-end; width: 56px; height: 56px; margin: 12px 16px; border-radius: 50%; background: #1d9bf0; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / .25) }
-.tw-new .icon { width: 28px; height: 28px }
-.tw-cover { height: 110px; padding: 6px; background: linear-gradient(120deg, #7891a5, #b9c8d2) }
-.tw-cover .bare { border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff }
-.tw-me { display: grid; gap: 4px; padding: 0 14px 12px }
-.tw-me .avatar { width: 80px; height: 80px; margin-top: -34px; border: 4px solid var(--background); font-size: 30px }
-.tw-me h1 { font-size: 22px; font-weight: 800; line-height: 1.2 }
-.tw-me .soft { white-space: pre-wrap }
-
-/* ── 챗봇 ── */
-.gpt { padding-bottom: 0 }
-.gpt .app-head { padding-top: 10px }
-.gpt-list { padding: 4px 8px }
-.gpt-list button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 14px }
-.gpt-list button:active { background: var(--press) }
-.gpt-list small { color: var(--muted) }
-.gpt-name { max-width: 56cqw; padding: 0 18px; border-radius: 22px; overflow: hidden; font-size: 16px; line-height: 44px; text-overflow: ellipsis; white-space: nowrap }
-.turns { display: grid; gap: 22px; padding: 14px 16px 20px }
-.turn { line-height: 1.5 }
-.turn.me { justify-self: end; max-width: 78%; padding: 9px 16px; border-radius: 22px; background: color-mix(in srgb, var(--text) 5%, var(--background)) }
-.turn-acts { display: flex; gap: 14px; margin-top: 10px; color: var(--muted) }
-.turn-acts .icon { width: 18px; height: 18px }
-.ask { position: sticky; z-index: 3; bottom: 34px; display: flex; align-items: center; gap: 12px; margin: auto 14px 0; padding: 0 8px 0 14px; height: 52px; flex: none; border-radius: 26px; background: var(--surface); box-shadow: var(--lift), inset 0 0 0 1px var(--line); color: var(--muted) }
-.ask .icon { color: var(--text) }
-.ask i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text) }
-.ask i .icon { color: var(--background); width: 20px; height: 20px }
-.gpt-note { padding: 7px 0 13px; color: var(--muted); font-size: 11.500px; text-align: center }
-
-/* ── 브라우저 ── */
-.web-title { padding: 20px 16px 10px; font-size: 22px; font-weight: 700 }
-.favs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 6px }
-.favs button { display: grid; justify-items: center; gap: 8px; width: 100%; font-size: 12px; font-weight: 500 }
-.favs .avatar { width: 72px; height: 72px; border-radius: 20px; font-size: 32px }
-.web h3 { padding: 2px 20px 8px; color: var(--muted); font-size: 15px }
-.visit { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 60px; padding: 8px 18px }
-.visit .icon { width: 21px; height: 21px; color: var(--muted) }
-.visit b { display: block; font-weight: 500 }
-.visit small { color: var(--muted) }
-.site { display: flex; flex: 1 !important; align-items: center; gap: 8px; min-width: 0; height: 48px; padding: 0 15px; border-radius: 24px; font-size: 15px; text-align: center; color: var(--muted) }
-.site .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.site .icon { width: 19px; height: 19px; color: var(--text) }
-.web .tools { padding-left: 26px; padding-right: 26px; gap: 8px }
-.web button:disabled .icon { opacity: .28 }
-.page { background: var(--surface) }
-.page article { padding: 14px 20px 30px; line-height: 1.55 }
-.page article h1 { margin-bottom: 12px; font-size: 26px; font-weight: 700; line-height: 1.28 }
-.page .query { display: flex; align-items: center; gap: 10px; margin: 12px 16px 4px; padding: 0 16px; min-height: 48px; border-radius: 24px; box-shadow: 0 1px 7px rgb(0 0 0 / .18) }
-.page .query .icon { width: 19px; height: 19px; color: var(--muted) }
-.results p + p { margin-top: 12px }
-
-/* ── 배너, 통화, 시간 넘기기 ── */
+/* ── 배너와 시간 넘기기 ── */
 .banner { position: absolute; z-index: 6; top: 59px; left: 9px; right: 9px; display: flex; align-items: center; gap: 12px; min-height: 65px; padding: 12px 16px 12px 14px; border-radius: 27px; background: rgb(250 250 252 / .78); -webkit-backdrop-filter: blur(18px) saturate(1.9); backdrop-filter: blur(18px) saturate(1.9); box-shadow: 0 8px 34px rgb(0 0 0 / .16), inset 0 0 0 .7px rgb(255 255 255 / .8); color: #000; font-size: 15px; line-height: 18px; animation: drop .62s linear }
 .banner.themed { background: color-mix(in srgb, var(--surface) 94%, transparent); color: var(--text) }
 .banner .app-icon { width: 38px; height: 38px }
 .banner-text { flex: 1; min-width: 0 }
 .banner-text > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .banner > .dim { align-self: flex-start; font-size: 13px }
-
-.call { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; padding: 84px 24px 60px; background: radial-gradient(120% 70% at 50% 0, #7d8bab, #4b5470 45%, #23273a); color: #fff; animation: fade .25s }
-.call.themed { background: var(--night); color: var(--day) }
-.call-state { order: 1; margin-top: 3px; font-size: 18px; text-align: center; opacity: .8; font-variant-numeric: tabular-nums }
-.call h1 { font-size: 36px; font-weight: 700; line-height: 1.2; text-align: center }
-.voices { order: 2; flex: 1; min-height: 0; overflow-y: auto; margin: 24px 0 }
-.voices p { margin-bottom: 12px; font-size: 21px; font-weight: 600; line-height: 1.4; opacity: .5 }
-.voices .latest { opacity: 1 }
-.voices .mine { text-align: right }
-.call > .options { order: 3 }
-.call-buttons { order: 4; display: flex; justify-content: space-around; margin-top: 22px }
-.call-buttons button { display: grid; justify-items: center; gap: 8px; min-width: 90px; font-size: 15px }
-.call-buttons i { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; color: #fff; box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .3), inset 0 1px 1px rgb(255 255 255 / .4) }
-.call-buttons .red i { background: var(--red) }
-.call-buttons .green i { background: var(--green) }
-.call.ringing .green i { animation: ring 1.4s infinite }
-.call-buttons .icon { width: 38px; height: 38px; fill: currentColor; stroke: none }
-.call-buttons button:active i { filter: brightness(.7) }
 
 .passage { position: absolute; z-index: 9; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 90px; background: #000; color: #fff; text-align: center; animation: fade .3s }
 .passage .dim { order: -1; color: inherit; font-size: 22px; font-weight: 600; opacity: .8 }
@@ -741,36 +181,23 @@ figure img { width: 100% }
 .gallery .dim { font-size: 14px }
 .card { width: 100%; margin: 6px 0 10px; border-radius: 26px; -webkit-touch-callout: default }
 
-/* ── 움직임. 화면 전환은 motion.js에 있다 ── */
-html { --spring: cubic-bezier(.3, 1.35, .5, 1); --spring-flat: cubic-bezier(.2, .85, .25, 1) }
-@supports (animation-timing-function: linear(0, 1)) {
-  /* 반응 .35초 감쇠 .8, 반응 .4초 감쇠 1인 스프링을 스무 점으로 옮긴 것 */
-  html { --spring: linear(0, .088, .27, .472, .654, .798, .9, .965, 1.001, 1.017, 1.02, 1.018, 1.013, 1.009, 1.005, 1.002, 1.001, 1, 1); --spring-flat: linear(0, .063, .19, .334, .468, .584, .681, .759, .821, .868, .903, .929, .949, .963, .974, .981, .987, .991, 1) }
-}
+/* ── 움직임 ── */
 .ghost { pointer-events: none }
 .ghost * { animation: none !important }
 @keyframes sheet { from { transform: translateY(100%) } }
 @keyframes arrive { from { opacity: 0; transform: translateY(30px) scale(.9) } }
-@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.7) } }
-@keyframes send { from { opacity: .4; transform: translateY(46px) scale(1.04) } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
 /* 위에서 작고 흐릿하게 내려오며 넓어진다. 녹화에서 잰 자리 */
 @keyframes drop { 0% { opacity: 0; filter: blur(14px); transform: translateY(-88px) scale(.62) } 18% { opacity: .8; filter: blur(8px); transform: translateY(-54px) scale(.74) } 36% { opacity: 1; filter: blur(2px); transform: translateY(-19px) scale(.89) } 54% { filter: none; transform: translateY(-4px) scale(.975) } 72% { transform: translateY(1px) scale(1.004) } 100% { transform: none } }
-@keyframes fade { from { opacity: 0 } }
-@keyframes gone { to { opacity: 0 } }
 @keyframes nudge { 50% { transform: translateY(-5px) } }
-@keyframes typing { 30% { opacity: .75 } 60% { opacity: .3 } }
 @keyframes shake { 20%, 60% { transform: translateX(-14px) } 40%, 80% { transform: translateX(14px) } }
-@keyframes ring { 0%, 40%, 100% { transform: none } 10%, 30% { transform: rotate(-9deg) } 20% { transform: rotate(9deg) } }
-@keyframes story { from { background-size: 0 } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important }
-  .one.fading { display: none }
 }
-@media (prefers-reduced-transparency: reduce) { .glass, .place, .reply input { background: var(--surface) } .notice, .pad, .caption { background: #26282d } }
+@media (prefers-reduced-transparency: reduce) { .notice, .pad, .caption { background: #26282d } }
 
 /* ── 진짜 폰에서는 위의 상태 막대가 이미 있어서 우리 것은 낮게 둔다 ── */
-@media (max-width: 699px) { .phone { --status: 44px } .status { padding-top: 0 } .banner { top: 48px } }
+@media (max-width: 699px) { .status { padding-top: 0 } .banner { top: 48px } }
 
 /* ── 넓은 화면: 책상 위의 폰과 그 옆의 글 ── */
 @media (min-width: 700px) and (min-height: 560px) {

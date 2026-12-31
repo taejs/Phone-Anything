@@ -68,60 +68,19 @@ export const icon = (name, props = {}) => h('svg', { viewBox: '0 0 24 24', 'aria
 
 // ── 홈 화면의 앱 아이콘 ──
 
-const p = (d, props = {}) => h('path', { d, ...props })
-const rays = (n, draw) => Array.from({ length: n }, (_, i) => draw((360 / n) * i))
+export const p = (d, props = {}) => h('path', { d, ...props })
+export const rays = (n, draw) => Array.from({ length: n }, (_, i) => draw((360 / n) * i))
 /** 위에서 아래로 바뀌는 색. 값이 같으면 이름도 같아서 여러 번 그려도 된다. */
-const fade = (from, to, y1 = 0, y2 = 60) => {
+export const fade = (from, to, y1 = 0, y2 = 60) => {
   const id = `f${from}${to}${y1}${y2}`.replace(/[^a-z0-9]/gi, '')
   return [h('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1, y2 }, h('stop', { offset: 0, 'stop-color': from }), h('stop', { offset: 1, 'stop-color': to })), `url(#${id})`]
 }
-const ground = (from, to) => { const [def, fill] = fade(from, to); return [def, h('rect', { width: 60, height: 60, fill })] }
-const PETALS = ['#ff8a00', '#ffc700', '#7ac40a', '#1fa866', '#3f8df0', '#a077dd', '#f45ac0', '#ff5c62']
-
-const ART = {
-  messages: () => {
-    const [def, fill] = fade('#ffffff', '#a9e8b0', 12, 48)
-    return [ground('#58f46f', '#22bd3b'), def, p('M30 11C42.200 11 52 18.900 52 29.200S42.200 47.300 30 47.300c-4.400 0-8.500-1-12-2.700-1.500 1.500-3.800 2.700-6.700 2.700-.6 0-.8-.6-.4-1 1.700-1.700 2.400-4 1.900-6.300C9.800 37 8 33.300 8 29.200 8 18.900 17.800 11 30 11z', { fill, stroke: '#fff', 'stroke-opacity': 0.75, 'stroke-width': 0.6 })]
-  },
-  phone: () => {
-    const [def, fill] = fade('#ffffff', '#b2ebb9', 11, 49)
-    return [ground('#58f46f', '#22bd3b'), def, p('M14.600 11.700c1.700-1 3.400-.8 4.400.8l4.100 6.700c.8 1.300.7 2.500 0 3.900l-1.700 3.200c-.5 1-.4 1.900.2 2.800 2.600 3.800 6 7.200 9.800 9.700 1.100.7 2 .7 3.200.1l3-1.700c1.300-.7 2.500-.7 3.700.1l6.600 4.200c1.500 1 1.900 2.600.9 4.300-1.500 2.400-4 3.600-6.700 3.400C29.300 48.300 12 32 11 17.700c-.200-2.600 1.200-4.700 3.600-6z', { fill, stroke: '#fff', 'stroke-opacity': 0.7, 'stroke-width': 0.6 })]
-  },
-  calendar: ({ day = 1, week = '' }) => [ground('#ffffff', '#ececed'), h('text', { class: 'icon-week', x: 30, y: 17.500 }, week), h('text', { class: 'icon-day', x: 30, y: 49.500 }, day)],
-  photos: () => [ground('#ffffff', '#ececed'), h('g', { style: 'isolation:isolate' }, PETALS.map((fill, i) => h('rect', { x: 23.200, y: 6, width: 13.600, height: 20.800, rx: 6.800, fill, 'fill-opacity': 0.9, style: 'mix-blend-mode:multiply', transform: `rotate(${i * 45} 30 30)` })))],
-  notes: () => [ground('#ffffff', '#e9e9ea'), p('M0 0h60v15H0z', { fill: '#ffd532' }), h('g', { fill: '#b6ae98' }, Array.from({ length: 15 }, (_, i) => h('circle', { cx: 3.700 + i * 3.757, cy: 17, r: 0.75 }))), p('M8 30h44 M8 45h44', { stroke: '#bdbdbf', 'stroke-width': 1.200, 'stroke-linecap': 'round' })],
-  map: () => {
-    const [def, road] = fade('#ffffff', '#ebebec')
-    return [def, h('rect', { width: 60, height: 60, fill: road }),
-      p('M0 6.500V0h13.500v11.500c0 1.300-1 1.900-2 1.300z', { fill: '#3fd858' }), p('M31.500 0H60v45.200L31.500 27z', { fill: '#3fd858' }),
-      h('g', { fill: 'none', stroke: '#fff' }, p('M60 20.500C49 20.500 39.500 12 39.500 0', { 'stroke-width': 6, 'stroke-opacity': 0.45 }), p('M60 20.500C49 20.500 39.500 12 39.500 0', { 'stroke-width': 2, 'stroke-opacity': 0.5 })),
-      p('M16.200 0h12.600v30H16.200z', { fill: '#0f86ff' }), p('M0 23.500L13.500 32v28H0z', { fill: '#ff86cd' }), p('M31.500 60V45l21 15z', { fill: '#ffcd1c' }),
-      h('circle', { cx: 22.500, cy: 36.700, r: 17.100, fill: '#fff' }), h('circle', { cx: 22.500, cy: 36.700, r: 13.600, fill: '#1689ff' }),
-      p('M21.300 27.400c.4-1.100 2-1.100 2.400 0l6 15.200c.4 1.200-.8 2-1.700 1.300L22.500 39l-5.500 4.900c-.9.700-2.100-.1-1.700-1.300z', { fill: '#eef6ff' })]
-  },
-  settings: () => {
-    const [def, metal] = fade('#ffffff', '#bfbfc3', 6, 54)
-    const [def2, inner] = fade('#c9c9ce', '#9c9ca1', 14, 46)
-    return [ground('#a9a8ae', '#5f5e64'), def, def2,
-      h('g', { fill: inner }, rays(24, (turn) => h('rect', { x: 29, y: 14.300, width: 2, height: 4, rx: 0.9, transform: `rotate(${turn} 30 30)` }))),
-      h('circle', { cx: 30, cy: 30, r: 12.400, fill: 'none', stroke: inner, 'stroke-width': 3.200 }),
-      h('g', { fill: metal }, rays(38, (turn) => h('rect', { x: 29.050, y: 5.900, width: 1.900, height: 5, rx: 0.9, transform: `rotate(${turn} 30 30)` }))),
-      h('circle', { cx: 30, cy: 30, r: 19.500, fill: 'none', stroke: metal, 'stroke-width': 3.400 }),
-      h('g', { stroke: metal, 'stroke-width': 3.300 }, rays(3, (turn) => p('M31.500 30H48.500', { transform: `rotate(${turn} 30 30)` }))),
-      h('circle', { cx: 30, cy: 30, r: 2.700, fill: '#7c7b81', stroke: metal, 'stroke-width': 1.700 })]
-  },
-  insta: () => [
-    h('linearGradient', { id: 'ig-a', gradientUnits: 'userSpaceOnUse', x1: 8, y1: 62, x2: 50, y2: 0 }, h('stop', { offset: 0, 'stop-color': '#ffd45a' }), h('stop', { offset: 0.28, 'stop-color': '#ff7a2f' }), h('stop', { offset: 0.55, 'stop-color': '#f0305f' }), h('stop', { offset: 0.8, 'stop-color': '#b92fc4' }), h('stop', { offset: 1, 'stop-color': '#6a45f0' })),
-    h('rect', { width: 60, height: 60, fill: 'url(#ig-a)' }),
-    h('g', { fill: 'none', stroke: '#fff', 'stroke-width': 3.600 }, h('rect', { x: 13, y: 13, width: 34, height: 34, rx: 10.500 }), h('circle', { cx: 28.500, cy: 31.500, r: 7.800 })), p('M37.500 16.500h6v6', { fill: 'none', stroke: '#fff', 'stroke-width': 3.200, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })],
-  tweets: () => [h('rect', { width: 60, height: 60, fill: '#000' }), p('M12.500 13.500h9.600L34 30.200V46.500h-8.600V32z M17.600 16.200l10.400 14.900v13h3.500V31L20.900 16.200z', { fill: '#fff', 'fill-rule': 'evenodd' }), p('M42.300 13.500h4.700L35.200 28.800 32.900 25.500z', { fill: '#fff' })],
-  ai: () => [h('rect', { width: 60, height: 60, fill: '#fff' }), h('g', { fill: 'none', stroke: '#0d0d0d', 'stroke-width': 3, 'stroke-linejoin': 'round' }, rays(5, (turn) => p('M30 30c-6.500-3.500-8.500-9-5.500-13.700 2.400-3.800 8.600-3.800 11 0C38.500 21 36.500 26.500 30 30z', { transform: `rotate(${turn} 30 30)` }))), h('circle', { cx: 30, cy: 30, r: 3, fill: '#0d0d0d' })],
-  browser: () => {
-    const [def, sea] = fade('#1fb6ff', '#1467ee', 6, 54)
-    return [ground('#ffffff', '#ececed'), def, h('circle', { cx: 30, cy: 30, r: 24, fill: sea }),
-      h('g', { stroke: '#fff', 'stroke-opacity': 0.85, 'stroke-width': 0.8 }, rays(36, (turn) => p(`M30 8V${turn % 30 ? 10.500 : 12.500}`, { transform: `rotate(${turn} 30 30)` }))),
-      p('M46.500 13.500L33 33 27 27z', { fill: '#ff4038' }), p('M13.500 46.500L27 27l6 6z', { fill: '#f6f8fb' })]
-  },
+export const ground = (from, to) => {
+  const [def, fill] = fade(from, to)
+  return [def, h('rect', { width: 60, height: 60, fill })]
 }
-/** @param {string} id @param {{day?: number, week?: string}} [today] */
-export const appIcon = (id, today = {}) => h('svg', { viewBox: '0 0 60 60', class: 'art', 'aria-hidden': 'true', focusable: 'false' }, h('g', { class: 'drawn', fill: 'none' }, ART[id](today)), PATHS[id] && h('path', { class: 'plain', d: PATHS[id], transform: 'translate(13.200 13.200) scale(1.400)' }))
+
+/** @param {any} drawn @param {string} [glyph] 24칸 아이콘 이름이나 경로 */
+export const appIcon = (drawn, glyph) => h('svg', { viewBox: '0 0 60 60', class: 'art', 'aria-hidden': 'true', focusable: 'false' },
+  h('g', { class: 'drawn', fill: 'none' }, drawn),
+  glyph && h('path', { class: 'plain', d: PATHS[glyph] ?? glyph, transform: 'translate(13.200 13.200) scale(1.400)' }))

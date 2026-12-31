@@ -1,0 +1,18 @@
+/* ── 챗봇 ── */
+.gpt { padding-bottom: 0 }
+.gpt .app-head { padding-top: 10px }
+.gpt-list { padding: 4px 8px }
+.gpt-list button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 14px }
+.gpt-list button:active { background: var(--press) }
+.gpt-list small { color: var(--muted) }
+.gpt-name { max-width: 56cqw; padding: 0 18px; border-radius: 22px; overflow: hidden; font-size: 16px; line-height: 44px; text-overflow: ellipsis; white-space: nowrap }
+.turns { display: grid; gap: 22px; padding: 14px 16px 20px }
+.turn { line-height: 1.5 }
+.turn.me { justify-self: end; max-width: 78%; padding: 9px 16px; border-radius: 22px; background: color-mix(in srgb, var(--text) 5%, var(--background)) }
+.turn-acts { display: flex; gap: 14px; margin-top: 10px; color: var(--muted) }
+.turn-acts .icon { width: 18px; height: 18px }
+.ask { position: sticky; z-index: 3; bottom: 34px; display: flex; align-items: center; gap: 12px; margin: auto 14px 0; padding: 0 8px 0 14px; height: 52px; flex: none; border-radius: 26px; background: var(--surface); box-shadow: var(--lift), inset 0 0 0 1px var(--line); color: var(--muted) }
+.ask .icon { color: var(--text) }
+.ask i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text) }
+.ask i .icon { color: var(--background); width: 20px; height: 20px }
+.gpt-note { padding: 7px 0 13px; color: var(--muted); font-size: 11.500px; text-align: center }

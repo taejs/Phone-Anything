@@ -27,6 +27,12 @@ npm run dev
 - If you change what players see, attach a screenshot at 360 px wide.
 - Do not add real brands, real people, or login and payment screens to the examples.
 
-These parts are fixed for version 1: six apps, no dependencies, no server, and no language model running in the player. Open an issue before you write a pull request that changes one of them.
+The player has ten app screens. The story format currently accepts six. Open an issue before changing the story format or adding dependencies, a server, or a language model to the player.
+
+## Player guides
+
+- [Architecture](docs/ARCHITECTURE.en.md) · [구조](docs/ARCHITECTURE.md)
+- [Add an app](docs/ADD_APP.en.md) · [앱 추가하기](docs/ADD_APP.md)
+- [Reuse the pieces](docs/REUSE.en.md) · [다른 프로젝트에서 쓰기](docs/REUSE.md)
 
 The film and the pictures in the README come from scripts. See [promo/README.md](promo/README.md).

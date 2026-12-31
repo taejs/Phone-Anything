@@ -1,0 +1,21 @@
+/* ── 사진 ── */
+.shelf { display: flex; align-items: center; gap: 4px; padding: 14px 24px 9px; font-size: 22px; font-weight: 700 }
+.shelf .icon { width: 17px; height: 17px; color: var(--muted); stroke-width: 3 }
+.albums ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 24px 8px }
+.cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: linear-gradient(#cfcfd6, #8f8f96); color: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / .12) }
+.cover:active { transform: scale(.97) }
+.cover img { width: 100%; height: 100%; object-fit: cover }
+.cover .icon { width: 38px; height: 38px }
+.cover-name { position: absolute; inset: auto 0 0; padding: 34px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .52)) }
+.cover-name > * { display: block; font-weight: 500; line-height: 1.25 }
+.photo-name { display: grid; align-content: center; min-width: 120px; height: 44px; padding: 0 22px; border-radius: 22px; text-align: center }
+.photo-name h1 { font-size: 15px; line-height: 18px }
+.photo-name small { font-size: 11px; line-height: 13px }
+.frame { flex: 1; display: grid; place-items: center; min-height: 0 }
+.frame img { width: 100%; max-height: 54cqh; object-fit: contain }
+.viewer-text { min-height: 54px; padding: 12px 20px; text-align: center }
+.strip { display: flex; justify-content: safe center; gap: 2px; flex: none; margin-bottom: -14px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none }
+.strip button { display: block; width: 21px; height: 30px; overflow: hidden; border-radius: 3px; transition: width .3s var(--ease), margin .3s var(--ease) }
+.strip [aria-current] { width: 31px; margin: 0 10px }
+.strip img { width: 100%; height: 100%; object-fit: cover }
+.viewer .tools { padding: 26px 28px 28px }

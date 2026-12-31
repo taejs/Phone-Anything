@@ -1,0 +1,41 @@
+/* ── 홈 ── */
+.home { padding: 26px 0 17px; color: #fff }
+.widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 0 27px }
+.widgets figure { display: grid; justify-items: center; gap: 6px }
+.widget { width: 100%; aspect-ratio: 1; padding: 16px; border-radius: 28px; background: #fff; color: #000; overflow: hidden; box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .5) }
+.day-widget { padding: 15px 12px }
+.day-widget b { display: block; margin-left: 5px; color: var(--red); font-size: 12px }
+.day-widget div { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 3px }
+.day-widget i { display: grid; place-items: center; aspect-ratio: 1; font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.day-widget i:nth-child(-n + 7), .day-widget i:nth-child(7n), .day-widget i:nth-child(7n + 1) { color: #85858b }
+.day-widget .now { border-radius: 50%; background: var(--red); color: #fff !important }
+.clock-widget { padding: 9px; background: #1c1c1e }
+.clock-widget circle { fill: #fff }
+.clock-widget text { fill: #1c1c1e; font-size: 9.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; letter-spacing: 0 }
+.clock-widget .hands { stroke: #1c1c1e; stroke-width: 3; stroke-linecap: round }
+.clock-widget .hub { fill: #ff9500 }
+.clock-widget.night circle:first-child { fill: #000 }
+.clock-widget.night text { fill: #fff }
+.clock-widget.night .hands { stroke: #fff }
+.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 0; padding: 18px calc(50% - 185px) }
+.home li button { display: grid; justify-items: center; gap: 6px; width: 100% }
+.home li button:active .app-icon { filter: brightness(.68) }
+.app-name { font-size: 12px; font-weight: 500; letter-spacing: -.01em; line-height: 16px; text-align: center; white-space: nowrap; text-shadow: 0 0 5px rgb(0 0 0 / .4), 0 1px 2px rgb(0 0 0 / .2) }
+.spotlight { display: flex; align-items: center; gap: 4px; align-self: center; margin-top: auto; margin-bottom: 20px; padding: 0 12px; height: 30px; border-radius: 15px; font-size: 13px }
+.spotlight .icon { width: 13px; height: 13px; stroke-width: 2.6 }
+.dock { display: flex; justify-content: space-around; margin: 0 17px; padding: 19.6px 7px; border-radius: 40px; background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: inset 0 0 0 .7px rgb(255 255 255 / .28), inset 0 1px 1px rgb(255 255 255 / .3) }
+.dock li { flex: 1; max-width: 92px }
+.dock .app-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@container (max-height: 700px) { .home { padding-top: 8px } .widgets { padding: 0 64px } .apps { gap: 8px 0; padding-top: 10px; padding-bottom: 8px } .spotlight { display: none } .dock { margin-top: auto; padding: 12px 7px; border-radius: 32px } }
+.app-tile { position: relative; display: block }
+.app-tile .badge { position: absolute; top: -8px; right: -9px }
+.app-icon { position: relative; display: block; width: 64px; height: 64px; flex: none; border-radius: 27%; overflow: hidden; background: #fff; color: #fff }
+.app-icon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .28), inset 0 .8px .8px rgb(255 255 255 / .45); pointer-events: none }
+.app-icon .art { display: block; width: 100%; height: 100% }
+.app-icon .plain { display: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+html:not(.stock) .app-icon:not(.icon-settings), .app-icon.themed { background: var(--accent); color: var(--accent-text) }
+html:not(.stock) .app-icon:not(.icon-settings) .drawn, .app-icon.themed .drawn { display: none }
+html:not(.stock) .app-icon:not(.icon-settings) .plain, .app-icon.themed .plain { display: block }
+/* 앱을 열고 닫을 때 창 위에 겹치는 아이콘. 창과 함께 커지고 작아진다 */
+.window-icon { position: absolute !important; z-index: 9; inset: 0 auto auto 0; width: 100% !important; height: auto !important; aspect-ratio: 1; visibility: visible !important; border-radius: 0 !important }
+.window-icon::after { display: none }

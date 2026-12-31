@@ -2,7 +2,7 @@
 
 export const WORDS = {
   ko: {
-    apps: { messages: '메시지', phone: '전화', calendar: '캘린더', photos: '사진', notes: '메모', map: '지도', insta: '아웃스타그램', tweets: 'Y', ai: '채찍피티', browser: '사바나' }, settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
+    settings: '설정', recents: '최근 통화', cancel: '취소', enterPasscode: '암호 입력',
     start: '폰 켜기', resume: '이어서 하기', restart: '처음부터', menu: '이야기 메뉴', close: '닫기', back: '뒤로', home: '홈',
     by: (name) => `글 ${name}`, battery: (n) => `배터리 ${n}%`,
     unlock: '잠금 풀기', code: '비밀번호', hint: (text) => `힌트: ${text}`, wrong: '맞지 않아요', erase: '지우기', ok: '확인', locked: '잠겨 있음',
@@ -31,7 +31,7 @@ export const WORDS = {
     history: '방문 기록', searchOrType: '웹사이트 검색 또는 입력', searched: '검색', favorites: '즐겨찾기', noPage: '이 페이지는 다시 불러올 수 없습니다.',
   },
   en: {
-    apps: { messages: 'Messages', phone: 'Phone', calendar: 'Calendar', photos: 'Photos', notes: 'Notes', map: 'Maps', insta: 'Outstagram', tweets: 'Y', ai: 'ChatGBT', browser: 'Savanna' }, settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
+    settings: 'Settings', recents: 'Recents', cancel: 'Cancel', enterPasscode: 'Enter Passcode',
     start: 'Turn on the phone', resume: 'Continue', restart: 'Start over', menu: 'Story menu', close: 'Close', back: 'Back', home: 'Home',
     by: (name) => `By ${name}`, battery: (n) => `Battery ${n}%`,
     unlock: 'Unlock', code: 'Code', hint: (text) => `Hint: ${text}`, wrong: 'That is not it', erase: 'Delete', ok: 'OK', locked: 'Locked',

@@ -1,0 +1,41 @@
+/* ── 짧은 글 ── */
+.twitter { font-size: 15px; letter-spacing: -.01em; line-height: 20px }
+.tw-top { position: sticky; z-index: 3; top: 0; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; min-height: 48px; background: var(--background); text-align: center }
+.tw-top h1 { font-size: 17px }
+.tw-top button { display: grid; place-items: center; min-height: 44px }
+.tw-logo { font: 800 27px/1 var(--font-ui) !important }
+.tw-tabs { display: flex; justify-content: space-around; padding: 10px 0 0; border-bottom: 1px solid var(--line); color: var(--muted) }
+.tw-tabs > * { padding-bottom: 11px }
+.tw-tabs b { color: var(--text); box-shadow: inset 0 -4px 0 -.500px #1d9bf0 }
+.tw > * { display: flex; gap: 9px; width: 100%; padding: 11px 14px 9px; border-bottom: 1px solid var(--line) }
+.tw > button:active { background: var(--press) }
+.tw .avatar, .tw-whole .avatar { width: 40px; height: 40px; font-size: 17px }
+.tw-main { flex: 1; min-width: 0 }
+.tw-name { display: flex; align-items: center; gap: 4px }
+.tw-name .soft { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tw-name .icon { width: 17px; color: var(--muted) }
+.tw-text { display: block }
+.tw-text .icon { width: 15px; height: 15px }
+.tw-shot { display: block; margin-top: 10px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line) }
+.tw-shot img { width: 100%; max-height: 380px; object-fit: cover }
+.tw-acts { display: flex; justify-content: space-between; margin-top: 9px; color: var(--muted); font-size: 13px }
+.tw-acts > span { display: flex; align-items: center; gap: 3px; min-width: 44px }
+.tw-acts .icon { width: 18px; height: 18px; stroke-width: 1.7 }
+.tw-acts.wide { margin: 0; padding: 12px 18px; border: solid var(--line); border-width: 1px 0 }
+.tw-acts.wide .icon { width: 22px; height: 22px }
+.tw-whole { padding: 8px 14px 0 }
+.tw-whole > header { display: flex; align-items: center; gap: 10px }
+.tw-whole header span > * { display: block }
+.tw-body { padding: 12px 0 4px; font-size: 17px; line-height: 24px }
+.tw-when, .tw-count { padding: 12px 0; white-space: pre-wrap }
+.tw-when b, .tw-count b, .tw-me b { color: var(--text) }
+.tw-count { border-top: 1px solid var(--line) }
+.tw-whole .tw-acts { margin: 0 -14px }
+.tw-new { position: sticky; z-index: 3; bottom: 96px; display: grid; place-items: center; align-self: flex-end; width: 56px; height: 56px; margin: 12px 16px; border-radius: 50%; background: #1d9bf0; color: #fff; box-shadow: 0 3px 12px rgb(0 0 0 / .25) }
+.tw-new .icon { width: 28px; height: 28px }
+.tw-cover { height: 110px; padding: 6px; background: linear-gradient(120deg, #7891a5, #b9c8d2) }
+.tw-cover .bare { border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff }
+.tw-me { display: grid; gap: 4px; padding: 0 14px 12px }
+.tw-me .avatar { width: 80px; height: 80px; margin-top: -34px; border: 4px solid var(--background); font-size: 30px }
+.tw-me h1 { font-size: 22px; font-weight: 800; line-height: 1.2 }
+.tw-me .soft { white-space: pre-wrap }

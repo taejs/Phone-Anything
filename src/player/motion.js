@@ -1,7 +1,7 @@
 // 화면이 바뀔 때의 움직임. iOS 26을 녹화해 프레임마다 잰 위치에 스프링을 맞춘 값이다.
 // 떠나는 화면은 복제본(유령)을 만들어 움직이고, 진짜 화면은 처음부터 누를 수 있다.
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** 0에서 1로 가는 스프링. response는 한 번 흔들리는 데 걸리는 초, damping이 1이면 넘치지 않는다. */
 export function spring(t, response, damping = 1) {
@@ -47,13 +47,13 @@ const behind = (p) => ({ filter: `blur(${mix(0, 18, p)}px) brightness(${mix(1, 0
 /**
  * 화면을 바꾸고, 바뀐 만큼 움직인다.
  * @param {HTMLElement} root
- * @param {{from: string | null, to: string | null, still: boolean, pulled?: number}} how from과 to는 null이면 홈
+ * @param {{from: string | null, to: string | null, still: boolean, pulled?: number, inline?: boolean}} how from과 to는 null이면 홈
  * @param {() => void} change 화면을 실제로 바꾸는 일
  */
-export function move(root, { from, to, still, pulled = 0 }, change) {
+export function move(root, { from, to, still, inline, pulled = 0 }, change) {
   const phone = /** @type {HTMLElement} */ (root.querySelector('.phone'))
   const body = /** @type {HTMLElement} */ (phone?.querySelector('.body'))
-  if (!body || still || calm.matches || from === to || !body.animate) return change()
+  if (!body || still || calm() || from === to || !body.animate) return change()
   phone.querySelectorAll('.ghost').forEach((el) => el.remove())
   const W = phone.clientWidth, H = phone.clientHeight
   const app = (path) => path?.split('/')[0]
@@ -98,7 +98,10 @@ export function move(root, { from, to, still, pulled = 0 }, change) {
     play(tile, 0.46, (t) => ({ opacity: Math.min(1, Math.max(0, (t - 0.12) / 0.11)) }))
     const s0 = 1 - pulled * 0.45
     const start = { w: W * s0, h: H * s0, x: (W * (1 - s0)) / 2, y: H * (1 - s0) * 0.35 }
-    const done = () => { ghost.remove(); target.style.visibility = '' }
+    const done = () => {
+      ghost.remove()
+      target.style.visibility = ''
+    }
     play(ghost, 0.46, (t) => {
       const wide = spring(t, 0.4), tall = spring(t, 0.34, 0.92)
       const w = mix(start.w, home.w, wide), h = Math.max(mix(start.h, home.h, tall), home.h * 0.98)
@@ -109,7 +112,7 @@ export function move(root, { from, to, still, pulled = 0 }, change) {
 
   // 같은 자리에서 내용만 바뀌는 앱과, 나란한 것끼리의 이동(옆 사진)은 밀지 않는다
   const level = (path) => path.split('/').length
-  if (app(from) === app(to) && (['calendar', 'map', 'phone'].includes(app(to)) || (level(from) === level(to) && !/\/~/.test(from + to)))) return change()
+  if (app(from) === app(to) && (inline || (level(from) === level(to) && !/\/~/.test(from + to)))) return change()
 
   // 앱 안에서는 새 화면이 오른쪽에서 밀고 들어오고, 뒤로 가면 반대로 나간다
   const deeper = to.split('/').length > from.split('/').length || (/\/~/.test(from) && !/\/~/.test(to) && to.includes('/'))
@@ -139,7 +142,7 @@ export function move(root, { from, to, still, pulled = 0 }, change) {
 export function lift(root, still, change) {
   const phone = root.querySelector('.phone')
   const body = phone.querySelector('.body')
-  if (still || calm.matches || !body.animate) return change()
+  if (still || calm() || !body.animate) return change()
   const ghost = copy(body)
   change()
   phone.append(ghost)
@@ -149,14 +152,17 @@ export function lift(root, still, change) {
   body.querySelectorAll('.home .app-tile, .home .widget').forEach((el) => {
     const { x, y, w, h } = spot(el, phone)
     const dx = (x + w / 2 - middle) * 0.35, dy = (y + h / 2 - phone.clientHeight / 2) * 0.22
-    play(el, 0.7, (t) => { const p = spring(t - 0.04, 0.46, 0.86); return { transform: `translate(${mix(dx, 0, p)}px, ${mix(dy, 0, p)}px) scale(${mix(1.35, 1, p)})`, opacity: Math.min(1, t / 0.18) } })
+    play(el, 0.7, (t) => {
+      const p = spring(t - 0.04, 0.46, 0.86)
+      return { transform: `translate(${mix(dx, 0, p)}px, ${mix(dy, 0, p)}px) scale(${mix(1.35, 1, p)})`, opacity: Math.min(1, t / 0.18) }
+    })
   })
 }
 
 /** 손가락을 따라 줄어드는 창. 0에서 1 */
 export function pull(root, amount) {
   const body = /** @type {HTMLElement | null} */ (root.querySelector('.body'))
-  if (!body || calm.matches) return
+  if (!body || calm()) return
   const s = 1 - amount * 0.45
   body.style.transformOrigin = '50% 35%'
   body.style.transform = amount ? `scale(${s})` : ''

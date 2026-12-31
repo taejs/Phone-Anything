@@ -1,0 +1,78 @@
+/* ── 메시지 ── */
+.pins { display: grid; grid-template-columns: repeat(3, 1fr); justify-content: center; gap: 14px 0; padding: 4px 12px 14px }
+.pins li:only-child { grid-column: 2 }
+.pins button { display: grid; justify-items: center; gap: 7px; width: 100% }
+.pins .face { width: 88px; height: 88px; font-size: 36px }
+.pin-name { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted) }
+.pin-name b { font-weight: 400 }
+.pin-name .icon { width: 13px; height: 13px }
+.unread { display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--accent) }
+.rows button { display: flex; width: 100%; padding-left: 6px }
+.rows button:active { background: var(--press) }
+.chat-dot { display: grid; place-items: center; width: 20px; height: 86px; flex: none }
+.rows .face { margin-top: 20px }
+.chat-main { flex: 1; min-width: 0; min-height: 86.7px; margin: 0 16px 0 12px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+.rows li:last-child .chat-main { border: 0 }
+.chat-name { display: flex; align-items: center; gap: 5px }
+.chat-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.chat-when { display: flex; align-items: center; gap: 7px; margin-left: auto; flex: none; color: var(--muted); font-size: 15px }
+.chat-when .icon { width: 15px; height: 15px; margin-right: -3px; stroke-width: 2.8; opacity: .5 }
+.preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); font-size: 15px; line-height: 20px }
+
+.stage.in-messages:has(.room) { overflow: hidden }
+.room { height: 100% }
+.room .nav { position: absolute; left: 0; right: 0; height: 100px }
+.room .nav::before { inset: 0 0 -26px; background: linear-gradient(var(--page) 60%, transparent) }
+.nav-face { display: grid; justify-items: center }
+.nav-face .face { width: 60px; height: 60px; font-size: 27px; box-shadow: var(--lift) }
+.nav-face h1 { position: relative; display: flex; align-items: center; gap: 3px; max-width: 50cqw; margin-top: -5px; padding: 0 8px 0 13px; border-radius: 16px; font-size: 16px; line-height: 32px; white-space: nowrap }
+.nav-face h1 .icon { width: 13px; height: 13px; stroke-width: 2.8; color: var(--muted) }
+.log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 116px 16px 10px; outline-offset: -3px }
+.mid { margin: 16px 0 8px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0; text-align: center }
+.message { margin-top: 4px }
+.message.first { margin-top: 8px }
+.speaker { display: block; margin: 0 0 3px 15px; color: var(--muted); font-size: 11px; letter-spacing: 0 }
+.line { display: flex; align-items: flex-end; gap: 6px }
+.mine .line { flex-direction: row-reverse }
+.bubble { --fill: var(--other); position: relative; max-width: 74%; padding: 9px 15px; border-radius: calc(var(--radius-bubble) + 2px); background: var(--fill); color: var(--text); line-height: 22px }
+.mine .bubble { --fill: var(--bubble); color: var(--bubble-text) }
+.accented .message:not(.mine) .bubble { --fill: var(--accent); color: var(--accent-text) }
+/* 묶음의 마지막 말풍선에만 꼬리가 달린다. 아래로 처지는 짧은 갈고리다 */
+.last .bubble:not(.picture)::before { content: ''; position: absolute; left: 3px; bottom: -6.5px; width: 24px; height: 17px; background: var(--fill); clip-path: path('M3 0C6.500 4.500 9 8.500 5 14.500 4.300 16 5.300 17 6.800 16.400 12 14.300 14.500 10.500 20 10.400L24 4 14 0z') }
+.mine.last .bubble:not(.picture)::before { left: auto; right: 3px; transform: scaleX(-1) }
+.message.last { margin-bottom: 11px }
+.bubble.picture { padding: 0; overflow: hidden }
+.bubble.picture img { width: 240px }
+.bubble.picture figcaption { padding: 8px 14px }
+.bubble.spot { display: flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px }
+.meta { flex: none; padding-bottom: 2px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; line-height: 1.3 }
+.line.under { flex-wrap: wrap; row-gap: 0 }
+.under .meta { flex-basis: 100%; padding: 0 12px }
+.under .meta:not(:empty) { padding-top: 9px }
+.mine .under .meta { text-align: right }
+.one { color: var(--accent-ink); font-weight: 600 }
+.under .one { color: var(--muted) }
+.one.fading { display: inline-block; animation: gone 1.6s .5s ease-in forwards }
+.message.new { transform-origin: 0 100%; animation: pop .42s var(--spring) }
+.message.mine.new { transform-origin: 100% 100%; animation-name: send }
+.typing { display: inline-block; padding: 12px 15px }
+
+
+.reply { flex: none; max-height: 60%; padding: 7px 16px 28px; overflow-y: auto }
+.reply form, .no-type { position: relative; display: flex; align-items: center; gap: 12px }
+.reply .options + * { margin-top: 10px }
+.reply .round-button { width: 40px; height: 40px }
+.reply input, .no-type p { flex: 1; min-width: 0; height: 40px; padding: 0 50px 0 16px; border-radius: 20px; outline: none; background: var(--glass); box-shadow: var(--lift) }
+.reply input:focus { box-shadow: var(--lift), 0 0 0 1px var(--line) }
+.send { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 38px; height: 28px; border-radius: 14px; background: var(--bubble); color: var(--bubble-text) }
+.send .icon { width: 18px; height: 18px; stroke-width: 2.9 }
+.send:active { opacity: .6 }
+input:placeholder-shown + .send { opacity: .35 }
+.no-type p { padding: 0 16px; line-height: 40px; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.7) } }
+@keyframes send { from { opacity: .4; transform: translateY(46px) scale(1.04) } }
+@keyframes gone { to { opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) { .one.fading { display: none } }
+@media (prefers-reduced-transparency: reduce) { .reply input { background: var(--surface) } }

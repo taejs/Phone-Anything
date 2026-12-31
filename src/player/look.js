@@ -2,7 +2,7 @@
 
 import { h } from './dom.js'
 import { icon } from './icons.js'
-import { img } from './bits.js'
+import { img } from './ui.js'
 
 /** @typedef {{paper: string, font: number, color: number, solid: boolean, size: number, photo?: string}} Look paper는 ''(원래 배경), 'photo', '1'부터 '5' */
 /** @type {Look} */
@@ -37,8 +37,6 @@ const paperOf = (look, paper, picture) => (paper === 'photo' && look.photo ? h('
 
 const timeProps = (look) => ({ class: `lock-time face-${look.font} ${look.solid ? 'solid' : ''}`, style: `--ink:${COLORS[look.color]};--grow:${look.size / 100}` })
 export const lockTime = ({ look }, text) => h('h1', timeProps(look), text)
-
-
 
 export function editor(app) {
   const { ui, words, look, story, clockText, dayText } = app

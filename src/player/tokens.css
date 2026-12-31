@@ -1,0 +1,14 @@
+/* 아이폰을 재서 옮긴 화면. 치수와 색은 iOS 시뮬레이터에서 잰 값(402pt 폭)이고, 색은 테마 변수에서 온다. */
+html { color-scheme: var(--scheme); -webkit-text-size-adjust: 100%; --red: #ff383c; --green: #34c759; --ease: cubic-bezier(.32, .72, 0, 1); --hair: color-mix(in srgb, var(--text) 9%, var(--background)); --press: color-mix(in srgb, var(--text) 7%, var(--background)); --glass: color-mix(in srgb, var(--surface) 78%, transparent); --lift: 0 6px 28px rgb(0 0 0 / .1), 0 0 0 .5px rgb(0 0 0 / .03) }
+/* 아이폰의 원래 색. 테마를 하나라도 바꾸면 쓰지 않는다 */
+html.stock, .stock .skin-0 { --accent: #0088ff; --tint: #0088ff; --accent-ink: #0088ff; --bubble: #0091ff; --muted: #8a8a8e; --line: #e8e8e8; --sunk: #f2f2f7; --other: #e9e9eb }
+
+html { --spring: cubic-bezier(.3, 1.35, .5, 1); --spring-flat: cubic-bezier(.2, .85, .25, 1) }
+@supports (animation-timing-function: linear(0, 1)) {
+  /* 반응 .35초 감쇠 .8, 반응 .4초 감쇠 1인 스프링을 스무 점으로 옮긴 것 */
+  html { --spring: linear(0, .088, .27, .472, .654, .798, .9, .965, 1.001, 1.017, 1.02, 1.018, 1.013, 1.009, 1.005, 1.002, 1.001, 1, 1); --spring-flat: linear(0, .063, .19, .334, .468, .584, .681, .759, .821, .868, .903, .929, .949, .963, .974, .981, .987, .991, 1) }
+}
+
+.phone { --status: 54px; --foot: 34px; --tint: var(--accent-ink) }
+.stock .phone { --tint: var(--accent) }
+@media (max-width: 699px) { .phone { --status: 44px } }

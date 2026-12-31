@@ -1,0 +1,100 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent }
+body { background: var(--sunk); color: var(--text); font: 17px/1.294 var(--font-ui); letter-spacing: -.024em; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-radius: 0; text-align: inherit }
+button { cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default }
+ul, ol { list-style: none }
+img { display: block; max-width: 100% }
+b, h1, h2, h3 { font-weight: 600 }
+small { font-size: 13px; letter-spacing: -.006em }
+::placeholder { color: color-mix(in srgb, var(--muted) 62%, transparent); opacity: 1 }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+[tabindex='-1']:focus-visible { outline: none }
+
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.i-more, .i-keypad { stroke-width: 3.8 }
+.full:is(.i-photos, .i-house, .i-person, .i-phone, .i-stack) { fill: currentColor }
+.i-photos.full { fill: none }
+.dim, .soft, .under { color: var(--muted) }
+.letter { font-family: var(--font-letter) }
+.grow { flex: 1; min-width: 0 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.bare { display: grid; place-items: center; width: 44px; height: 44px; flex: none }
+.bare:active, .text-button:active { opacity: .35 }
+.text-button { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--tint) }
+.text-button .icon { width: 18px; height: 18px }
+.badge { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 7px; border-radius: 13px; background: var(--red); color: #fff; font-size: 16px; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums }
+.round-close { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--glass); box-shadow: var(--lift) }
+.round-close .icon { width: 22px; height: 22px }
+button.main { min-height: 50px; padding: 0 22px; border-radius: 25px; background: var(--accent); color: var(--accent-text); font-weight: 600; text-align: center }
+button.main:active { opacity: .7 }
+
+/* ── 유리 ── */
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: var(--lift), inset 0 .5px 0 rgb(255 255 255 / .8); color: var(--text) }
+.glass-dark { background: rgb(255 255 255 / .13); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: inset 0 0 0 .6px rgb(255 255 255 / .22), inset 0 1px 1px rgb(255 255 255 / .25); color: #fff }
+button.glass:active, .glass button:active { background: color-mix(in srgb, var(--surface) 60%, var(--other)); transform: scale(1.06) }
+button.glass { transition: transform .25s var(--ease) }
+.round-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50% }
+.round-button.big { width: 48px; height: 48px }
+.deco { display: inline-flex; align-items: center; height: 44px; padding: 0 5px; border-radius: 22px }
+.deco > * { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 22px }
+.deco > .icon { width: 24px; height: 24px; margin: 0 8px }
+.deco > .icon:only-child { margin: 0 5px }
+.deco.big { height: 48px; border-radius: 24px }
+.deco.big > .icon { margin: 0 12px }
+.deco.big > .icon:only-child { margin: 0 7px }
+.deco.huge { width: 62px; height: 62px; border-radius: 31px; justify-content: center }
+.deco.huge > .icon { width: 28px; height: 28px }
+
+/* ── 머리와 발 ── */
+.nav { position: sticky; z-index: 3; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 54px; padding: 8px 16px 2px; pointer-events: none }
+.nav > * { pointer-events: auto }
+.nav::before, .top-tools::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; background: linear-gradient(var(--page) 45%, transparent); pointer-events: none }
+.nav-title { flex: 1; min-width: 0; display: flex; justify-content: center }
+.nav-title h1 { font-size: 17px }
+.nav-back { display: flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; border-radius: 22px; flex: none }
+.nav-back .icon { width: 25px; height: 25px; margin-left: -3px; stroke-width: 2.3 }
+.worded { padding: 0 16px 0 9px; gap: 3px }
+.worded .icon { margin-left: 0 }
+.nav-right { min-width: 44px; display: flex; justify-content: flex-end }
+.top-tools { position: sticky; z-index: 3; top: 0; display: flex; justify-content: flex-end; min-height: 54px; padding: 8px 16px 2px }
+.app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 3px 16px 8px }
+.app-head h1 { font-size: 34px; font-weight: 700; line-height: 41px; letter-spacing: -.012em }
+.app-head .under { font-size: 15px; font-weight: 600; color: var(--text) }
+.under { font-size: 17px }
+.tools { position: sticky; z-index: 3; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 26px 28px 28px; pointer-events: none }
+.tools::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--page) 88%, transparent) 62%) }
+.tools > * { pointer-events: auto; flex: none }
+.tools > .grow { flex: 1 }
+.search-bar { display: flex; flex: 1; align-items: center; gap: 9px; height: 48px; padding: 0 17px; border-radius: 24px; color: var(--muted) }
+.search-bar .icon { width: 22px; height: 22px; color: var(--text); stroke-width: 2.1 }
+.tab-bar { display: flex; height: 62px; margin-left: -6px; padding: 4px; border-radius: 31px }
+.tab { display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 86px; height: 54px; padding: 0 10px; border-radius: 27px; font-size: 10px; font-weight: 600; letter-spacing: -.01em; text-align: center }
+.tab .icon { width: 29px; height: 29px }
+.tab.on { background: color-mix(in srgb, var(--text) 7.5%, transparent); color: var(--tint) }
+.face { display: grid; place-items: center; width: 45px; height: 45px; flex: none; border-radius: 50%; overflow: hidden; background: linear-gradient(#a5bbdd, #8088bb); color: #fff; font-size: 20px; font-weight: 600; letter-spacing: 0 }
+.themed .face, html:not(.stock) .face { background: var(--other); color: var(--text) }
+.face img { width: 100%; height: 100%; object-fit: cover }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.7px }
+.tiles button { display: block; width: 100% }
+.tiles img { width: 100%; aspect-ratio: 1; object-fit: cover }
+.tiles button:focus-visible { outline-offset: -4px }
+.papers { margin: 0 16px 18px; border-radius: 26px; overflow: hidden; background: var(--surface) }
+.papers li + li { position: relative }
+.papers li + li::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: var(--line) }
+.avatar { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; overflow: hidden; color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0 }
+.avatar img { width: 100%; height: 100%; object-fit: cover }
+.stage:has(.bottomed) { background: var(--background) }
+.flat-tabs { position: sticky; z-index: 3; bottom: 0; display: flex; justify-content: space-around; margin-top: auto; padding: 5px 6px 30px; border-top: 1px solid var(--line); background: var(--background) }
+.flat-tabs > * { display: grid; place-items: center; width: 60px; height: 44px }
+.flat-tabs .icon { width: 27px; height: 27px }
+.flat-tabs .avatar { width: 27px; height: 27px; font-size: 12px }
+.flat-tabs [aria-current] .avatar { box-shadow: 0 0 0 1.5px var(--background), 0 0 0 3px var(--text) }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .3; animation: typing 1.3s infinite }
+.dots i:nth-child(2) { animation-delay: .2s }
+.dots i:nth-child(3) { animation-delay: .4s }
+.typing-line .dots i { width: 6px; height: 6px }
+@keyframes typing { 30% { opacity: .75 } 60% { opacity: .3 } }
+
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface) } }

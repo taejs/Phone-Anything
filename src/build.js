@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from './parse.js'
+import { apps } from './player/registry.js'
 import { appThemes, isStock, variables } from './theme.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -19,7 +20,7 @@ export function bundle(entry = path.join(here, 'player/main.js')) {
   const add = (file) => {
     const known = names.get(file)
     if (known) return known
-    const name = `$${path.basename(file, '.js')}`
+    const name = `$module${names.size}`
     names.set(file, name)
     const source = fs.readFileSync(file, 'utf8')
     const exported = [...source.matchAll(/^export (?:async )?(?:const|let|function|class) (\w+)/gm)].map((m) => m[1])
@@ -84,7 +85,13 @@ ${meta.filter(([, , value]) => value).map(([kind, name, value]) => `<meta ${kind
 `
 }
 
-export const playerCss = () => fs.readFileSync(path.join(here, 'player/player.css'), 'utf8')
+export function playerCss() {
+  const files = [
+    'tokens.css', 'ui.css', 'player.css', 'look.css', 'home.css',
+    ...Object.keys(apps).map((id) => `apps/${id}/style.css`),
+  ]
+  return files.map((file) => fs.readFileSync(path.join(here, 'player', file), 'utf8')).join('\n')
+}
 
 /** 전에 만든 파일만 지운다. 같은 폴더에 있는 다른 파일(.git, CNAME)은 그대로 둔다. */
 function clean(out) {

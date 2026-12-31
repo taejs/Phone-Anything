@@ -1,0 +1,22 @@
+.body:has(.note-list) { --page: var(--sunk) }
+.stock .body:not(.skin) .in-notes { --tint: #dd9f00; --fill: #ffcc00 }
+.in-notes { --fill: var(--accent) }
+/* ── 메모 ── */
+.note-list > .under { margin: -10px 16px 12px; font-size: 15px }
+.group-name { padding: 12px 20px 8px; font-size: 20px }
+.paper { display: block; width: 100%; padding: 12px 20px 13px; font-family: var(--font-letter) }
+.paper:active, .trash-row:active { background: var(--press) }
+.paper b, .paper-line .dim { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.paper-line { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 15px }
+.paper-line .dim { min-width: 0 }
+.paper-line .icon { width: 14px; height: 14px; color: var(--muted) }
+.paper-date { flex: none; font-variant-numeric: tabular-nums }
+.trash-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px 0 20px }
+.trash-row > .icon:first-child { color: var(--tint) }
+.trash-row .dim { margin-left: auto }
+.trash-row .icon:last-child { width: 15px; height: 15px; margin-left: -6px; color: var(--muted); stroke-width: 2.8; opacity: .6 }
+.note { font-family: var(--font-letter); line-height: 1.42 }
+.note > :not(.nav, .tools) { margin-left: 20px; margin-right: 20px }
+.note > .tools { font-family: var(--font-ui) }
+.note-date { padding: 2px 0 14px; color: var(--muted); font-family: var(--font-ui); font-size: 13px; text-align: center }
+.note h1 { margin-bottom: 8px; font-size: 28px; font-weight: 700; line-height: 1.25 }
