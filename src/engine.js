@@ -22,12 +22,12 @@ import { plain } from './text.js'
  *   seen은 상대가 읽은 내 메시지의 끝, readAt과 readCount는 마지막으로 "1"이 사라진 때와 개수
  * @typedef {{id: number, event: string, pc: number, phase: number, wake: number | null, waiting: null | 'chat' | 'call' | 'caption' | 'choice' | 'ring' | 'stage', prompt?: string}} Run
  *
- * 무대. 폰을 덮고 서는 한 장면이다. line은 지금 대사 상자에 보이는 줄이고,
- * at은 그 줄이 뜬 때, type은 글자가 다 나올 때까지 걸리는 시간, run은 지금 말하는 사건이다.
+ * 무대. 폰을 덮고 서는 한 장면이다. line은 지금 대사 상자에 보이는 줄이고, at은 그 줄이 뜬 때,
+ * type은 글자가 다 나올 때까지, hold는 다 읽힐 때까지 걸리는 시간, run은 지금 말하는 사건이다.
  * @typedef {{
  *   place: string, picture: string | null, from: string | null,
  *   cast: {who: string, picture: string | null, at: 'left'|'center'|'right'}[],
- *   line: null | {n: number, from: string, text: string, at: number, type: number},
+ *   line: null | {n: number, from: string, text: string, at: number, type: number, hold: number},
  *   run: number | null
  * }} Stage
  *
