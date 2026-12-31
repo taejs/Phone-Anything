@@ -7,7 +7,7 @@
   "files": ["bin", "src", "docs/*.md", "examples", "tools/theme", "skills"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/*.test.js tools/theme/test/*.test.js",
+    "test": "node --test test/*.test.js tools/theme/test/*.test.js skills/*/test/*.test.js",
     "dev": "node bin/lorephone.js dev examples/hello",
     "check": "node bin/lorephone.js check examples/hello"
   },
