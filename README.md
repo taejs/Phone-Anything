@@ -98,6 +98,10 @@ The repository includes a [skill](skills/lorephone/SKILL.md) that helps Claude C
 
 Then describe your story in two sentences. You get a draft that passes `check`. Expect to rewrite the dialogue.
 
+A second [skill](skills/app-look/SKILL.md) takes a screenshot of an app and measures its colors, type, corners and spacing one by one into a skin for a phone in your story. It counts pixels instead of eyeballing them.
+
+Without an agent, there are [two prompts](docs/MASTER-PROMPT.en.md) you can paste into any AI chat. One screenshot gets you a token sheet and a `theme.json`; one line of an idea gets you a `story.md`.
+
 ## What it does
 
 - A lock screen and six apps: Messages, Phone, Calendar, Photos, Notes and Map.
