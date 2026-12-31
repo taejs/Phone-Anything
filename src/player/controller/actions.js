@@ -64,7 +64,7 @@ async function copyText(p, what) {
   draw(p)
 }
 
-const cardFile = async (card) => new File([await (await fetch(card)).blob()], 'lorephone.png', { type: 'image/png' })
+const cardFile = async (card) => new File([await (await fetch(card)).blob()], 'phone-anything.png', { type: 'image/png' })
 
 export function dress(p, change) {
   saveLook(p, change)
@@ -208,7 +208,7 @@ export function actions(p) {
     'save-card'() {
       const link = document.createElement('a')
       link.href = ui.card
-      link.download = 'lorephone.png'
+      link.download = 'phone-anything.png'
       link.click()
     },
     async 'share-card'() {

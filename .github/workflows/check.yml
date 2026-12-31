@@ -17,7 +17,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-      - run: node bin/lorephone.js check examples/hello
-      - run: node bin/lorephone.js build examples/hello --out /tmp/hello
-      - run: node bin/lorephone.js check examples/moving
-      - run: node bin/lorephone.js build examples/moving --out /tmp/moving
+      - run: for one in examples/hello examples/moving examples/stage demo/swapped demo/romeo; do node bin/phone-anything.js check $one || exit 1; done
+      - run: node bin/phone-anything.js build examples/hello --out /tmp/hello

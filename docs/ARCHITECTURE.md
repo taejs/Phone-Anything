@@ -4,9 +4,9 @@
 
 ## 글에서 폰까지
 
-`bin/lorephone.js`가 `src/cli.js`를 부른다. CLI는 `work.js`로 작품 폴더를 읽는다. `parse.js`가 글을 이야기 데이터와 문제 목록으로 바꾼다. `explore.js`는 엔진을 돌려 엔딩에 닿는 길을 찾는다.
+`bin/phone-anything.js`가 `src/cli.js`를 부른다. CLI는 `work.js`로 작품 폴더를 읽는다. `parse.js`가 글을 이야기 데이터와 문제 목록으로 바꾼다. `explore.js`는 엔진을 돌려 엔딩에 닿는 길을 찾는다.
 
-`build.js`가 네 파일을 쓴다. `index.html`은 테마를 정하고 스크립트 둘을 읽는다. `story.js`가 `window.LOREPHONE`에 이야기를 넣는다. `player.js`가 화면을 띄운다. `player.css`에 스타일을 모은다. 그림과 글꼴도 같은 폴더에 담는다. `dev.js`도 같은 함수로 미리보기를 만든다.
+`build.js`가 네 파일을 쓴다. `index.html`은 테마를 정하고 스크립트 둘을 읽는다. `story.js`가 `window.PHONE_ANYTHING`에 이야기를 넣는다. `player.js`가 화면을 띄운다. `player.css`에 스타일을 모은다. 그림과 글꼴도 같은 폴더에 담는다. `dev.js`도 같은 함수로 미리보기를 만든다.
 
 ## 코드 지도
 

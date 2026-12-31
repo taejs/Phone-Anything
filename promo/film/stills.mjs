@@ -21,14 +21,43 @@ const id = (name) => `[data-id=${JSON.stringify(name)}]`
 for (const lang of ['ko', 'en']) {
   const ko = lang === 'ko'
   const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 })).newPage()
-  const advance = (ms) => page.evaluate((ms) => window['lorephone'].advance(ms), ms)
+  const advance = (ms) => page.evaluate((ms) => window.phoneAnything.advance(ms), ms)
 
   const { seen } = await marks(browser, server.url, lang)
   await page.goto(`${server.url}/swapped/?clock=manual&lang=${lang}`)
-  await page.evaluate((code) => window['lorephone'].load(code), seen)
+  await page.evaluate((code) => window.phoneAnything.load(code), seen)
   for (let i = 0; i < 600 && !(await page.locator('.options').count()); i++) await advance(100)
   await page.waitForTimeout(600)
   await page.screenshot({ path: path.join(assets, `chat.${lang}.png`), clip: { x: 0, y: 350, width: 360, height: 362 } })
+
+  // 폰에 든 앱을 두 줄로 놓는다
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.goto(`${server.url}/swapped/?fresh&clock=manual&lang=${lang}`)
+  await page.locator('[data-do=start]').click()
+  await advance(9000)
+  await page.waitForTimeout(400)
+  const tour = [await page.screenshot()]
+  await page.locator('[data-do=pad]').click()
+  for (const key of '0921') await page.locator(`[data-key="${key}"]`).click()
+  await advance(12000)
+  await page.waitForTimeout(700)
+  tour.push(await page.screenshot())
+  for (const app of ['messages', 'insta', 'tweets', 'ai', 'calendar', 'photos', 'map', 'browser']) {
+    await page.locator(`.home [data-do=open]${id(app)}`).first().click()
+    if (app === 'ai') await page.locator('.stage [data-id^="ai/"]').first().click()
+    await page.waitForTimeout(700)
+    tour.push(await page.screenshot())
+    await page.locator('[data-do=home]').click()
+    await page.waitForTimeout(500)
+  }
+  await page.setViewportSize({ width: 1200, height: 1050 })
+  await page.setContent(`<style>
+    body { margin: 0; padding: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; background: #fff }
+    img { width: 100%; display: block; border-radius: 26px; border: 1px solid #d6d6da; box-sizing: border-box }
+  </style>${tour.map((png) => `<img src="data:image/png;base64,${png.toString('base64')}">`).join('')}`)
+  await page.waitForTimeout(200)
+  await page.screenshot({ path: path.join(assets, `apps.${lang}.png`), fullPage: true })
+  await page.setViewportSize({ width: 360, height: 740 })
 
   // 앱마다 한 장씩 찍어 나란히 놓는다
   const inside = ko

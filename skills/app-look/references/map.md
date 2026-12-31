@@ -45,7 +45,7 @@ muted/surface     accentText/accent   bubbleText/bubble
 theme: themes/chat.json
 ```
 
-`themes/chat.json`의 형식은 `theme.json`과 같다. 걸리는 곳은 그 앱 안, 홈 화면의 그 아이콘, 그 앱에서 온 알림이다. `lorephone theme <출처> > themes/chat.json`으로 사이트나 토큰 파일에서 바로 뽑을 수도 있다. 예제는 `examples/moving`이다.
+`themes/chat.json`의 형식은 `theme.json`과 같다. 걸리는 곳은 그 앱 안, 홈 화면의 그 아이콘, 그 앱에서 온 알림이다. `phone-anything theme <출처> > themes/chat.json`으로 사이트나 토큰 파일에서 바로 뽑을 수도 있다. 예제는 `examples/moving`이다.
 
 ## theme.json이 못 담는 것
 
@@ -53,7 +53,7 @@ theme: themes/chat.json
 
 1. **`space`로 미는 것까지만 한다.** 여백 차이가 1~2pt면 `space`를 한 칸 올리거나 내려서 맞춘다. 가장 싸고, 대개 이것으로 충분하다.
 2. **잰 값만 적고 넘긴다.** `look.md`에 적어 두면 다음 사람이 쓴다. 지어낸 폰이 원본과 몇 pt 다른 것은 흠이 아니다.
-3. **플레이어의 CSS를 고친다.** 작품 폴더에서 CSS를 끼워 넣는 길은 없다. 꼭 필요하면 lorephone 저장소를 고치는 진짜 코드 변경이고, 모든 작품에 함께 걸린다. 앱마다 `src/player/apps/<앱>/style.css`가 있으면 거기에 적고, 없으면 `src/player/player.css`에 적는다. 어느 쪽이든 그 앱에만 걸리도록 선택자를 좁힌다.
+3. **플레이어의 CSS를 고친다.** 작품 폴더에서 CSS를 끼워 넣는 길은 없다. 꼭 필요하면 Phone-Anything 저장소를 고치는 진짜 코드 변경이고, 모든 작품에 함께 걸린다. 앱마다 `src/player/apps/<앱>/style.css`가 있으면 거기에 적고, 없으면 `src/player/player.css`에 적는다. 어느 쪽이든 그 앱에만 걸리도록 선택자를 좁힌다.
 
 ```css
 /* 한 앱 안에서만. in-<앱> 은 messages, calendar, photos, notes, maps, phone, home 가운데 하나 */

@@ -53,6 +53,6 @@ function patch(parent, old, next, svg) {
 
 /** @param {any} root @param {Node_[]} next */
 export function render(root, next) {
-  patch(root, root.lorephone ?? [], next, false)
-  root.lorephone = next
+  patch(root, root.phoneAnything ?? [], next, false)
+  root.phoneAnything = next
 }

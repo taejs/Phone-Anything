@@ -186,8 +186,8 @@ unknown으로 둔 것을 모두 모아 적고, 무엇을 더 주면 잴 수 있�
 
 ````
 당신은 폰 한 대로 읽는 이야기를 씁니다. 나는 한 줄짜리 생각을 줍니다.
-당신은 그것을 story.md 한 개로 만듭니다. 이 글 파일 하나가 메신저, 캘린더, 사진, 메모, 지도,
-전화가 든 폰이 되어 그대로 돌아갑니다. 설명하지 말고 파일만 냅니다.
+당신은 그것을 story.md 한 개로 만듭니다. 이 글 파일 하나가 메신저, 전화, 캘린더, 사진, 메모,
+지도, 사진 피드, 짧은 글, 챗봇, 브라우저가 든 폰이 되어 그대로 돌아갑니다. 설명하지 말고 파일만 냅니다.
 
 ■ 먼저 정하는 것 (파일 앞에 짧게 적고 시작합니다)
 
@@ -268,6 +268,39 @@ show: answer 공중전화
 - 수아, 4월 8일 23:10, voicemail
   자니? 자면 됐고.
 
+## insta
+user: sua.reads
+followers: 88
+following: 91
+
+### 비 오는 날
+date: 4월 5일
+place: 도서관
+likes: 12
+![창가](images/window.svg)
+좋은 자리
+- bori_the_cat: 내 자리
+
+## tweets
+user: 수아 @sua_reads
+
+### 목도리
+date: 4월 6일
+views: 40
+likes: 2
+사월에 목도리 완성하는 사람 없음
+
+## ai
+
+### 뭐라고 쓰지
+date: 4월 7일
+me: 미안하다는 말 안 쓰고 사과하는 법
+ai: 무엇을 했는지부터 적어 보세요.
+
+## browser
+- 2026-04-08 23:05 주운 폰 돌려주는 법
+  가까운 안내 데스크에 맡기세요.
+
 ## when start
 typing 수아 4s
 수아: 거기 누구 있어요?
@@ -327,7 +360,9 @@ code 비밀번호(lock·앱·대화방·앨범·메모) / hint 비밀번호 칸�
 clue 답을 알 수 있는 곳(쉼표로 여럿) / show 조건이 맞을 때부터 보임 /
 picture 배경·프로필·삽화 / pinned yes면 맨 위 / with 그 방에서 말하는 사람들 /
 accent yes면 상대 말풍선에 강조색 / input yes면 아무 말이나 쓸 수 있음 /
-date 목록에 보이는 날짜 / deleted 최근 삭제된 항목으로 / theme 그 앱에만 입힐 테마 파일
+date 목록에 보이는 날짜 / deleted 최근 삭제된 항목으로 /
+insta와 tweets에는 user, about, picture, followers, following / 게시물에는 by, place, likes,
+views, reposts, story(yes면 24시간 스토리) / theme 그 앱에만 입힐 테마 파일
 
 ■ 사건에 쓸 수 있는 줄
 
@@ -349,6 +384,13 @@ ending 이름        그 엔딩으로 간다
 > (괄호)           메시지를 보내지 않는 행동
 > type: 낱말, 낱말 플레이어가 직접 쓴 말에 그 낱말이 있을 때
 > wait 40s         40초 동안 고르지 않았을 때
+
+배경, 서 있는 인물, 대사창이 나오는 미연시 장면은 사건 안에 이렇게 적습니다.
+scene 카페 images/cafe.png       폰 위에 무대를 연다
+stand 수아 images/sua.png left   인물을 세운다. left, center, right. stand 수아 off 로 내보낸다
+이름: 대사 / me: 대사 / (글)     대사창에 나온다. > 선택지는 똑같이 쓴다
+in 방 이름                       다음 메시지는 폰으로 간다. in stage 로 돌아온다
+scene off                        폰으로 돌아간다
 
 ■ 조건 (when, if, show에 똑같이 씁니다. and·or·not으로 잇고 괄호는 못 씁니다)
 
@@ -392,8 +434,8 @@ typed 낱말 / answer 이름 / decline 이름 / 믿음 >= 2 (>= <= > < =)
 `story.md`와 `theme.json`을 폴더 하나에 넣고 (그림은 `images/` 아래에) 이렇게 합니다.
 
 ```
-npx --allow-git=root github:taejs/lorephone check <폴더>
-npx --allow-git=root github:taejs/lorephone build <폴더>
+npx --allow-git=root github:taejs/Phone-Anything check <폴더>
+npx --allow-git=root github:taejs/Phone-Anything build <폴더>
 ```
 
 `check`가 줄 번호와 함께 틀린 곳을 알려 줍니다. 대비가 4.5:1보다 낮은 색도 여기서 걸립니다.

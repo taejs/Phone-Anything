@@ -84,13 +84,13 @@ export class Camera {
   /** 작품을 연다. code가 있으면 그 자리에서 잇는다. */
   async load(address, code) {
     await this.page.evaluate((src) => window['stage'].open(src), `${this.url}/${address}`)
-    await this.phone.waitForFunction(() => window['lorephone'], null, { polling: 50 })
-    if (code) await this.phone.evaluate((code) => { if (!window['lorephone'].load(code)) throw new Error('bad code') }, code)
+    await this.phone.waitForFunction(() => window.phoneAnything, null, { polling: 50 })
+    if (code) await this.phone.evaluate((code) => { if (!window.phoneAnything.load(code)) throw new Error('bad code') }, code)
     await this.skip(0)
     this.notice = await this.lastNotice()
   }
 
-  lastNotice() { return this.phone.evaluate(() => window['lorephone'].state.notices.at(-1)?.n ?? -1) }
+  lastNotice() { return this.phone.evaluate(() => window.phoneAnything.state.notices.at(-1)?.n ?? -1) }
 
   /** 찍지 않고 이야기 시간을 흘린다. */
   async skip(ms) {
@@ -202,4 +202,4 @@ export function ffmpeg(args) {
   })
 }
 
-export const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lorephone-film-'))
+export const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'phone-anything-film-'))

@@ -36,14 +36,14 @@ test('등록한 앱마다 폴더, 두 언어의 이름, 아이콘, 화면, 스�
 test('공개 모듈은 브라우저 없이 불러올 수 있다', async () => {
   const { exports } = JSON.parse(read(path.join(root, 'package.json')))
   for (const key of Object.keys(exports)) {
-    const name = 'lorephone' + key.slice(1)
+    const name = 'phone-anything' + key.slice(1)
     if (key.endsWith('.css')) {
       assert.ok(read(fileURLToPath(import.meta.resolve(name))).trim())
     } else {
       assert.ok(Object.keys(await import(name)).length, name)
     }
   }
-  const { spring } = await import('lorephone/motion')
+  const { spring } = await import('phone-anything/motion')
   assert.equal(spring(0, 0.35), 0)
   assert.ok(spring(0.35, 0.35, 0.8) > 1)
 })
@@ -64,7 +64,7 @@ test('src 안의 모듈은 서로 돌아서 불러오지 않는다', () => {
 })
 
 test('같은 이름의 파일을 묶어도 다른 모듈을 가리킨다', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lorephone-bundle-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-anything-bundle-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   for (const id of ['a', 'b']) {
     fs.mkdirSync(path.join(dir, id))
@@ -110,7 +110,7 @@ test('두 안내서의 예제를 그대로 등록하고 묶어서 실행한다',
   const blocks = snippets('')
   assert.deepEqual(blocks, snippets('.en'))
   const [source, css, entry, declaration, data] = blocks
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lorephone-guide-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-anything-guide-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.cpSync(src, path.join(dir, 'src'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}')

@@ -42,7 +42,7 @@ const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;',
 /** 플레이어에게 필요 없는 것(줄 번호, 단서가 있는 곳)을 뺀 데이터. */
 export function storyScript(stories, extra = {}) {
   const json = JSON.stringify({ stories, ...extra }, (key, value) => (['line', 'clue', 'codeLine'].includes(key) ? undefined : value))
-  return `window.LOREPHONE = ${json.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}\n`
+  return `window.PHONE_ANYTHING = ${json.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}\n`
 }
 
 const url = (file) => file.split('/').map(encodeURIComponent).join('/')

@@ -32,7 +32,7 @@ export function createPlayer(root, { stories, dev = false }, params) {
   const games = stories.map(load)
   const skins = appThemes(stories)
   // 쓰는 중에는 제목을 고쳐도 하던 자리가 남아야 한다
-  const KEY = `lorephone ${location.pathname.replace(/[^/]*$/, '')} ${dev ? 'dev' : stories[0].title}`
+  const KEY = `phone-anything ${location.pathname.replace(/[^/]*$/, '')} ${dev ? 'dev' : stories[0].title}`
   const store = storage(KEY)
   const lookStore = storage(KEY + ' look')
   const kept = params.has('fresh') ? null : store.read()

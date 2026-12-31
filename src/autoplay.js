@@ -1,5 +1,5 @@
 // 내보낸 이야기를 실제 클릭으로 플레이한다. 영상 녹화와 브라우저 검사에 쓴다.
-// Playwright의 page를 받을 뿐 의존하지 않는다. 경로는 `lorephone check <폴더> --json`의 endings[].route다.
+// Playwright의 page를 받을 뿐 의존하지 않는다. 경로는 `phone-anything check <폴더> --json`의 endings[].route다.
 //
 //   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
 //   await page.goto('file:///…/dist/index.html?fresh&lang=ko')
@@ -23,8 +23,8 @@
  */
 export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   const manual = new URL(page.url()).searchParams.get('clock') === 'manual'
-  const read = (/** @type {string} */ what) => page.evaluate(`(() => { const p = window.lorephone, s = p.state; return ${what} })()`)
-  const flow = (ms) => (manual ? page.evaluate((n) => window['lorephone'].advance(n), ms) : page.waitForTimeout(Math.min(ms, 100)))
+  const read = (/** @type {string} */ what) => page.evaluate(`(() => { const p = window.phoneAnything, s = p.state; return ${what} })()`)
+  const flow = (ms) => (manual ? page.evaluate((n) => window.phoneAnything.advance(n), ms) : page.waitForTimeout(Math.min(ms, 100)))
 
   /** 이야기 시간이 t가 될 때까지 기다린다. 수동 시계는 넘치지 않게 딱 그때까지만 흘린다. */
   async function reach(t) {
@@ -68,7 +68,7 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
   }
   const q = (text) => JSON.stringify(String(text))
   const item = (id) => page.evaluate((id) => {
-    const { story } = window['lorephone']
+    const { story } = window.phoneAnything
     if (id === '') return story.lock
     const app = story.apps.find((one) => one.id === id.split('/')[0])
     const own = [app, ...app.items.flatMap((one) => [one, ...(one.photos ?? [])])].find((one) => one.id === id)
@@ -105,7 +105,7 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
       await page.locator('.pad input').pressSequentially(code, { delay: pace / 6 })
       await tap('.pad .main')
     }
-    await page.waitForFunction((fact) => fact in window['lorephone'].state.facts, `unlock:${id}`, { timeout: 5000 })
+    await page.waitForFunction((fact) => fact in window.phoneAnything.state.facts, `unlock:${id}`, { timeout: 5000 })
   }
 
   /** 선택지가 뜬 대화방. 자막과 통화의 선택지면 null. */
@@ -115,7 +115,7 @@ export async function autoplay(page, route, { pace = 0, onTap, onStep } = {}) {
       if (step.k === 'if') return [...step.branches.flatMap((b) => find(b.body)), ...find(step.other)]
       return step.k === 'call' ? [...find(step.answer), ...find(step.decline)] : []
     })
-    const own = window['lorephone'].story.events.find((one) => one.id === event)
+    const own = window.phoneAnything.story.events.find((one) => one.id === event)
     return own ? find(own.body)[0] ?? null : null
   }, action)
 

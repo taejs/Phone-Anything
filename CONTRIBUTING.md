@@ -4,7 +4,7 @@
 
 ## Report a problem
 
-Open [an issue](https://github.com/taejs/lorephone/issues). If a story breaks while you play it, include these three things:
+Open [an issue](https://github.com/taejs/Phone-Anything/issues). If a story breaks while you play it, include these three things:
 
 - The device, and the browser or the app that opened the link.
 - The continue code. Open the story menu at the top right of the phone, then copy the code under **Continue code**.
@@ -14,7 +14,7 @@ If `check` or `build` breaks, include the smallest `story.md` that shows the pro
 
 ## Change the code
 
-You need Node.js 20 or later. lorephone has no dependencies, so there is nothing to install.
+You need Node.js 20 or later. Phone-Anything has no dependencies, so there is nothing to install.
 
 ```
 npm test
@@ -27,7 +27,7 @@ npm run dev
 - If you change what players see, attach a screenshot at 360 px wide.
 - Do not add real brands, real people, or login and payment screens to the examples.
 
-The player has ten app screens. The story format currently accepts six. Open an issue before changing the story format or adding dependencies, a server, or a language model to the player.
+There are ten apps, and [ADD_APP](docs/ADD_APP.en.md) shows how to add one. Open an issue before changing the story format or adding dependencies, a server, or a language model to the player.
 
 ## Player guides
 

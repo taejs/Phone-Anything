@@ -1,0 +1,21 @@
+name: Whose phone should be next? / 다음은 누구 폰?
+description: Suggest a phone, or show one you made. 보고 싶은 폰을 말하거나 만든 폰을 보여 주세요.
+title: "Phone: "
+labels: [phone]
+body:
+  - type: input
+    id: who
+    attributes:
+      label: Whose phone? / 누구의 폰?
+      description: Old stories and invented people only, no real people. 옛이야기나 지어낸 인물만. 실존 인물은 안 됩니다.
+      placeholder: "Cinderella, 11:58 p.m."
+    validations:
+      required: true
+  - type: textarea
+    id: secret
+    attributes:
+      label: What would the player find? / 뒤지면 무엇이 나오나?
+  - type: input
+    id: link
+    attributes:
+      label: Link, if you made it / 만들었다면 주소

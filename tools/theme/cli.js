@@ -1,4 +1,4 @@
-// lorephone theme: URL, 디자인 토큰 파일, 미리 만든 테마 이름 가운데 하나를 theme.json으로 바꾼다.
+// phone-anything theme: URL, 디자인 토큰 파일, 미리 만든 테마 이름 가운데 하나를 theme.json으로 바꾼다.
 
 import { readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -13,7 +13,7 @@ import { contrasts, toTheme } from './theme.js'
 const PRESETS = fileURLToPath(new URL('./presets/', import.meta.url))
 
 const HELP = [
-  (names) => `쓰는 법: lorephone theme <출처> [작품 폴더] [--name 이름] [--no-browser]
+  (names) => `쓰는 법: phone-anything theme <출처> [작품 폴더] [--name 이름] [--no-browser]
 
 출처는 셋 가운데 하나입니다.
   https://...      사이트의 색, 글꼴 계열, 모서리, 간격을 읽습니다
@@ -23,7 +23,7 @@ const HELP = [
 작품 폴더를 적으면 그 안의 theme.json에 씁니다. 있던 파일은 theme.prev.json으로 남깁니다.
 폴더를 적지 않으면 화면에 내보냅니다.
 --no-browser는 Chrome을 띄우지 않고 CSS 파일만 읽습니다. 빠르지만 덜 정확합니다.`,
-  (names) => `Usage: lorephone theme <source> [story folder] [--name name] [--no-browser]
+  (names) => `Usage: phone-anything theme <source> [story folder] [--name name] [--no-browser]
 
 The source is one of these.
   https://...      reads the colors, font family, corners and spacing of a site

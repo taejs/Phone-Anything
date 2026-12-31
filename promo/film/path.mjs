@@ -10,8 +10,8 @@ export async function marks(browser, url, lang) {
   const words = SAY[lang]
   const page = await (await browser.newContext({ viewport: { width: 360, height: 740 } })).newPage()
   await page.goto(`${url}/swapped/?fresh&clock=manual&lang=${lang}`)
-  const advance = (ms) => page.evaluate((ms) => window['lorephone'].advance(ms), ms)
-  const code = () => page.evaluate(() => window['lorephone'].code)
+  const advance = (ms) => page.evaluate((ms) => window.phoneAnything.advance(ms), ms)
+  const code = () => page.evaluate(() => window.phoneAnything.code)
   const id = (name) => JSON.stringify(name)
   const until = async (selector) => {
     for (let i = 0; i < 3000; i++) {

@@ -1,7 +1,7 @@
 # 두고 간 폰
 
 lang: ko
-by: lorephone
+by: Phone-Anything
 about: 도서관 창가 자리에 폰이 하나 놓여 있다. 주인에게 돌려주려면 조금은 들여다봐야 한다.
 start: 2026-04-10 20:05
 battery: 31%

@@ -1,7 +1,7 @@
 # Left Behind
 
 lang: en
-by: lorephone
+by: Phone-Anything
 about: Someone left a phone at the window seat in the library. To give it back, you will have to look inside. A little.
 start: 2026-04-10 20:05
 battery: 31%

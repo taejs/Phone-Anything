@@ -1,23 +1,23 @@
 ---
-name: lorephone
-description: 폰 속 이야기, 톡 소설, 폰으로 하는 미연시나 추리를 lorephone 글 파일(story.md) 하나로 쓰고 고친다. Use when the user wants to write, extend or fix a found-phone story, chat fiction, phone-based visual novel or dating sim with lorephone, or asks about clue chains, hidden affection stats, routes or endings in a story.md.
+name: phone-anything
+description: 폰 속 이야기, 톡 소설, 폰으로 하는 미연시나 추리를 Phone-Anything 글 파일(story.md) 하나로 쓰고 고친다. Use when the user wants to write, extend or fix a found-phone story, chat fiction, phone-based visual novel or dating sim with Phone-Anything, or asks about clue chains, hidden affection stats, routes or endings in a story.md.
 license: MIT
 ---
 
-# lorephone로 이야기 쓰기
+# Phone-Anything으로 이야기 쓰기
 
-작품 하나는 폴더 하나다. `story.md`를 쓰면 메신저, 캘린더, 사진, 메모, 지도, 전화가 든 폰이 된다. 이 문서는 순서와 기준만 정한다.
+작품 하나는 폴더 하나다. `story.md`를 쓰면 메신저, 전화, 캘린더, 사진, 메모, 지도, 사진 피드(insta), 짧은 글(tweets), 챗봇(ai), 브라우저가 든 폰이 된다. 배경과 인물, 대사창이 나오는 미연시 장면(`scene`, `stand`)도 같은 파일에 쓴다. 이 문서는 순서와 기준만 정한다.
 
 ## 먼저 준비한다
 
-이 파일이 있는 폴더에서 두 단계 위(`../../`)에 `bin/lorephone.js`와 `docs/FORMAT.md`가 있으면 lorephone 폴더나 플러그인 안이다.
+이 파일이 있는 폴더에서 두 단계 위(`../../`)에 `bin/phone-anything.js`와 `docs/FORMAT.md`가 있으면 Phone-Anything 폴더나 플러그인 안이다.
 
 | | 있을 때 | 없을 때 |
 |---|---|---|
-| 명령 | `node <그 폴더>/bin/lorephone.js` | `npx --allow-git=root github:taejs/lorephone` |
-| 형식 문서 | `<그 폴더>/docs/FORMAT.md`, 영어는 `FORMAT.en.md` | `npx --allow-git=root github:taejs/lorephone format --lang ko`, 영어는 `en` |
+| 명령 | `node <그 폴더>/bin/phone-anything.js` | `npx --allow-git=root github:taejs/Phone-Anything` |
+| 형식 문서 | `<그 폴더>/docs/FORMAT.md`, 영어는 `FORMAT.en.md` | `npx --allow-git=root github:taejs/Phone-Anything format --lang ko`, 영어는 `en` |
 
-아래에서 `lorephone`은 이 명령이다. **글을 쓰기 전에 형식 문서를 처음부터 끝까지 읽는다.** 문법은 여기에 다시 적지 않는다.
+아래에서 `phone-anything`은 이 명령이다. **글을 쓰기 전에 형식 문서를 처음부터 끝까지 읽는다.** 문법은 여기에 다시 적지 않는다.
 
 그다음 이 순서로 읽는다. 셋 다 짧다.
 
@@ -28,8 +28,8 @@ license: MIT
 ## 순서
 
 1. **줄거리를 두 문장으로 줄인다.** 첫 문장은 플레이어가 누구이고 왜 이 폰을 보게 되었는지, 둘째 문장은 무엇을 알게 되면 처음 생각이 뒤집히는지다. 사용자가 준 것이 모자라면 스스로 정하고, 정한 것을 마지막에 알린다.
-2. **설계표를 쓴다.** `lorephone init <폴더> --lang ko`(영어 작품이면 `en`)로 폴더를 만들고, 그 안에 `design.md`를 [references/design.md](references/design.md)의 틀대로 채운다. 인물, 비밀, 단서 사슬, 숨은 수치, 엔딩이 들어간다. 예제의 글은 비우고 `images/`의 예제 그림은 지운다.
-3. **뼈대부터 돌게 한다.** 엔딩, 잠금과 단서, 엔딩까지 가는 사건만 대사 한두 줄씩으로 먼저 쓴다. 그림 자리에는 빈 SVG를 둔다(파일이 하나라도 없으면 `check`가 엔딩을 찾아보지 않는다). `lorephone check <폴더>`가 통과하면 사건 → 폰 안에 있던 것 → 생활 흔적 순서로 채우고, 한 덩어리마다 `check`를 돌린다.
+2. **설계표를 쓴다.** `phone-anything init <폴더> --lang ko`(영어 작품이면 `en`)로 폴더를 만들고, 그 안에 `design.md`를 [references/design.md](references/design.md)의 틀대로 채운다. 인물, 비밀, 단서 사슬, 숨은 수치, 엔딩이 들어간다. 예제의 글은 비우고 `images/`의 예제 그림은 지운다.
+3. **뼈대부터 돌게 한다.** 엔딩, 잠금과 단서, 엔딩까지 가는 사건만 대사 한두 줄씩으로 먼저 쓴다. 그림 자리에는 빈 SVG를 둔다(파일이 하나라도 없으면 `check`가 엔딩을 찾아보지 않는다). `phone-anything check <폴더>`가 통과하면 사건 → 폰 안에 있던 것 → 생활 흔적 순서로 채우고, 한 덩어리마다 `check`를 돌린다.
 4. **대사를 고친다.** [references/talk.md](references/talk.md)의 "마지막 점검"을 한 줄씩 한다. 첫 원고의 대사는 거의 언제나 길고 친절하다.
 5. **도달성을 점검한다.** 아래 "끝났다고 말하기 전에"를 모두 통과시킨다.
 6. **직접 플레이한다.** 아래 "플레이 확인"대로 한다.
@@ -38,13 +38,13 @@ license: MIT
 
 ## 끝났다고 말하기 전에
 
-`lorephone check <폴더> --routes`로 본다.
+`phone-anything check <폴더> --routes`로 본다.
 
 - 오류가 0개다. 경고와 참고는 하나씩 읽고, 남겨 둘 것은 이유가 있어야 한다.
 - 모든 엔딩에 닿는다. "할 수 있는 일을 다 해 보았습니다"가 나오면 완전한 확인이다. 이야기가 커서 멈췄다고 나오는 것은 흔한 일이고 실패가 아니다. 그때는 아래 "직접 해 볼 사람들"을 더 꼼꼼히 하고, 멈췄다고 보고한다.
 - 폰 안의 잠금마다 `clue:`가 있다. 없으면 `check`는 사슬이 끊겨도 모른다.
 - `--routes`의 길을 읽는다. 엔딩으로 가는 까닭이 설계표와 다르거나, 단서를 하나도 보지 않고 진엔딩에 닿으면 조건을 고친다.
-- `lorephone check <폴더> --read`로 엔딩마다 찍힌 대본을 읽는다. 말이 겹치는 곳, 엉뚱한 방에 뜬 선택지, 앞뒤가 안 맞는 반응을 여기서 찾는다. 기계는 쉬지 않고 누르므로 실제보다 촘촘하다.
+- `phone-anything check <폴더> --read`로 엔딩마다 찍힌 대본을 읽는다. 말이 겹치는 곳, 엉뚱한 방에 뜬 선택지, 앞뒤가 안 맞는 반응을 여기서 찾는다. 기계는 쉬지 않고 누르므로 실제보다 촘촘하다.
 - `check`가 모르는 것은 직접 센다. 힌트와 단서만 보고 사람이 비밀번호를 떠올릴 수 있는지, 날짜와 요일이 맞는지.
 
 `check`는 단서를 본 뒤에만 잠금을 푸는 반듯한 플레이어다. 직접 해 볼 사람들은 이렇다. 한 명씩 사건을 따라가 본다.
@@ -56,10 +56,10 @@ license: MIT
 
 ## 플레이 확인
 
-`lorephone build <폴더>`를 하면 `dist/index.html`이 나온다. 폭 390px로 열고, `--routes`의 길을 두 개 이상 따라가며 화면을 찍어 본다. 하나는 진엔딩, 하나는 가장 빨리 끝나는 길이다.
+`phone-anything build <폴더>`를 하면 `dist/index.html`이 나온다. 폭 390px로 열고, `--routes`의 길을 두 개 이상 따라가며 화면을 찍어 본다. 하나는 진엔딩, 하나는 가장 빨리 끝나는 길이다.
 
-- 브라우저 도구가 있으면 그것으로 연다. 주소 뒤에 `?fresh&clock=manual`을 붙이면 `lorephone.advance(5000)`으로 이야기 시간을 5초씩 넘길 수 있다.
-- Playwright를 쓸 수 있으면 lorephone 폴더의 `src/autoplay.js`가 `check --json`의 길을 실제 클릭으로 따라간다. 쓰는 법은 그 파일 맨 위에 있다. 작품 폴더에 설치하지는 않는다.
+- 브라우저 도구가 있으면 그것으로 연다. 주소 뒤에 `?fresh&clock=manual`을 붙이면 `phoneAnything.advance(5000)`으로 이야기 시간을 5초씩 넘길 수 있다.
+- Playwright를 쓸 수 있으면 Phone-Anything 폴더의 `src/autoplay.js`가 `check --json`의 길을 실제 클릭으로 따라간다. 쓰는 법은 그 파일 맨 위에 있다. 작품 폴더에 설치하지는 않는다.
 - 둘 다 없으면 `--read`의 대본을 모두 읽고, 화면으로는 보지 못했다고 알린다.
 
 볼 것은 다섯 가지다.
@@ -82,4 +82,4 @@ license: MIT
 
 폴더 위치, 여는 명령, 엔딩 수와 `check` 결과, 플레이해 본 길, 스스로 정한 것, 확인하지 못한 것을 짧게 적는다. 진엔딩의 내용은 물어보기 전에는 말하지 않는다.
 
-색과 글꼴을 바꾸고 싶어 하면 `lorephone theme`를 쓴다. 쓰는 법과 미리 만든 테마 이름은 인자 없이 치면 나온다. 앱마다 느낌을 달리하려면 `lorephone theme <출처> > themes/chat.json`으로 따로 뽑아, `## messages` 같은 앱 제목 아래에 `theme: themes/chat.json`을 적는다.
+색과 글꼴을 바꾸고 싶어 하면 `phone-anything theme`를 쓴다. 쓰는 법과 미리 만든 테마 이름은 인자 없이 치면 나온다. 앱마다 느낌을 달리하려면 `phone-anything theme <출처> > themes/chat.json`으로 따로 뽑아, `## messages` 같은 앱 제목 아래에 `theme: themes/chat.json`을 적는다.

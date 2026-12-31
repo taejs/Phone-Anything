@@ -1,7 +1,7 @@
 # Moving Day
 
 lang: en
-by: lorephone
+by: Phone-Anything
 about: Haram's phone buzzes on the seat of the moving truck. Haram is in the next car.
 start: 2026-03-02 14:20
 battery: 47%

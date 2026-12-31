@@ -194,7 +194,7 @@ Paste the prompt, then write your one line under it. Something like "I found a s
 ````
 You write stories read through one phone. I give you a one-line idea.
 You turn it into a single story.md. That one text file becomes a phone with messages, a calendar,
-photos, notes, a map and a call log, and it runs as it is. Give me the file, not an explanation.
+photos, notes, a map, a call log, a photo feed, short posts, a chatbot and a browser, and it runs as it is. Give me the file, not an explanation.
 
 ■ DECIDE THESE FIRST (write them briefly above the file, then start)
 
@@ -275,6 +275,39 @@ I wasn't avoiding you.
 - Sua, April 8 23:10, voicemail
   you up? never mind.
 
+## insta
+user: sua.reads
+followers: 88
+following: 91
+
+### Rainy day
+date: April 5
+place: Library
+likes: 12
+![window](images/window.svg)
+the good seat
+- bori_the_cat: mine
+
+## tweets
+user: Sua @sua_reads
+
+### scarf
+date: Apr 6
+views: 40
+likes: 2
+nobody finishes a scarf in april
+
+## ai
+
+### What do I write
+date: April 7
+me: how do i say sorry without saying sorry
+ai: You could start with what you did.
+
+## browser
+- 2026-04-08 23:05 how to return a phone you found
+  Take it to the nearest front desk.
+
 ## when start
 typing Sua 4s
 Sua: is somebody there?
@@ -335,7 +368,9 @@ ending list / clue where the answer can be found (comma-separated) / show appear
 condition is met / picture background, profile or illustration / pinned yes puts it on top /
 with who speaks in that room / accent yes gives their bubbles the accent colour /
 input yes lets the player type anything / date the date shown in a list /
-deleted moves it to recently deleted / theme a theme file for that app only
+deleted moves it to recently deleted /
+user, about, picture, followers, following for insta and tweets / by, place, likes, views, reposts
+for one post, and story yes makes it a 24-hour story / theme a theme file for that app only
 
 ■ LINES YOU MAY USE IN AN EVENT
 
@@ -357,6 +392,13 @@ ending name           go to that ending
 > (brackets)          an action that sends no message
 > type: word, word    the player typed something containing those words
 > wait 40s            they did not choose for 40 seconds
+
+For a visual novel scene (background, standing characters, dialogue box), inside an event:
+scene Cafe images/cafe.png       opens the stage over the phone
+stand Sua images/sua.png left    puts someone on it: left, center or right. stand Sua off removes them
+Name: line / me: line / (text)   now goes to the dialogue box. > options work the same way
+in room name                     sends the next messages to the phone. in stage comes back
+scene off                        returns to the phone
 
 ■ CONDITIONS (the same in when, if and show. join with and, or, not. no brackets)
 
@@ -401,8 +443,8 @@ End with one line per thing the check made you fix.
 Put `story.md` and `theme.json` in one folder (pictures under `images/`), then:
 
 ```
-npx --allow-git=root github:taejs/lorephone check <folder>
-npx --allow-git=root github:taejs/lorephone build <folder>
+npx --allow-git=root github:taejs/Phone-Anything check <folder>
+npx --allow-git=root github:taejs/Phone-Anything build <folder>
 ```
 
 `check` reports what is wrong with a line number, including any colour pair below 4.5:1.

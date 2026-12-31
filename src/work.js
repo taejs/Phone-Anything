@@ -29,7 +29,7 @@ export class WorkError extends Error {
 export function readWork(dir, { theme: themePath } = {}) {
   if (!fs.existsSync(dir)) throw new WorkError(`폴더가 없습니다: ${dir}`, `There is no folder ${dir}`)
   const names = fs.readdirSync(dir).filter((name) => /^story(\.[a-z-]+)?\.md$/i.test(name)).sort()
-  if (!names.length) throw new WorkError(`${dir}에 story.md가 없습니다. 새로 만들려면: lorephone init <폴더>`, `There is no story.md in ${dir}. To make one: lorephone init <folder>`)
+  if (!names.length) throw new WorkError(`${dir}에 story.md가 없습니다. 새로 만들려면: phone-anything init <폴더>`, `There is no story.md in ${dir}. To make one: phone-anything init <folder>`)
   const files = new Set()
   const inFolder = (file) => fs.existsSync(path.join(dir, file)) && fs.statSync(path.join(dir, file)).isFile()
 

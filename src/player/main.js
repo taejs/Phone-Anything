@@ -7,7 +7,7 @@ import { bindGestures } from './controller/gestures.js'
 import { createPlayer, readLink, save, snapshot } from './controller/storage.js'
 
 const root = /** @type {HTMLElement} */ (document.getElementById('app'))
-const p = createPlayer(root, window.LOREPHONE, new URLSearchParams(location.search))
+const p = createPlayer(root, window.PHONE_ANYTHING, new URLSearchParams(location.search))
 const DO = actions(p)
 trackScroll(root)
 bindActions(root, p.ui, DO)
@@ -20,7 +20,7 @@ document.addEventListener('visibilitychange', persist)
 
 // 글을 쓰면서 보거나, 영상을 찍거나, 자동으로 플레이할 때 쓰는 손잡이
 Object.assign(window, {
-  lorephone: {
+  phoneAnything: {
     get story() { return p.story },
     get state() { return p.s },
     get now() { return p.now },

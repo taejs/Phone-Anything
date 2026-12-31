@@ -11,10 +11,10 @@ import { parse } from '../src/parse.js'
 import { contrast, parseTheme, variables } from '../src/theme.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lorephone-'))
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-anything-'))
 after(() => fs.rmSync(temp, { recursive: true }))
 const run = (...args) => {
-  const { status, stdout, stderr } = spawnSync('node', [path.join(root, 'bin/lorephone.js'), ...args], { cwd: temp, encoding: 'utf8' })
+  const { status, stdout, stderr } = spawnSync('node', [path.join(root, 'bin/phone-anything.js'), ...args], { cwd: temp, encoding: 'utf8' })
   return { status, out: stdout + stderr }
 }
 const file = (...parts) => fs.readFileSync(path.join(temp, ...parts), 'utf8')
@@ -37,7 +37,7 @@ test('내보낸 것은 file://에서 열리는 스크립트이고 바깥을 부�
   assert.doesNotMatch(file('mine/dist/index.html'), /type="module"|(src|href)="\//)
   const window = {}
   vm.runInNewContext(file('mine/dist/story.js'), { window })
-  assert.equal(window.LOREPHONE.stories[0].title, '두고 간 폰')
+  assert.equal(window.PHONE_ANYTHING.stories[0].title, '두고 간 폰')
   assert.doesNotMatch(file('mine/dist/story.js'), /"clue"|"line"/)
 })
 

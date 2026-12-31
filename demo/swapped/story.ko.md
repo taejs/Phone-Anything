@@ -1,7 +1,7 @@
 # 바뀐 폰
 
 lang: ko
-by: lorephone
+by: Phone-Anything
 about: 데이트하고 집에 왔는데 주머니에 든 게 솔의 폰이다. 내 폰은 솔이 갖고 있다.
 start: 2026-01-07 23:40
 battery: 23%

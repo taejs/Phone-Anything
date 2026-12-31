@@ -1,7 +1,7 @@
 # 이사 가는 날
 
 lang: ko
-by: lorephone
+by: Phone-Anything
 about: 이삿짐 트럭 조수석에서 하람의 폰이 울린다. 하람은 다음 차를 타고 온다.
 start: 2026-03-02 14:20
 battery: 47%

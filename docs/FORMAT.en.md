@@ -18,7 +18,7 @@ There are four rules.
 3. A message is `Name: what they say`. The owner of the phone (the bubbles on the right) is always `me:`.
 4. A line indented by two spaces belongs to the line above it.
 
-A line that starts with `//` is a note to yourself and never appears on screen. `lorephone check` lists the lines that are wrong, with their line numbers.
+A line that starts with `//` is a note to yourself and never appears on screen. `phone-anything check` lists the lines that are wrong, with their line numbers.
 
 ## About the story
 
@@ -352,4 +352,4 @@ Put `story.ko.md` and `story.en.md` side by side and one site offers both langua
 - `font.ui` is for the whole screen. `font.letter` is for notes, captions and endings. To include a font file, add `"files": { "Font name": "fonts/file.woff2" }` inside `font`. Web addresses are not allowed.
 - `radius` goes from 0 to 28 and `space` from 6 to 12, in px. A larger `space` widens the spacing of the whole phone.
 - `check` tells you when the contrast between text and its background is below 4.5:1.
-- To give one app its own look, write `theme: themes/yellow.json` below the heading of the app. The file has the same format as `theme.json`, and its font files are also looked up from the story folder. `lorephone theme <source> > themes/yellow.json` saves a theme straight into such a file. `examples/moving` is an example.
+- To give one app its own look, write `theme: themes/yellow.json` below the heading of the app. The file has the same format as `theme.json`, and its font files are also looked up from the story folder. `phone-anything theme <source> > themes/yellow.json` saves a theme straight into such a file. `examples/moving` is an example.

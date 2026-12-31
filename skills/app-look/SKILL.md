@@ -1,6 +1,6 @@
 ---
 name: app-look
-description: 앱 화면 캡처나 앱 이름을 받아 색, 글자, 모서리, 간격, 움직임을 하나하나 재서 lorephone 폰 안의 앱 껍데기로 옮긴다. Use when the user gives a screenshot, screen recording, app name or URL and wants that look copied into a lorephone story's theme.json or app skin, or asks to measure design tokens exactly instead of eyeballing them.
+description: 앱 화면 캡처나 앱 이름을 받아 색, 글자, 모서리, 간격, 움직임을 하나하나 재서 Phone-Anything 폰 안의 앱 껍데기로 옮긴다. Use when the user gives a screenshot, screen recording, app name or URL and wants that look copied into a Phone-Anything story's theme.json or app skin, or asks to measure design tokens exactly instead of eyeballing them.
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ license: MIT
 
 ## 먼저 준비한다
 
-이 파일이 있는 폴더에서 두 단계 위(`../../`)에 `bin/lorephone.js`가 있으면 lorephone 폴더나 플러그인 안이다. 명령과 형식 문서를 찾는 법은 [lorephone 스킬](../lorephone/SKILL.md)의 "먼저 준비한다"와 같다. `docs/FORMAT.md`의 `theme.json` 대목과 `src/theme.js`의 값 범위를 먼저 읽는다.
+이 파일이 있는 폴더에서 두 단계 위(`../../`)에 `bin/phone-anything.js`가 있으면 Phone-Anything 폴더나 플러그인 안이다. 명령과 형식 문서를 찾는 법은 [Phone-Anything 스킬](../phone-anything/SKILL.md)의 "먼저 준비한다"와 같다. `docs/FORMAT.md`의 `theme.json` 대목과 `src/theme.js`의 값 범위를 먼저 읽는다.
 
 재는 도구는 이 폴더의 `scripts/measure.mjs`다. 설치할 것이 없고 PNG만 읽는다.
 
@@ -41,7 +41,7 @@ node scripts/measure.mjs compare <a> <b> --out <폴더>        차이와 나란�
 | 캡처 그림 | 배율부터 정한다. `배율 = 그림 가로 픽셀 ÷ 기기 pt 가로`. 1206px이면 402pt에 3배다. [measure.md의 기기 표](references/measure.md#기기-폭)를 본다 |
 | 화면 녹화 | `ffmpeg -i clip.mov -vf fps=60 -start_number 0 frame-%04d.png`로 편다. ffmpeg가 없으면 없다고 말하고 움직임은 `unknown`으로 둔다 |
 | 앱 이름만 | 그 앱이 스스로 공개한 그림(스토어 소개 화면, 공식 사이트)을 찾아 쓴다. 어느 판(버전)과 언제의 화면인지 반드시 적는다. 기억으로 색을 적지 않는다 |
-| 사이트 주소 | `lorephone theme <주소>`가 색과 글꼴 계열을 먼저 뽑아 준다. 거기서 시작해 캡처로 나머지를 잰다 |
+| 사이트 주소 | `phone-anything theme <주소>`가 색과 글꼴 계열을 먼저 뽑아 준다. 거기서 시작해 캡처로 나머지를 잰다 |
 | Xcode가 있다 | 아이폰 기본 앱이면 자를 댈 필요가 없다. 아래 참조 |
 
 **Xcode가 있을 때.** 시뮬레이터의 기본 앱은 접근성 정보에 모든 칸의 자리가 pt로 들어 있다. 호스트 앱 없는 UI 테스트 대상을 하나 만들고 이것만 돌린다.
@@ -72,11 +72,11 @@ print(app.debugDescription)   // 칸마다 {{x, y}, {w, h}}가 pt로 찍힌다
 
 ### 4. 옮긴다
 
-[references/map.md](references/map.md)의 표대로 `theme.json`에 담는다. `theme.json`이 담는 것은 색 아홉 가지, 글꼴 두 가지, 모서리 셋, 간격 하나뿐이다. 그보다 많이 필요하면 앱 전용 CSS를 따로 쓴다. 앱 하나만 바꿀 때는 `lorephone theme`으로 뽑아 `themes/<앱>.json`에 넣고 앱 제목 아래 `theme: themes/<앱>.json`을 적는다.
+[references/map.md](references/map.md)의 표대로 `theme.json`에 담는다. `theme.json`이 담는 것은 색 아홉 가지, 글꼴 두 가지, 모서리 셋, 간격 하나뿐이다. 그보다 많이 필요하면 앱 전용 CSS를 따로 쓴다. 앱 하나만 바꿀 때는 `phone-anything theme`으로 뽑아 `themes/<앱>.json`에 넣고 앱 제목 아래 `theme: themes/<앱>.json`을 적는다.
 
 ### 5. 나란히 놓고 고친다
 
-우리 화면을 **원본과 같은 폭, 같은 배율**로 찍는다. `lorephone build`한 뒤 브라우저 도구로 `?fresh&clock=manual`을 붙여 열고, 원본과 같은 자리까지 가서 찍는다.
+우리 화면을 **원본과 같은 폭, 같은 배율**로 찍는다. `phone-anything build`한 뒤 브라우저 도구로 `?fresh&clock=manual`을 붙여 열고, 원본과 같은 자리까지 가서 찍는다.
 
 ```
 node scripts/measure.mjs compare 원본.png 우리.png --out . --shrink 3
@@ -95,7 +95,7 @@ node scripts/measure.mjs compare 원본.png 우리.png --out . --shrink 3
 
 ### 6. 마지막 점검
 
-`lorephone check <폴더>`를 돌린다. 테마의 대비가 4.5:1보다 낮으면 오류가 난다. 원본 앱이 그 기준을 넘지 못하는 색을 쓰는 일은 흔하다. 그때는 **글자색의 밝기만 옮겨 맞추고, 바꿨다는 사실과 원래 값을 `look.md`에 적는다.** 색을 그대로 두려고 `check`를 건너뛰지 않는다.
+`phone-anything check <폴더>`를 돌린다. 테마의 대비가 4.5:1보다 낮으면 오류가 난다. 원본 앱이 그 기준을 넘지 못하는 색을 쓰는 일은 흔하다. 그때는 **글자색의 밝기만 옮겨 맞추고, 바꿨다는 사실과 원래 값을 `look.md`에 적는다.** 색을 그대로 두려고 `check`를 건너뛰지 않는다.
 
 ## 이름과 선
 

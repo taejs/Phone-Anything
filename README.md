@@ -1,14 +1,41 @@
-# lorephone
+# Phone-Anything
 
-[한국어](README.ko.md)
+**Turn any story into a phone you can snoop through.**
 
-Write a story inside a phone, in one text file. Messages arrive while the player looks around, clues are spread across the apps, and what the player says decides the ending.
+English · [한국어](README.ko.md)
 
-**[Play "Swapped" in your browser](https://taejs.github.io/lorephone/)**. It takes about 10 minutes and has 5 endings.
+One text file becomes a whole phone: a lock screen, live messages, ten apps full of clues, calls, and endings that depend on what the player says. It runs in any browser, with no server.
 
-<a href="https://taejs.github.io/lorephone/"><img src="docs/assets/hook.en.gif" width="330" alt="A lock screen at 23:40. Sol writes: i think we swapped phones, don't open anything till then. Then J, with a heart, writes: did you tell them yet? A movie ticket on the wallpaper gives away the code, 0921."></a>
+<a href="https://taejs.github.io/Phone-Anything/"><img src="docs/assets/hook.en.gif" width="330" alt="A lock screen at 23:40. Sol writes: i think we swapped phones, don't open anything till then. The player types the code, opens the phone and looks through the apps."></a>
 
-You get home from a date and the phone in your pocket is Sol's. Sol has yours.
+### ▶ Play one now
+
+| | The phone | |
+|---|---|---|
+| **[Swapped](https://taejs.github.io/Phone-Anything/)** | You get home from a date and the phone in your pocket is Sol's. Sol has yours. | 10 min, 5 endings |
+| **[Romeo's Phone](https://taejs.github.io/Phone-Anything/romeo/)** | You found it on the road to Mantua. The one message that matters is still unread. | 5 min, 3 endings |
+| **[The Folded Page](https://taejs.github.io/Phone-Anything/stage/)** | A visual novel. A used bookshop closes in three days, and two people keep finding reasons to come back. | 5 min, 4 endings |
+
+Whose phone should be next? [Tell us](https://github.com/taejs/Phone-Anything/issues/new?template=phone.yml), or make it.
+
+## Make your own
+
+**With an AI agent.** Paste this into Claude Code, Codex, or any agent that can run commands:
+
+```text
+Install the skills from https://github.com/taejs/Phone-Anything, then turn this into a phone: <your story in two sentences>
+```
+
+**In your browser.** Copy the [starter template](https://github.com/taejs/Phone-Anything-starter), edit the story file on GitHub, and get your own link. No code, nothing to install.
+
+**On your computer.** You need [Node.js](https://nodejs.org) 20 or later.
+
+```
+npx --allow-git=root github:taejs/Phone-Anything init my-story --lang en
+npx --allow-git=root github:taejs/Phone-Anything dev my-story
+```
+
+Edit `my-story/story.md`, and the phone updates every time you save. `check` plays the story by itself and tells you which endings nobody can reach. `build` writes a folder you can host anywhere.
 
 ## The file and the screen
 
@@ -29,113 +56,66 @@ if read J ♥
 ```
 
 </td>
-<td><img src="docs/assets/chat.en.png" width="330" alt="The same scene on the phone: three messages from Sol and two answers to choose from."></td>
+<td><img src="docs/assets/chat.en.png" width="330" alt="The same scene on the phone: messages from Sol and two answers to choose from."></td>
 </tr>
 </table>
 
-Sol says this only to a player who opened J's message. `>` is an answer the player can pick, and `trust` is a number the player never sees. The scene comes from [the script of the demo](demo/swapped/story.en.md), without its `else` branch.
+Sol says this only to a player who opened J's message. `>` is an answer the player can pick, and `trust` is a number the player never sees. The [format guide](docs/FORMAT.en.md) fits on one page.
 
-The [format guide](docs/FORMAT.en.md) describes everything you can write, on one page.
+## What is inside
 
-## Make your own
+![Ten screens of the phone: lock screen, home, messages, a photo feed, short posts, a chatbot, calendar, photos, maps and a browser](docs/assets/apps.en.png)
 
-### Without installing anything
+- **It feels like a phone.** Sizes, colors and spacing were measured on real iOS screens, and apps open and swipe away with spring motion. Every icon is drawn for this project.
+- **Ten apps.** Messages, Phone, Calendar, Photos, Notes, Maps, and four you will recognize: Outstagram, Y, ChatGBT and Savanna.
+- **Clues across apps.** The passcode is in the calendar, the date is in a photo, and the reason is in a deleted note.
+- **Lock screen editor.** Press and hold to change the wallpaper, clock font and color.
+- **Visual novel mode.** Backgrounds, standing characters and a dialogue box, in the same file. [How to write a scene](docs/FORMAT.en.md)
+- **A look for every app.** Give one app its own [theme](docs/FORMAT.en.md#themejson), or take colors from a website with `theme`. [See one](https://taejs.github.io/Phone-Anything/moving/)
+- **Two languages in one link**, saving, a list of endings, and a trial version.
 
-Copy the [starter template](https://github.com/taejs/lorephone-starter), edit the story file on GitHub, and get your own address. You do not need to know how to code. The template explains the four steps.
+## Copy the look of any app
 
-### On your computer
+Give the [app-look skill](skills/app-look/SKILL.md) a screenshot or an app's name. It counts pixels, writes down every color, size and corner, and turns them into a skin for one app in your phone. Without an agent, paste the [master prompt](docs/MASTER-PROMPT.en.md) into any AI chat.
 
-You need [Node.js](https://nodejs.org) 20 or later.
-
-```
-npx --allow-git=root github:taejs/lorephone init my-story --lang en
-npx --allow-git=root github:taejs/lorephone dev my-story
-```
-
-Open the address that `dev` prints, then edit `my-story/story.md`. The page updates every time you save.
-
-```
-npx --allow-git=root github:taejs/lorephone check my-story
-npx --allow-git=root github:taejs/lorephone build my-story
-```
-
-`check` lists the lines that are wrong. It also plays the story by itself and tells you which endings it could not reach. `build` writes `my-story/dist`, a folder that opens without a server. You can put it on GitHub Pages or any other host.
-
-lorephone is not on npm, and npm 12 refuses packages from GitHub by default. `--allow-git=root` allows this one.
-
-## Give each app its own look
-
-Out of the box, the phone looks like the built-in apps of an iPhone. Add a theme and any app can look different.
-
-![The home screen and five apps of one phone, each with different colors and fonts](docs/assets/themes.en.png)
-
-Write one line under the name of an app:
+In Claude Code, both skills come as a plugin:
 
 ```
-## messages
-theme: themes/yuja.json
+/plugin marketplace add taejs/Phone-Anything
+/plugin install phone-anything@phone-anything
 ```
 
-The app, its icon and its notifications use that theme. Every other app keeps the theme of the phone. You can [play this example](https://taejs.github.io/lorephone/moving/).
+## Use the pieces
 
-You can write a theme by hand, or start from a ready-made one or from a website:
+One app is one folder, and nothing depends on a framework. Take only what you need:
 
-```
-npx --allow-git=root github:taejs/lorephone theme https://example.com my-story
-npx --allow-git=root github:taejs/lorephone theme yuja > my-story/yuja.json
-```
-
-The first command changes the whole phone. The second one makes a file for a single app. lorephone takes colors, the kind of font, corners and spacing from a site. It does not copy names, logos, icons, pictures or font files.
-
-## Write with an agent
-
-The repository includes a [skill](skills/lorephone/SKILL.md) that helps Claude Code and other agents write in this format. It covers clue chains, chat dialogue and checking that every ending can be reached. In Claude Code:
-
-```
-/plugin marketplace add taejs/lorephone
-/plugin install lorephone@lorephone
+```js
+import { glassButton, tabBar } from 'phone-anything/ui'
+import { spring } from 'phone-anything/motion'
+import { appIcon } from 'phone-anything/icons'
 ```
 
-Then describe your story in two sentences. You get a draft that passes `check`. Expect to rewrite the dialogue.
+- [Add an app](docs/ADD_APP.en.md) in one folder and one line
+- [Use the pieces in your project](docs/REUSE.en.md)
+- [How the code is organized](docs/ARCHITECTURE.en.md)
 
-A second [skill](skills/app-look/SKILL.md) takes a screenshot of an app and measures its colors, type, corners and spacing one by one into a skin for a phone in your story. It counts pixels instead of eyeballing them.
+## Good to know
 
-Without an agent, there are [two prompts](docs/MASTER-PROMPT.en.md) you can paste into any AI chat. One screenshot gets you a token sheet and a `theme.json`; one line of an idea gets you a `story.md`.
+- Every line is one you wrote. No language model runs while someone plays.
+- A finished story makes no outside requests. The script is in the exported files, so a curious player can read ahead.
+- There is no sound and no visual editor.
+- It is not on npm yet. npm 12 refuses packages from GitHub by default, which is why the commands use `--allow-git=root`.
 
-## What it does
+<a id="rules-for-stories"></a>
 
-- A lock screen and six apps: Messages, Phone, Calendar, Photos, Notes and Map.
-- Locks with hints, typing indicators, notifications, calls the player can decline, and answers the player types.
-- Hidden numbers, jumps in time, conditions, endings and a list of the endings found.
-- Saving in the player's browser, and a code that continues the story on another device.
-- Korean and English in one site. Players can switch in the middle of the story.
-- A trial version that leaves out everything below `## trial`.
+**Three rules for stories:** no real people, no real logos or brand names, and no login or payment screens. Someone will believe them.
 
-## What it does not do
-
-- It has no server, accounts or analytics. A finished story makes no outside requests.
-- It does not run a language model while someone plays. Every line is one you wrote.
-- It has no visual editor, sound or video.
-- It cannot hide the script. The full text is in the exported files, so a curious player can read ahead. The trial version does not contain the part it leaves out.
-
-## Rules for stories
-
-- **No real people.** That includes celebrities and people you know. A fake chat with a real name on it can be passed around as a real one.
-- **No real brands.** Do not add the logos, names or icon files of real services. The built-in apps have plain names like "Messages" for this reason. The default screens follow the layout and colors of an iPhone, but every icon was drawn for this project, which has no connection to Apple.
-- **No login, identity or payment screens.** Someone will type real information into them.
+This project has no connection to Apple or to any service its apps resemble.
 
 ## Similar tools
 
-Phone stories existed long before this project. [A Normal Lost Phone](https://store.steampowered.com/app/523210/A_Normal_Lost_Phone/) and [SIMULACRA](https://store.steampowered.com/app/712730/SIMULACRA/) are good places to start.
-
-- [FoundPhone-Studio](https://github.com/keoyyo85/FoundPhone-Studio) (MIT, documentation in Chinese) has 49 app screens and multiple endings. An AI tool turns your story into JSON. Choose it if you want social feeds and many apps.
-- [Wimo](https://www.wimouniv.com/pota-revolution/guide) (Korean) lets you make a phone in a web form and hosts it for you. Choose it to put a short phone scene inside a post without touching files.
-- [Glasstale](https://github.com/Glasstale/docs) is a Godot framework that also reads plain-text story files. Choose it if you are making a game in Godot.
-
-Choose lorephone if you want to write the script yourself, in a file you can read, and keep the finished site.
+[A Normal Lost Phone](https://store.steampowered.com/app/523210/A_Normal_Lost_Phone/) and [SIMULACRA](https://store.steampowered.com/app/712730/SIMULACRA/) came long before this. If you want 49 ready-made screens, look at [FoundPhone-Studio](https://github.com/keoyyo85/FoundPhone-Studio). [Wimo](https://www.wimouniv.com/pota-revolution/guide) (Korean) makes a phone from a web form, and [Glasstale](https://github.com/Glasstale/docs) is for Godot.
 
 ## License
 
-The code and the examples are under the [MIT license](LICENSE). A story you write with lorephone is yours, and you do not have to credit it.
-
-Made something with it? Send it in [an issue](https://github.com/taejs/lorephone/issues). To change lorephone itself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+[MIT](LICENSE). The stories you write are yours. To help, see [CONTRIBUTING.md](CONTRIBUTING.md).

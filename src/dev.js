@@ -17,7 +17,7 @@ function errorPage(work) {
   const lang = work.stories[0].story.lang
   const rows = [...work.stories.map((s) => [s.name, s.problems, s.source]), ...themeReports(work).map(([name, problems]) => [name, problems, ''])].flatMap(([name, problems, source]) =>
     problems.filter((p) => p.level === 'error').map((p) => `<li><b>${name}:${p.line}</b> ${escape(explain(p, lang))}<pre>${escape(source.split('\n')[p.line - 1] ?? '')}</pre></li>`))
-  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>lorephone</title>
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Phone-Anything</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c2420;background:#eceee8}li{margin-bottom:1rem}pre{margin:.25rem 0;padding:.5rem;background:#f8f9f5;overflow-x:auto}</style>
 <h1>${lang === 'ko' ? '먼저 고칠 줄' : 'Lines to fix first'}</h1><ol>${rows.join('')}</ol><script>${LISTEN}</script>`
 }

@@ -28,9 +28,11 @@ jobs:
         env:
           SITE: ${{ steps.pages.outputs.base_url }}
         run: |
-          node bin/lorephone.js build demo/swapped --out _site --url "$SITE/"
-          node bin/lorephone.js build examples/moving --out _site/moving --url "$SITE/moving/"
-          node bin/lorephone.js build examples/hello --out _site/hello --url "$SITE/hello/"
+          node bin/phone-anything.js build demo/swapped --out _site --url "$SITE/"
+          node bin/phone-anything.js build examples/moving --out _site/moving --url "$SITE/moving/"
+          node bin/phone-anything.js build examples/hello --out _site/hello --url "$SITE/hello/"
+          node bin/phone-anything.js build demo/romeo --out _site/romeo --url "$SITE/romeo/"
+          node bin/phone-anything.js build examples/stage --out _site/stage --url "$SITE/stage/"
           cp -R site/. _site/
       - uses: actions/upload-pages-artifact@v5
       - uses: actions/deploy-pages@v5

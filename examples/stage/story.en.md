@@ -1,7 +1,7 @@
 # The Folded Page
 
 lang: en
-by: lorephone
+by: Phone-Anything
 about: A used bookshop closes in three days. Two people keep talking to you while you pack the last box.
 start: 2026-11-18 16:00
 battery: 62%

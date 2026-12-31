@@ -1,7 +1,7 @@
 {
-  "name": "lorephone",
+  "name": "phone-anything",
   "version": "0.1.0",
-  "description": "Write a found-phone story in one text file: live messages, cross-app clues, routes, endings. Static export.",
+  "description": "Turn any story into a phone you can snoop through. One text file, ten apps, live messages, endings.",
   "type": "module",
   "exports": {
     "./parse": "./src/parse.js",
@@ -16,14 +16,14 @@
     "./ui.css": "./src/player/ui.css",
     "./look.css": "./src/player/look.css"
   },
-  "bin": { "lorephone": "bin/lorephone.js" },
+  "bin": { "phone-anything": "bin/phone-anything.js" },
   "files": ["bin", "src", "docs/*.md", "examples", "tools/theme", "skills"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*.test.js tools/theme/test/*.test.js skills/*/test/*.test.js",
-    "dev": "node bin/lorephone.js dev examples/hello",
-    "check": "node bin/lorephone.js check examples/hello"
+    "dev": "node bin/phone-anything.js dev examples/hello",
+    "check": "node bin/phone-anything.js check examples/hello"
   },
-  "repository": { "type": "git", "url": "git+https://github.com/taejs/lorephone.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/taejs/Phone-Anything.git" },
   "license": "MIT"
 }

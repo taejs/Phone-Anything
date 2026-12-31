@@ -4,9 +4,9 @@
 
 ## From text to a phone
 
-`bin/lorephone.js` calls `src/cli.js`. The CLI reads the story folder through `work.js`. The parser in `parse.js` returns a story and a list of problems. `explore.js` uses the engine to look for paths to the endings.
+`bin/phone-anything.js` calls `src/cli.js`. The CLI reads the story folder through `work.js`. The parser in `parse.js` returns a story and a list of problems. `explore.js` uses the engine to look for paths to the endings.
 
-`build.js` writes four main files. `index.html` sets the theme and loads two classic scripts. `story.js` sets `window.LOREPHONE`. `player.js` runs the player. `player.css` contains the styles. Images and fonts stay local. `dev.js` uses the same functions for preview.
+`build.js` writes four main files. `index.html` sets the theme and loads two classic scripts. `story.js` sets `window.PHONE_ANYTHING`. `player.js` runs the player. `player.css` contains the styles. Images and fonts stay local. `dev.js` uses the same functions for preview.
 
 ## Code map
 

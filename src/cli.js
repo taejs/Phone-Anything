@@ -12,14 +12,14 @@ import { format, hasErrors, playthrough, readWork, themeReports, WorkError } fro
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const HELP = {
-  ko: `lorephone: 글 파일 하나로 만드는 폰 속 이야기
+  ko: `phone-anything: 글 파일 하나로 만드는 폰 속 이야기
 
-  lorephone init <폴더>      새 작품 폴더를 만든다
-  lorephone dev [폴더]       브라우저에서 보면서 쓴다. 저장하면 화면이 바뀐다
-  lorephone check [폴더]     틀린 줄, 끊긴 단서, 닿을 수 없는 엔딩을 찾는다
-  lorephone build [폴더]     서버 없이 열리는 정적 폴더(dist)로 내보낸다
-  lorephone format           글 파일 형식 문서를 보여 준다
-  lorephone theme <주소>     사이트의 색과 글꼴로 테마 파일을 만든다
+  phone-anything init <폴더>      새 작품 폴더를 만든다
+  phone-anything dev [폴더]       브라우저에서 보면서 쓴다. 저장하면 화면이 바뀐다
+  phone-anything check [폴더]     틀린 줄, 끊긴 단서, 닿을 수 없는 엔딩을 찾는다
+  phone-anything build [폴더]     서버 없이 열리는 정적 폴더(dist)로 내보낸다
+  phone-anything format           글 파일 형식 문서를 보여 준다
+  phone-anything theme <주소>     사이트의 색과 글꼴로 테마 파일을 만든다
 
   init   --lang ko|en        어느 언어의 예제로 시작할지
   dev    --port 4173
@@ -32,14 +32,14 @@ const HELP = {
          --trial             ## trial 아래를 뺀 체험판을 만든다
   --lang ko|en               안내와 오류의 언어 (기본값: 글 파일의 lang)
 `,
-  en: `lorephone: a story inside a phone, from one text file
+  en: `phone-anything: a story inside a phone, from one text file
 
-  lorephone init <folder>    Make a new story folder
-  lorephone dev [folder]     Write with a live preview
-  lorephone check [folder]   Find bad lines, broken clues and unreachable endings
-  lorephone build [folder]   Export a static folder (dist) that opens without a server
-  lorephone format           Print the story file format
-  lorephone theme <url>      Make a theme file from the colors and fonts of a site
+  phone-anything init <folder>    Make a new story folder
+  phone-anything dev [folder]     Write with a live preview
+  phone-anything check [folder]   Find bad lines, broken clues and unreachable endings
+  phone-anything build [folder]   Export a static folder (dist) that opens without a server
+  phone-anything format           Print the story file format
+  phone-anything theme <url>      Make a theme file from the colors and fonts of a site
 
   init   --lang ko|en        Language of the starter story
   dev    --port 4173
@@ -101,10 +101,10 @@ function runFormat(dir, values, asked, system) {
   return 0
 }
 
-/** 방금 친 사람이 그대로 다시 칠 수 있는 명령. npx로 받아 쓰면 lorephone이라는 명령은 깔려 있지 않다. */
+/** 방금 친 사람이 그대로 다시 칠 수 있는 명령. npx로 받아 쓰면 Phone-Anything이라는 명령은 깔려 있지 않다. */
 function again() {
-  if (process.env.npm_command !== 'exec') return 'lorephone'
-  return root.split(path.sep).includes('_npx') ? 'npx --allow-git=root github:taejs/lorephone' : 'npx lorephone'
+  if (process.env.npm_command !== 'exec') return 'phone-anything'
+  return root.split(path.sep).includes('_npx') ? 'npx --allow-git=root github:taejs/Phone-Anything' : 'npx phone-anything'
 }
 
 function runInit(dir, values, asked, system) {

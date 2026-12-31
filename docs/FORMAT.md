@@ -18,7 +18,7 @@ my-story/
 3. 대사는 `이름: 할 말`로 적습니다. 폰 주인 쪽(오른쪽 말풍선)은 언제나 `me:`입니다.
 4. 두 칸 들여 쓴 줄은 바로 윗줄에 딸린 줄입니다.
 
-`//`로 시작하는 줄은 작가 메모라서 화면에 나오지 않습니다. 틀린 줄은 `lorephone check`가 줄 번호와 함께 알려 줍니다.
+`//`로 시작하는 줄은 작가 메모라서 화면에 나오지 않습니다. 틀린 줄은 `phone-anything check`가 줄 번호와 함께 알려 줍니다.
 
 ## 작품 정보
 
@@ -352,4 +352,4 @@ hint: 아는 것을 다 말해 버리면.
 - `font.ui`는 화면 전체, `font.letter`는 메모와 자막, 엔딩 글입니다. 글꼴 파일을 함께 넣으려면 `"files": { "글꼴 이름": "fonts/file.woff2" }`를 `font` 안에 적습니다. 바깥 주소는 쓸 수 없습니다.
 - `radius`는 0에서 28, `space`는 6에서 12 사이의 px 값입니다. `space`를 키우면 폰 전체의 여백이 같이 커집니다.
 - `check`는 글자와 바탕의 대비가 4.5:1보다 낮으면 알려 줍니다.
-- 앱마다 다르게 입히려면 앱 제목 아래에 `theme: themes/yellow.json`이라고 적습니다. 형식은 `theme.json`과 같고, 글꼴 파일도 작품 폴더에서 찾습니다. `lorephone theme <출처> > themes/yellow.json`으로 뽑은 테마를 바로 담을 수 있습니다. 예제는 `examples/moving`입니다.
+- 앱마다 다르게 입히려면 앱 제목 아래에 `theme: themes/yellow.json`이라고 적습니다. 형식은 `theme.json`과 같고, 글꼴 파일도 작품 폴더에서 찾습니다. `phone-anything theme <출처> > themes/yellow.json`으로 뽑은 테마를 바로 담을 수 있습니다. 예제는 `examples/moving`입니다.

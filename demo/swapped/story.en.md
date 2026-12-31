@@ -1,7 +1,7 @@
 # Swapped
 
 lang: en
-by: lorephone
+by: Phone-Anything
 about: You get home from a date and the phone in your pocket is Sol's. Sol has yours.
 start: 2026-01-07 23:40
 battery: 23%

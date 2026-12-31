@@ -202,7 +202,7 @@ if (kind === 'gif') {
 
   const wav = path.join(temp, 'sound.wav')
   writeSound(wav, film.sounds, film.t)
-  const out = path.join(root, `promo/lorephone-${lang}.mp4`)
+  const out = path.join(root, `promo/phone-anything-${lang}.mp4`)
   await ffmpeg(['-framerate', String(FPS), '-i', path.join(film.out, '%05d.png'), '-i', wav, '-vf', 'scale=1080:1080:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out])
   console.log(out, `${Math.round(fs.statSync(out).size / 1024)}KB`, `${(film.t / 1000).toFixed(1)}s`)
 }

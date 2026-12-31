@@ -1,7 +1,7 @@
 # 접힌 페이지
 
 lang: ko
-by: lorephone
+by: Phone-Anything
 about: 사흘 뒤면 문을 닫는 헌책방. 마지막 상자를 싸는 동안 두 사람이 자꾸 말을 건다.
 start: 2026-11-18 16:00
 battery: 62%

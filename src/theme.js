@@ -17,7 +17,7 @@ const LETTER = UI
 
 /** @type {Theme} */
 export const DEFAULT_THEME = {
-  name: 'lorephone',
+  name: 'phone-anything',
   color: {
     background: '#ffffff', surface: '#ffffff', text: '#000000', muted: '#6c6c72', line: '#d1d1d6',
     accent: '#0070eb', accentText: '#ffffff', bubble: '#0070eb', bubbleText: '#ffffff',
