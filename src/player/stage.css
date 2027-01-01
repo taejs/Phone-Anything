@@ -14,7 +14,8 @@
 .figure img { width: auto; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 14px 26px rgb(0 0 0 / .45)) }
 .figure.left { left: -15% }
 .figure.right { right: -15% }
-.figure.center { left: 50%; translate: -50% }
+/* 가운데 인물은 왼쪽 50%에서 시작해도 그림 너비를 반쪽에 가두지 않는다. */
+.figure.center { inset-inline: 0; display: flex; justify-content: center }
 .figure.talking { z-index: 2 }
 /* 말하지 않는 사람은 한 걸음 물러난다 */
 .figure.quiet { opacity: .9 }

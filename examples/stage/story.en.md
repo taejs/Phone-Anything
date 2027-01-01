@@ -5,7 +5,7 @@ by: Phone-Anything
 about: A used bookshop closes in three days. Two people keep talking to you while you pack the last box.
 start: 2026-11-18 16:00
 battery: 62%
-cover: images/cover.png
+cover: images/cover.jpg
 stats: Seri 0, Dogyeom 0
 
 // This example moves between a stage and the phone. scene walks on, scene off goes back to the phone.

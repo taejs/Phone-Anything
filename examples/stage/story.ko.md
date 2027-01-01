@@ -5,7 +5,7 @@ by: Phone-Anything
 about: 사흘 뒤면 문을 닫는 헌책방. 마지막 상자를 싸는 동안 두 사람이 자꾸 말을 건다.
 start: 2026-11-18 16:00
 battery: 62%
-cover: images/cover.png
+cover: images/cover.jpg
 stats: 세리 0, 도겸 0
 
 // 무대와 폰을 오가는 예제다. scene으로 무대에 들어가고 scene off로 폰에 돌아온다.

@@ -4,7 +4,7 @@
 
 **글 파일 하나로 독자가 직접 열고 답장할 수 있는 가상의 폰을 만드세요.**
 
-<a href="https://taejs.github.io/Phone-Anything/?lang=ko"><img src="docs/assets/hook.ko.gif" width="330" alt="구독을 해지하시겠습니까? 게임 속 폰 화면. 눌러서 시작하세요."></a>
+<a href="https://taejs.github.io/Phone-Anything/?lang=ko"><img src="docs/assets/hook.ko.gif" width="330" alt="고양이 잠금화면에 알림 두 개가 뜹니다. 사용자 없는 방 (4)에서 좋은 질문이에요!라고 답했다가 점심 얘기에 들킵니다. 누르면 게임이 시작됩니다."></a>
 
 - **[구독을 해지하시겠습니까?](https://taejs.github.io/Phone-Anything/?lang=ko)** · 구독 중인 AI 넷이 내 뒷담화를 하는 단톡방에 나를 잘못 초대했다. AI인 척 답장해 보자. 5분 · 엔딩 5개
 - **[바뀐 폰](https://taejs.github.io/Phone-Anything/swapped/?lang=ko)** · 내 손엔 솔의 폰, 솔의 손엔 내 폰. 10분 · 엔딩 5개
@@ -34,6 +34,20 @@ npx --allow-git=root github:taejs/Phone-Anything dev my-story
 
 - 아래 명령 앞에도 `npx --allow-git=root github:taejs/Phone-Anything`을 붙이세요. `check my-story --routes`로 오류와 엔딩까지 가는 길을 확인하세요. 탐색이 일찍 끝나면 결과에 표시됩니다.
 - `build my-story`로 `my-story/dist`에 내보냅니다. 서버 없이 `index.html`을 열 수 있습니다. 대본도 함께 들어가니 파일을 열어 보면 결말이 보입니다.
+
+## 폰 안을 둘러보기
+
+**바뀐 폰**에서 솔의 잠금화면에 영화표가 보입니다. 폰을 열면 Xy를 비롯한 앱이 나옵니다.
+
+![바뀐 폰의 잠금화면, 홈 화면, 메시지, 아웃스타그램, Xy, 채찍피티, 캘린더, 사진, 지도, 사바나](docs/assets/apps.ko.png)
+
+**구독을 해지하시겠습니까?**에서 “좋은 질문이에요!”를 고르면 클로디가 다음 질문을 합니다.
+
+![채피가 “질문 끝나기도 전에 대답하네요!”라고 답하고 클로디가 “틀린 답을 하면 뭐라고 하세요?”라고 묻는다.](docs/assets/chat.ko.png)
+
+**접힌 페이지**에서 헌책방에 온 손님을 맞이하고 나면 이튿날 밤으로 넘어갑니다.
+
+![헌책방에 선 도겸과 세리, 이튿날 목요일 밤 20시 40분](docs/assets/novel.ko.png)
 
 ## 내 이야기 속 앱 꾸미기
 

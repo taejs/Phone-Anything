@@ -1,39 +1,70 @@
 // README에 쓰는 사진을 찍는다: node promo/film/stills.mjs
-// chat.*.png는 글 파일과 나란히 놓을 화면, themes.*.png는 앱마다 다른 테마를 입힌 폰이다.
+// chat.*.png는 글 파일과 나란히 놓을 화면이다.
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { build } from '../../src/build.js'
 import { readWork } from '../../src/work.js'
 import { here, launch, root, scratch, serve } from './camera.mjs'
-import { marks } from './path.mjs'
 
 const temp = scratch()
-const moving = readWork(path.join(root, 'examples/moving'))
+
 build(readWork(path.join(root, 'demo/swapped')), path.join(temp, 'swapped'))
-build(moving, path.join(temp, 'moving'))
-const server = await serve({ film: here, swapped: path.join(temp, 'swapped'), moving: path.join(temp, 'moving') })
+build(readWork(path.join(root, 'demo/cancel')), path.join(temp, 'cancel'))
+build(readWork(path.join(root, 'examples/stage')), path.join(temp, 'stage'))
+const server = await serve({ film: here, swapped: path.join(temp, 'swapped'), cancel: path.join(temp, 'cancel'), stage: path.join(temp, 'stage') })
 const browser = await launch()
 const assets = path.join(root, 'docs/assets')
 fs.mkdirSync(assets, { recursive: true })
 const id = (name) => `[data-id=${JSON.stringify(name)}]`
 
 for (const lang of ['ko', 'en']) {
-  const ko = lang === 'ko'
-  const page = await (await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2 })).newPage()
+  const page = await (await browser.newContext({ viewport: { width: 432, height: 944 }, deviceScaleFactor: 2 })).newPage()
   const advance = (ms) => page.evaluate((ms) => window.phoneAnything.advance(ms), ms)
 
-  const { seen } = await marks(browser, server.url, lang)
-  await page.goto(`${server.url}/swapped/?clock=manual&lang=${lang}`)
-  await page.evaluate((code) => window.phoneAnything.load(code), seen)
-  for (let i = 0; i < 600 && !(await page.locator('.options').count()); i++) await advance(100)
+  const tap = (sel) => page.locator(sel).first().click()
+  const until = async (sel) => {
+    for (let i = 0; i < 600; i++) {
+      if (await page.locator(sel).count()) return
+      await advance(100)
+    }
+    throw new Error(sel)
+  }
+  const start = async (name) => {
+    await page.goto(`${server.url}/${name}/?fresh&clock=manual&lang=${lang}`)
+    await tap('[data-do=start]')
+  }
+  await start('cancel')
+  await until('.notice:nth-child(2)')
+  await tap('.notice:nth-child(2) button')
+  await tap('[data-key="1"]')
+  await page.waitForTimeout(350)
+  await until('.reply .options')
+  await tap('.reply [data-i="0"]')
+  await until('.reply .options')
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: path.join(assets, `chat.${lang}.png`), clip: { x: 16, y: 388, width: 400, height: 451 } })
+
+  // 헌책방에서 두 사람을 만난 뒤 이튿날 밤으로 넘어간다.
+  await start('stage')
+  await until('.scene-options')
+  await tap('.scene-options [data-i="0"]')
+  await until('.scene-options')
+  await advance(1050)
   await page.waitForTimeout(600)
-  await page.screenshot({ path: path.join(assets, `chat.${lang}.png`), clip: { x: 0, y: 350, width: 360, height: 362 } })
+  const scene = await page.screenshot()
+  await tap('.scene-options [data-i="0"]')
+  await until('.passage')
+  await page.waitForTimeout(500)
+  const night = await page.screenshot()
+  await page.setViewportSize({ width: 888, height: 944 })
+  await page.setContent(`<style>body { margin: 0; display: flex; gap: 24px; background: white } img { width: 432px }</style>
+    ${[scene, night].map((png) => `<img src="data:image/png;base64,${png.toString('base64')}">`).join('')}`)
+  await page.screenshot({ path: path.join(assets, `novel.${lang}.png`) })
 
   // 폰에 든 앱을 두 줄로 놓는다
-  await page.setViewportSize({ width: 402, height: 874 })
-  await page.goto(`${server.url}/swapped/?fresh&clock=manual&lang=${lang}`)
-  await page.locator('[data-do=start]').click()
+  await page.setViewportSize({ width: 432, height: 944 })
+  await start('swapped')
   await advance(9000)
   await page.waitForTimeout(400)
   const tour = [await page.screenshot()]
@@ -57,31 +88,6 @@ for (const lang of ['ko', 'en']) {
   </style>${tour.map((png) => `<img src="data:image/png;base64,${png.toString('base64')}">`).join('')}`)
   await page.waitForTimeout(200)
   await page.screenshot({ path: path.join(assets, `apps.${lang}.png`), fullPage: true })
-  await page.setViewportSize({ width: 360, height: 740 })
-
-  // 앱마다 한 장씩 찍어 나란히 놓는다
-  const inside = ko
-    ? { messages: ['messages/실장님'], calendar: [], photos: ['photos/3층 집', 'photos/현관'], notes: ['notes/이삿날 할 일'], map: ['map/새집'] }
-    : { messages: ['messages/Mover'], calendar: [], photos: ['photos/Third floor', 'photos/Front door'], notes: ['notes/Moving list'], map: ['map/New place'] }
-  await page.goto(`${server.url}/moving/?fresh&clock=manual&lang=${lang}`)
-  await page.locator('[data-do=start]').click()
-  await advance(20000)
-  await page.waitForTimeout(400)
-  const shots = [['theme.json', await page.screenshot()]]
-  for (const [app, ids] of Object.entries(inside)) {
-    if (await page.locator('[data-do=home]:not([disabled])').count()) await page.locator('[data-do=home]').click()
-    await page.locator(`[data-do=open]${id(app)}`).click()
-    for (const one of ids) await page.locator(id(one)).first().click()
-    await page.waitForTimeout(400)
-    shots.push([moving.stories[0].story.apps.find((one) => one.id === app).theme, await page.screenshot()])
-  }
-  await page.setViewportSize({ width: 1200, height: 440 })
-  await page.setContent(`<style>
-    body { margin: 0; padding: 20px 18px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; background: #fff; font: 11px/1.4 Menlo, monospace; color: #3c3430 }
-    img { width: 100%; display: block; border-radius: 12px; border: 1px solid #cfc8c0 } p { margin: 10px 0 0; text-align: center }
-  </style>${shots.map(([name, png]) => `<div><img src="data:image/png;base64,${png.toString('base64')}"><p>${name}</p></div>`).join('')}`)
-  await page.waitForTimeout(200)
-  await page.screenshot({ path: path.join(assets, `themes.${lang}.png`) })
   await page.context().close()
 }
 await browser.close()

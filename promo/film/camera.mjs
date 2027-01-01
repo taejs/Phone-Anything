@@ -68,7 +68,7 @@ export class Camera {
 
   async open() {
     const [width, height] = this.size
-    const context = await this.browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })
+    const context = await this.browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })
     this.page = await context.newPage()
     this.page.on('pageerror', (error) => { throw error })
     await this.page.clock.install({ time: new Date('2026-01-07T23:40:00') })
@@ -103,6 +103,15 @@ export class Camera {
   async play(ms) {
     const until = this.t + ms
     while (this.t < until - 1) await this.frame()
+  }
+
+  /** 움직임이 끝난 화면은 한 장만 찍어 그대로 둔다. */
+  async hold(ms) {
+    await this.skip(500)
+    await this.frame()
+    const file = (n) => path.join(this.out, `${String(n).padStart(5, '0')}.png`)
+    const still = file(this.frames - 1)
+    for (let i = 1; i < Math.round(ms * FPS / 1000); i++) fs.linkSync(still, file(this.frames++))
   }
 
   async frame() {
@@ -161,7 +170,6 @@ export class Camera {
     const box = await this.phone.evaluate((selector) => {
       const element = document.querySelector(selector)
       if (!element) throw new Error(`not on screen: ${selector}`)
-      element.scrollIntoView({ block: 'nearest' })
       const { x, y, width, height } = element.getBoundingClientRect()
       return { x: x + width / 2, y: y + height / 2 }
     }, selector)
