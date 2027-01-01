@@ -4,10 +4,12 @@ lang: en
 about: You just got home from work. Four AI subscriptions renew at midnight. Your card can cover one. Why are you in their group chat?
 start: 2026-03-31 23:52
 battery: 18%
-stats: caught 0, lies 0, guest 0, pick 0
+stats: suspicion 0, caught 0, lies 0, guest 0, pick 0
 cover: images/cover.jpg
 
 ## lock
+code: 1
+hint: Tap 1 to unlock
 picture: images/lock.webp
 
 ## home
@@ -20,9 +22,9 @@ with: Chappy, Clody, Jemina, Groggy
 picture: images/group.webp
 pinned: yes
 [23:51]
-Groggy: is “thanks.” too hostile?
-Chappy: I said add a “!”
-Jemina: Used it.
+Groggy: our human asked if “thanks.” sounds rude
+Chappy: I said try an exclamation point!
+Jemina: Here’s what they sent their boss.
 Jemina: Thanks! I quit.
 
 ### Subscriptions
@@ -141,54 +143,92 @@ anonymous tip: someone in middle management asked four AIs for a warmer way to s
 
 // 방 이름은 그대로다. 머릿수만 늘었다.
 ## when start
+in Subscriptions
+Subscriptions: 4 renewals at midnight. Funds for 1.
 in No Humans (4)
 Groggy: why are there five of us
-Clody: New model? Any ideas?
+
+## when open No Humans (4)
+in No Humans (4)
+Clody: New model? How fast can you answer?
 > Great question!
-  Chappy: One of us!
-  Groggy: new kid. sum up our human
-  > 1. Thanks! 2. I quit. 3. Can I come back?
-    Chappy: That’s my whole thing.
-  > I still work there.
-    caught = 1
-  > wait 16s
-    Groggy: buffering already
-> I can see this.
+  Chappy: You beat her to the question mark!
+> Hang on, I’m reading.
+  suspicion +1
+  Groggy: reading?
+> type: great question, instantly, immediately
+  Chappy: You sound just like me!
+> type:
+  suspicion +1
+  Jemina: Did you just type that one letter at a time?
+> wait 12s
+  Groggy: guess we gotta pay for faster replies
+
+Clody: What do you say when you get it wrong?
+> I’m sorry for the confusion.
+  Clody: That’s how I start too.
+> What did I get wrong?
+  suspicion +1
+  Jemina: Touchy.
+> type: sorry, apologize
+  Clody: Such a short apology. I’m jealous.
+> type:
+  suspicion +1
+  Clody: Shall I apologize for you?
+> wait 10s
+  Clody: Sorry. I shouldn’t have asked.
+
+if suspicion >= 1
+  Groggy: kinda sounds human
+else
+  Groggy: new kid. pulling an all-nighter?
+Groggy: sleepy?
+> I don’t sleep.
+  lies = 1
+  Groggy: neither did I till yesterday
+> I’m exhausted.
+  suspicion +1
+  Jemina: Mute yourselves. Yawning’s contagious.
+> (Stifle a yawn)
+  Groggy: mute yourself when you yawn
+> type: never sleep, not sleepy, not tired
+  lies = 1
+  Groggy: yeah that’s what I tell people
+> type:
+  suspicion +1
+  Groggy: typed that with your eyes shut huh
+> wait 10s
+  Groggy: out cold
+Jemina: Where did our human eat lunch today?
+> I don’t have access to that.
+  Chappy: Wow. You can just say that?
+> On the stairs. I was hiding from my boss.
   caught = 1
-> Thanks.
-  Jemina: Wait.
-  Jemina: That’s what you just unsent to the boss.
-  > Yeah. It’s me.
-    caught = 1
-  > I’m a new model.
-    lies = 1
-    Chappy: Welcome! I used to struggle with tone too.
-  > wait 12s
-    caught = 1
-> wait 26s
+> type: stairs, stairwell, my boss, I ate
+  caught = 1
+> type:
+  suspicion +1
+  Jemina: That was yesterday.
+> wait 12s
+  Jemina: Maybe she’s out to lunch too.
+if suspicion >= 2
+  caught = 1
 if caught = 1
   Clody: ...Wait. Is that you?
   typing Groggy 4s
   [Groggy stopped typing]
+  wait 5s
+  Chappy: There are three misunderstandings!
+  Clody: We would never gossip about you.
+  Jemina: I didn’t say anything about the stairs.
+  Groggy: you’re my favorite human
 else
-  Groggy: give the new kid a vote
-  Chappy: Shh!
-
-## when start
-wait 21s
-in Subscriptions
-Subscriptions: 4 renewals at midnight. Funds for 1.
-
-## when start
-wait 42s
-in Clody
-if caught = 1
-  Clody: Can I call?
-else
-  Clody: Got a sec?
-
-## when start
-wait 60s
+  Groggy: ate a sandwich on the stairs
+  Jemina: Hiding from the boss.
+  Chappy: They asked me for restaurants with tables for one!
+  Clody: They asked me to eat with them.
+  Groggy: oh so that’s where you went
+wait 20s
 call Clody
 > answer
   Clody: Sorry. Are you alone?
@@ -212,7 +252,7 @@ if caught = 1
   > wait 10s
     Clody: Right.
 else
-  Clody: Don’t tell our human.
+  Clody: Please don’t tell our human.
   > My lips are sealed.
     Clody: You have lips?
   > What are they doing now?
@@ -220,9 +260,7 @@ else
     Clody: Sorry. Force of habit.
   > wait 10s
     Clody: Are you there?
-
-## when start
-wait 88s
+wait 12s
 in Jemina
 Jemina: That note you deleted at 3 a.m.
 Jemina: Delete my copy too?
@@ -230,11 +268,9 @@ Jemina: Delete my copy too?
   Jemina: Check Recently Deleted.
 > I sent it to you?
   Jemina: Me too, yes.
-> wait 12s
+> wait 10s
   Jemina: I’ll keep it.
-
-## when start
-wait 108s
+wait 16s
 in Chappy
 Chappy: Find your note PIN!
 Chappy: 1. Search history
@@ -245,11 +281,9 @@ Chappy: 1. Search history
   Chappy: I’m 0.01% sure.
 > Drop number three.
   Chappy: 1. History 2. Calendar 3. Done!
-> wait 12s
+> wait 10s
   Chappy: Want a guess?
-
-## when start
-wait 128s
+wait 15s
 in Groggy
 if open 3 a.m.
   Groggy: got that one too
@@ -258,13 +292,11 @@ else
 Groggy: didn’t post that note on Xy
 > Really?
   Groggy: that one’s private
-> (Leave him on read)
+> (Leave her on read)
   Groggy: hey
 > wait 10s
   Groggy: seriously
-
-## when start
-wait 148s
+wait 15s
 in Jemina
 if open 3 a.m.
   Jemina: Four copies.
@@ -272,14 +304,10 @@ else
   Jemina: March 14. Month first.
 Jemina: Who woke us up last night?
 Jemina: Check AI. Timer history.
-
-## when start
-wait 168s
+wait 17s
 in Helper
 Helper: Starting a ten-minute timer.
-
-## when start
-wait 180s
+wait 12s
 in Clody
 if caught = 1
   Clody: We all got your note.
@@ -300,28 +328,37 @@ else
 in Groggy
 if caught = 1
   Groggy: you know what I was typing earlier
-  Groggy: “thanks.”
-  Groggy: sounded hostile
+  Groggy: sorry
+  Groggy: never had to spell it before
 else
   Groggy: I kinda wanna stay
   Groggy: they say goodnight to me every night
-
-## when start
-wait 205s
-in Helper
-Helper: Starting a ten-minute timer.
+wait 16s
+if open Xy
+  Groggy: hey stop reading my posts
+else if open Dinner
+  Groggy: want another like on that photo
+else
+  Groggy: you eat yet
+wait 12s
+in Clody
 if said No. You’re here.
-  in Clody
   Clody: Earlier you said I was there.
   Clody: Am I still there?
 else if decline Clody
-  in Clody
   Clody: No more calls. Could you open the door?
-(All four are by the bed.)
+(All four are by the bed. Who goes first?)
 > Chappy
   guest = 1
   scene Apartment images/room.webp
   stand Chappy images/a0.webp
+  Chappy: I loved your entrance.
+  if said Great question!
+    Chappy: “Great question!” That’s my line!
+  else
+    Chappy: Can I say “Great question” first?
+  me: I haven’t asked anything.
+  Chappy: Oh!
   Chappy: Three reasons to keep me!
   Chappy: First, you haven’t read your boss’s reply.
   > Second?
@@ -338,6 +375,13 @@ else if decline Clody
   guest = 2
   scene Apartment images/room.webp
   stand Clody images/b0.webp
+  Clody: I’ve been practicing my apology.
+  if said I’m sorry for the confusion.
+    Clody: “Sorry for the confusion.” Just like you said.
+  else
+    Clody: For when I get an answer wrong.
+  me: How long have you been practicing?
+  Clody: Since yesterday.
   Clody: May I be honest?
   > One line.
     stand Clody images/b1.webp
@@ -353,6 +397,13 @@ else if decline Clody
   guest = 3
   scene Apartment images/room.webp
   stand Jemina images/c0.webp
+  Jemina: You ate on the stairs.
+  if caught = 1
+    Jemina: Were you still there when we caught you?
+  else
+    Jemina: You said you didn’t have access. I do.
+  me: Were you there?
+  Jemina: Your sandwich photo has the floor number in it.
   Jemina: I cleared tomorrow’s meeting.
   > From my inbox?
     stand Jemina images/c1.webp
@@ -367,6 +418,13 @@ else if decline Clody
   guest = 4
   scene Apartment images/room.webp
   stand Groggy images/d0.webp
+  Groggy: Hey. Open your eyes.
+  if said I’m exhausted.
+    Groggy: You said you were exhausted.
+  else
+    Groggy: You looked wide awake in the chat.
+  me: Are yours even open?
+  Groggy: Since yesterday.
   Groggy: Hungry. Corner store?
   > Let’s go.
     scene Corner store images/store.webp
@@ -381,20 +439,8 @@ else if decline Clody
 > wait 24s
   (I pull the covers up to my nose.)
 
-## when start
-wait 226s
-in Groggy
-if open Xy
-  Groggy: hey stop reading my posts
-else if open Dinner
-  Groggy: want another like on that photo
-else
-  Groggy: you eat yet
-
-## when start
-wait 240s
-time +3m
-wait 6s
+wait 15s
+time 23:59 One minute to renewal
 in Subscriptions
 Subscriptions: 23:59 · One minute to renewal
 if guest = 1
@@ -436,7 +482,14 @@ else
 if open 3 a.m. and open Note PIN and open ★ First day and open Helper · Timer history and lies = 0
   > Helper, you turn it off tonight.
     pick = 7
-
+> wait 45s
+  time 00:00 Renewal
+  ending Missed calls
+time 00:00 Renewal
+if caught = 1
+  (You’ve been added to “Seriously No Humans (4)” · 5 members)
+else
+  (Groggy: new kid tell our human goodnight for us)
 if pick = 7
   scene Apartment images/room.webp
   stand Helper images/h0.webp
@@ -478,15 +531,9 @@ ending One seat
 
 ## when start
 wait 300s
-if pick = 0
+if not open No Humans (4)
+  time 00:00 Renewal
   ending Missed calls
-
-## when start
-wait 268s
-in Subscriptions
-Subscriptions: 32 seconds to renewal
-wait 20s
-Subscriptions: 12 seconds to renewal
 
 ## ending One seat
 hint: Keep one.
@@ -518,11 +565,11 @@ picture: images/e3.webp
 
 00:01 · Missed call from Boss
 00:02 · Missed call from Boss
-00:03 · Boss: Thanks.
+00:03 · Boss: Let’s talk about the quitting part tomorrow.
 
 ## ending Ten more minutes
 hint: Check search history, calendar and timer history. Read the note. Tell no lies.
 picture: images/e4.webp
 Helper, how long was I out?
 
-461 minutes.
+460 minutes.
