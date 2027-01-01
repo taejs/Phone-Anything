@@ -1,0 +1,21 @@
+{
+  "id": "gallery",
+  "apps": [
+    "map",
+    "tweets"
+  ],
+  "mechanics": [
+    "open",
+    "choice",
+    "ending"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "동창회",
+    "en": "Reunion"
+  },
+  "when": {
+    "ko": "갈림길마다 도감에 힌트를 남길 때",
+    "en": "Give each route its own gallery hint."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "deleted-note",
+  "apps": [
+    "notes"
+  ],
+  "mechanics": [
+    "deleted",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "퇴사 면담",
+    "en": "Exit interview"
+  },
+  "when": {
+    "ko": "최근 삭제된 메모에서 초안을 찾게 할 때",
+    "en": "Hide a draft in Recently Deleted."
+  }
+}

@@ -1,0 +1,77 @@
+# Phone-Anything
+
+Node 20 이상에서 한 문장을 폰 속 이야기로 만든다. 설치했다면 아래 pa 대신 phone-anything을 쓴다. 저장소에서 시작한다면 맨 위 폴더에서 다음 두 줄을 실행하고 작업 폴더로 옮긴다.
+
+```sh
+pa() { node "$PA_ROOT/bin/phone-anything.js" "$@"; }
+export PA_ROOT="$PWD"
+```
+
+“병가를 냈는데 합창단장이 보낸 톡을 읽는 순간 들킨다”면 read-receipt를 고른다. 폰을 열 이유 하나, 발견 하나, 결과가 달라지는 선택 하나부터 쓴다.
+
+```sh
+pa recipes --lang ko
+pa recipes read-receipt --lang ko
+pa init rehearsal --recipe read-receipt --lang ko
+# rehearsal/story.md에서 사건을 살리고 인물, 대사, 엔딩을 바꾼다.
+pa check rehearsal --routes
+pa check rehearsal --read
+pa build rehearsal
+```
+
+rehearsal/dist/index.html을 연다. 저장하면서 보려면 pa dev rehearsal을 쓴다. 틀린 줄을 고치고 모든 엔딩에 닿을 때까지 다시 검사한다. 아무것도 안 했을 때와 각 엔딩의 대본을 읽는다. check --json의 files 배열에서 problems, complete, endings를 본다. 종료 코드가 0이어도 경고가 있거나 탐색이 덜 끝날 수 있다. 시간은 기계가 빠르게 누른 결과다.
+
+영어는 --lang en을 쓴다. 두 언어면 story.md 대신 story.ko.md와 story.en.md에 순서와 개수를 맞춰 적는다. [형식](docs/FORMAT.md) · [English](docs/FORMAT.en.md) · [예제](docs/RECIPES.md) · [Recipes](docs/RECIPES.en.md). pa format --lang ko로 형식을 읽는다. pa recipes --json은 apps, mechanics, recipes, fields를 준다. init은 그림도 복사한다.
+
+## 예제 고르기
+
+- 일정 암호 calendar-code, 사진 암호 photo-code, 삭제된 메모 deleted-note, 검색 기록 search-history, 챗봇 고백 confession
+- 읽음 표시 read-receipt, 입력 중 typing, 비밀 단체방 group-chat, 잘못 보낸 답장 wrong-reply, 댓글 싸움 comment-war
+- 부재중 통화 voicemail, 배터리 시한 battery, 시간 넘기기 time-skip, 기억하는 거짓말 remembered-lie
+- 직접 입력 free-text, 숨은 호감도 affection, 무대 위 비밀 톡 stage-message, 엔딩 도감 gallery
+
+## 글 쓰기
+
+# 제목, ## 앱, ### 항목 또는 - 줄, ## when 사건, ## ending 엔딩 순으로 쓴다. 설정을 먼저 적고 딸린 줄은 두 칸 들여 쓴다. //는 작가 메모다. 방 이름은 말하는 사람 이름으로 짓거나 with: 수, 진과 in 방 이름을 쓴다. 톡 뒤의 > 선택지는 답장이다. 괄호로 묶으면 말없이 행동한다. (어떻게 할까?) 뒤에 오는 선택지는 화면 아래에 뜬다. > type: 국, 찌개와 > type:으로 직접 쓴 말을 받고 > wait 10s로 시간을 제한한다.
+
+한 사건에서 in 수라고 쓰면 다음에 방을 바꿀 때까지 메시지와 답장이 수의 방으로 간다. 갈래 안에서도 진의 방으로 옮기려면 대사 앞에 in 진을 쓴다. --read 대본에서 대괄호 안의 방 이름을 확인한다.
+
+사건은 한 번 일어난다. ## when 뒤에 start, open 메모, read 수(안 읽음 표시가 사라질 때), unlock 일기, said 집이야, typed 국, answer 수, decline 수, 믿음 >= 2를 쓴다. show:와 if에도 같은 조건을 쓴다. not, and, or 순으로 묶인다. 이름이 겹치거나 통화 기록이면 앱/이름으로 쓴다. 잠금에는 code, hint, clue를 적고 단서가 먼저 보이게 한다. 사진은 앨범 안의 사진을 열어야 한다. 본문의 버튼은 ## when said 전송으로 이어야 검사기가 길을 따라가기 쉽다.
+
+wait 3s, typing 수 4s, time 06:00 다음 날, time +20m, battery 1%, 믿음 +1, unlock 일기, ending 새벽을 쓴다. call 수 아래에 > answer와 > decline을 둔다. 끊으면 받은 쪽의 남은 줄을 건너뛴다. scene 사무실과 stand 수 images/su.svg left로 무대를 세운다. in 수로 비밀 톡을 보내고 in stage로 대사창에 돌아온다. scene off로 폰을 다시 쓴다. 무대만 쓰면 앱이 없어도 된다.
+
+플레이어는 오프라인에서 돈다. 통화, 음성 메시지, 검색 기록, 챗봇 답은 미리 쓴 글이다. 네트워크 서비스, 실제 로그인, 실시간 챗봇, 영상과 음성 재생은 지원하지 않는다. 배터리는 사건에서 바꾼다. 그림과 글꼴은 작품 안에 둔다. 암호는 내보낸 데이터에 보이는 퍼즐이다. 인물은 지어낸 성인으로 쓴다.
+
+## 앱별 항목
+
+JSON의 키는 ## 제목 또는 앱/항목이다. required는 필수, optional은 선택이다. 값은 예시 줄 또는 example 줄의 일부다. 날짜 뒤에는 제목이나 @ 장소 또는 주소가 필요하다. 딸린 글은 두 칸 들여 쓴다. 잠금에는 code가 필요하다. 사진첩에는 이름을 붙인 그림을 넣는다. [unread] 아래에 받은 말을 쓴다. 위치는 지도 핀과 맞춘다. 통화 종류는 in, out, missed, voicemail이다. 본문에는 글, 할 일, 그림, 버튼과 조건을 쓸 수 있다.
+
+```json
+{
+  "story": {"required":{"title":"# Night shift","start":"start: 2026-05-06 19:00"},"optional":{"lang":"lang: en","by":"by: Jo","about":"about: One last shift","battery":"battery: 8%","stats":"stats: trust 0","cover":"cover: images/cover.png"}},
+  "lock": {"required":{"code":"code: 0506"},"optional":{"hint":"hint: First day, MMDD","clue":"clue: calendar/First day","picture":"picture: images/lee.svg"}},
+  "home": {"optional":{"picture":"picture: images/lee.svg"}},
+  "ending": {"required":{"name":"## ending Dawn"},"optional":{"hint":"hint: Stay late","picture":"picture: images/lee.svg","text":"The sun came up."}},
+  "messages": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "messages/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","pinned":"pinned: yes","with":"with: Lee, Jo","accent":"accent: yes","input":"input: yes","marker":"[5/6 19:00]","unread":"[unread]","message":"Lee: Still here?","reply":"me: Yes","continuation":"  At the door.","image":"Lee: ![Badge](images/badge.svg)","location":"Lee: @ Studio"}},
+  "notes": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "notes/note": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","pinned":"pinned: yes","deleted":"deleted: 5/6","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"}},
+  "photos": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "photos/album": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6"}},
+  "photos/photo": {"required":{"file":"images/badge.svg"},"optional":{"alt":"Badge","caption":"First day","show":"  show: open calendar/First day","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"},"example":"![Badge](images/badge.svg) First day"},
+  "calendar": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "calendar/event": {"required":{"date":"5/6"},"optional":{"time":"19:00","title":"Shift","place":"@ Studio","show":"  show: open calendar/First day","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"},"example":"- 5/6 19:00 Shift @ Studio"},
+  "browser": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "browser/visit": {"required":{"date":"5/6"},"optional":{"time":"19:00","title":"Shift","site":"@ studio.example","show":"  show: open calendar/First day","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"},"example":"- 5/6 19:00 Shift @ studio.example"},
+  "map": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json","picture":"picture: images/lee.svg"}},
+  "map/pin": {"required":{"name":"Studio","x":"62","y":"40"},"optional":{"show":"  show: open calendar/First day","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"},"example":"- Studio @ 62, 40"},
+  "phone": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "phone/call": {"required":{"name":"Lee","kind":"in"},"optional":{"time":"19:00","length":"2 min","show":"  show: open calendar/First day","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"},"example":"- Lee, 19:00, in, 2 min"},
+  "insta": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json","picture":"picture: images/lee.svg","user":"user: Lee","about":"about: Night shift","followers":"followers: 12","following":"following: 3"}},
+  "insta/post": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","date":"date: 5/6","by":"by: Lee","place":"place: Studio","likes":"likes: 7","views":"views: 90","reposts":"reposts: 2","story":"story: yes","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day","comment":"- Lee: Again?"}},
+  "tweets": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json","picture":"picture: images/lee.svg","user":"user: Lee","about":"about: Night shift","followers":"followers: 12","following":"following: 3"}},
+  "tweets/post": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","date":"date: 5/6","by":"by: Lee","place":"place: Studio","likes":"likes: 7","views":"views: 90","reposts":"reposts: 2","story":"story: yes","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day","comment":"- Lee: Again?"}},
+  "ai": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
+  "ai/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","question":"me: What now?","answer":"ai: Go home.","continuation":"  It’s late."}}
+}
+```

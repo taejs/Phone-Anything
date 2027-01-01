@@ -6,6 +6,7 @@ import { build } from './build.js'
 import { dev } from './dev.js'
 import { init } from './init.js'
 import { tell } from './messages.js'
+import { catalog, recipeText, initRecipe } from './recipes.js'
 import { script } from './script.js'
 import { format, hasErrors, playthrough, readWork, themeReports, WorkError } from './work.js'
 
@@ -15,6 +16,7 @@ const HELP = {
   ko: `phone-anything: 글 파일 하나로 만드는 폰 속 이야기
 
   phone-anything init <폴더>      새 작품 폴더를 만든다
+  phone-anything recipes [id]     예제 목록을 보거나 글 파일을 출력한다
   phone-anything dev [폴더]       브라우저에서 보면서 쓴다. 저장하면 화면이 바뀐다
   phone-anything check [폴더]     틀린 줄, 끊긴 단서, 닿을 수 없는 엔딩을 찾는다
   phone-anything build [폴더]     서버 없이 열리는 정적 폴더(dist)로 내보낸다
@@ -22,6 +24,8 @@ const HELP = {
   phone-anything theme <주소>     사이트의 색과 글꼴로 테마 파일을 만든다
 
   init   --lang ko|en        어느 언어의 예제로 시작할지
+         --recipe id         목록에서 고른 예제로 시작한다
+  recipes --json             앱, 이야기 장치, 예제 목록을 JSON으로 준다
   dev    --port 4173
   check  --routes            엔딩마다 가는 길을 보여 준다
          --read              엔딩마다 플레이한 화면을 대본으로 보여 준다
@@ -35,6 +39,7 @@ const HELP = {
   en: `phone-anything: a story inside a phone, from one text file
 
   phone-anything init <folder>    Make a new story folder
+  phone-anything recipes [id]     List recipes or print a story file
   phone-anything dev [folder]     Write with a live preview
   phone-anything check [folder]   Find bad lines, broken clues and unreachable endings
   phone-anything build [folder]   Export a static folder (dist) that opens without a server
@@ -42,6 +47,8 @@ const HELP = {
   phone-anything theme <url>      Make a theme file from the colors and fonts of a site
 
   init   --lang ko|en        Language of the starter story
+         --recipe id         Start from a recipe
+  recipes --json             Print apps, mechanics and recipes as JSON
   dev    --port 4173
   check  --routes            Show one way to each ending
          --read              Show what players see on the way to each ending, as a script
@@ -72,7 +79,7 @@ export async function main(argv) {
     ;({ values, positionals } = parseArgs({
       args: rest, allowPositionals: true,
       options: {
-        lang: { type: 'string' }, port: { type: 'string' }, routes: { type: 'boolean' }, read: { type: 'boolean' }, json: { type: 'boolean' },
+        lang: { type: 'string' }, recipe: { type: 'string' }, port: { type: 'string' }, routes: { type: 'boolean' }, read: { type: 'boolean' }, json: { type: 'boolean' },
         out: { type: 'string' }, theme: { type: 'string' }, url: { type: 'string' }, trial: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
       },
     }))
@@ -81,19 +88,32 @@ export async function main(argv) {
     return 1
   }
   const asked = values.lang === 'ko' || values.lang === 'en' ? values.lang : null
-  const commands = { init: runInit, dev: runDev, check: runCheck, build: runBuild, format: runFormat }
+  const commands = { init: runInit, dev: runDev, check: runCheck, build: runBuild, format: runFormat, recipes: runRecipes }
   if (values.help || !(command in commands)) {
     const known = values.help || !command || ['help', '--help', '-h'].includes(command)
     ;(known ? console.log : console.error)(HELP[asked ?? system])
     return known ? 0 : 1
   }
   try {
-    return await commands[command](path.resolve(positionals[0] ?? '.'), values, asked, system)
+    const target = command === 'recipes' ? positionals[0] : path.resolve(positionals[0] ?? '.')
+    return await commands[command](target, values, asked, system)
   } catch (cause) {
     if (!(cause instanceof WorkError)) throw cause
     console.error((asked ?? system) === 'ko' ? cause.ko : cause.message)
     return 1
   }
+}
+
+function runRecipes(id, values, asked, system) {
+  const lang = asked ?? system
+  if (id !== undefined) process.stdout.write(recipeText(id, lang))
+  else if (values.json) console.log(JSON.stringify(catalog(), null, 2))
+  else {
+    for (const { id, title, when, minutes } of catalog().recipes) {
+      console.log(`${id}  ${title[lang]} (${minutes}${lang === 'ko' ? '분' : ' min'})  ${when[lang]}`)
+    }
+  }
+  return 0
 }
 
 function runFormat(dir, values, asked, system) {
@@ -109,8 +129,13 @@ function again() {
 
 function runInit(dir, values, asked, system) {
   const lang = asked ?? system
-  init(dir, lang)
   const shown = path.relative(process.cwd(), dir) || '.'
+  if (values.recipe !== undefined) {
+    initRecipe(dir, values.recipe, lang)
+    console.log(lang === 'ko' ? `${shown}/story.md를 고친 뒤 ${again()} check ${shown} --routes` : `Edit ${shown}/story.md, then run ${again()} check ${shown} --routes`)
+    return 0
+  }
+  init(dir, lang)
   console.log(lang === 'ko'
     ? `${shown}에 새 작품을 만들었습니다.\n\n  story.md     이 파일을 고치면 이야기가 바뀝니다\n  theme.json   색, 글꼴, 모서리, 간격\n  images/      그림\n\n이어서: ${again()} dev ${shown}`
     : `Made a new story in ${shown}.\n\n  story.md     Edit this file to change the story\n  theme.json   Colors, fonts, corners, spacing\n  images/      Pictures\n\nNext: ${again()} dev ${shown}`)

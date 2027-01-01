@@ -1,0 +1,19 @@
+{
+  "id": "typing",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "typing",
+    "wait"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "긴 답장",
+    "en": "Long answer"
+  },
+  "when": {
+    "ko": "답장 없이 입력 중 표시만 남길 때",
+    "en": "Show someone typing and let the reply vanish."
+  }
+}

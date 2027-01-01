@@ -1,0 +1,22 @@
+{
+  "id": "photo-code",
+  "apps": [
+    "photos",
+    "notes"
+  ],
+  "mechanics": [
+    "code",
+    "clue",
+    "unlock",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "세탁소",
+    "en": "Laundry day"
+  },
+  "when": {
+    "ko": "사진 속 숫자를 암호로 쓸 때",
+    "en": "Hide a passcode in a photograph."
+  }
+}

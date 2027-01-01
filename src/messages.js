@@ -12,6 +12,8 @@ const seconds = (ms) => Math.round(ms / 1000)
 
 /** @type {Record<string, [(p: any) => string, (p: any) => string]>} */
 export const MESSAGES = {
+  unknownRecipe: [(p) => `“${p.word}” 예제가 없습니다. phone-anything recipes로 목록을 보세요.`, (p) => `Unknown recipe "${p.word}". Run phone-anything recipes to see the list.`],
+  recipeConflict: [(p) => `이미 있는 파일을 덮어쓸 수 없습니다: ${p.file}`, (p) => `A file already exists: ${p.file}`],
   noTitle: [() => '작품 제목이 없습니다. 첫 줄에 `# 제목`을 적으세요.', () => 'There is no title. Write `# Title` on the first line.'],
   twoTitles: [() => '`# 제목`이 두 번 나옵니다. 앱과 사건은 `##`로 적으세요.', () => 'There are two `# Title` lines. Use `##` for apps and events.'],
   headingSpace: [() => '`#` 뒤에 한 칸을 띄워야 제목이 됩니다.', () => 'Put a space after `#` to make a heading.'],

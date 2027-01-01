@@ -1,0 +1,19 @@
+{
+  "id": "battery",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "battery",
+    "timeout"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "마지막 1퍼센트",
+    "en": "Last percent"
+  },
+  "when": {
+    "ko": "배터리 표시와 답장 제한 시간을 맞출 때",
+    "en": "Match a scripted battery drop to a reply deadline."
+  }
+}

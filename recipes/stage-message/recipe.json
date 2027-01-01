@@ -1,0 +1,21 @@
+{
+  "id": "stage-message",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "scene",
+    "stand",
+    "in",
+    "choice"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "면접",
+    "en": "Interview"
+  },
+  "when": {
+    "ko": "무대 위에서 몰래 문자를 받고 폰으로 돌아갈 때",
+    "en": "Get a private message onstage, then return to the phone."
+  }
+}

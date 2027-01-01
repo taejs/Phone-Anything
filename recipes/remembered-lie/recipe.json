@@ -1,0 +1,20 @@
+{
+  "id": "remembered-lie",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "said",
+    "if",
+    "time"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "출장",
+    "en": "Business trip"
+  },
+  "when": {
+    "ko": "예전 답장을 나중에 다시 물을 때",
+    "en": "Call back to a lie after a time jump."
+  }
+}

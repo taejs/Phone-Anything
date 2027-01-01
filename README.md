@@ -37,6 +37,10 @@ npx --allow-git=root github:taejs/Phone-Anything dev my-story
 
 Edit `my-story/story.md`, and the phone updates every time you save. `check` plays the story by itself and tells you which endings nobody can reach. `build` writes a folder you can host anywhere.
 
+## For agents
+
+Start with [AGENTS.md](AGENTS.md) or [llms.txt](llms.txt). Pick a [recipe](docs/RECIPES.en.md), then run `phone-anything init my-story --recipe read-receipt --lang en`. Use `phone-anything recipes --json` for the catalog and app fields.
+
 ## The file and the screen
 
 <table>

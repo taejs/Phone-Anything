@@ -1,0 +1,19 @@
+{
+  "id": "read-receipt",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "read",
+    "choice"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "병가",
+    "en": "Sick day"
+  },
+  "when": {
+    "ko": "읽는 순간 들키게 할 때",
+    "en": "Let opening an unread chat give you away."
+  }
+}

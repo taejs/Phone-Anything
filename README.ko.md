@@ -37,6 +37,10 @@ npx --allow-git=root github:taejs/Phone-Anything dev my-story
 
 `my-story/story.md`를 고치면 저장할 때마다 폰이 바뀝니다. `check`는 이야기를 스스로 플레이해 보고 닿을 수 없는 엔딩을 알려 줍니다. `build`는 어디에나 올릴 수 있는 폴더를 만듭니다.
 
+## For agents
+
+[AGENTS.md](AGENTS.md) 또는 [llms.txt](llms.txt)부터 읽으세요. [예제](docs/RECIPES.md)를 골라 `phone-anything init my-story --recipe read-receipt --lang ko`로 시작합니다. `phone-anything recipes --json`으로 예제 목록과 앱별 항목을 볼 수 있습니다.
+
 ## 글 파일과 화면
 
 <table>

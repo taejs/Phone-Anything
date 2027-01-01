@@ -1,0 +1,19 @@
+{
+  "id": "confession",
+  "apps": [
+    "ai"
+  ],
+  "mechanics": [
+    "history",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "사과문",
+    "en": "Apology"
+  },
+  "when": {
+    "ko": "챗봇에 남긴 질문으로 범인을 밝힐 때",
+    "en": "Use a saved chatbot exchange as a confession."
+  }
+}
