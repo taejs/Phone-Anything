@@ -1,5 +1,7 @@
 # Phone-Anything
 
+For a guided start, use [phone-anything-setup](skills/phone-anything-setup/SKILL.md). [Optional AI chat](docs/LLM.en.md) starts off.
+
 Turn a sentence into a playable phone with Node 20+. Use the installed `phone-anything` command. From a checkout, set this once at its root, then change to your workspace.
 
 ```sh
@@ -62,7 +64,7 @@ Events fire once. After `## when` write `start`, `open Shift`, `read Lee` (clear
 
 Use `wait 3s`, `typing Lee 4s`, `time 06:00 Next morning`, `time +20m`, `battery 1%`, `trust +1`, `unlock Diary` or `ending Dawn`. A `call Lee` takes `> answer` and `> decline` branches. Hangup skips the rest of the answer branch. `scene Office` and `stand Lee images/lee.svg left` put dialogue onstage. Switch to `in Lee` for a private message, `in stage` for dialogue and `scene off` to return. A stage-only work needs no apps.
 
-The player runs offline. Calls, voicemail, browser history and AI replies are scripted text. No network services, real login, live chatbot, video or recorded voice. Battery changes only when scripted. Use local pictures and fonts inside the work. Codes are puzzles visible in the exported data. Use fictional adults and invented accounts.
+The player runs offline by default. Calls, voicemail, browser history and chatbot replies are scripted text. Only a player who opts in to AI chat can send messages to a configured service. Battery changes only when scripted. Use local pictures and fonts inside the work. Codes are puzzles visible in the exported data. Use fictional adults and invented accounts.
 
 ## App fields
 
@@ -75,7 +77,7 @@ JSON keys name ## sections or app/item scopes. Required and optional map fields 
   "home": {"optional":{"picture":"picture: images/lee.svg"}},
   "ending": {"required":{"name":"## ending Dawn"},"optional":{"hint":"hint: Stay late","picture":"picture: images/lee.svg","text":"The sun came up."}},
   "messages": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
-  "messages/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","pinned":"pinned: yes","with":"with: Lee, Jo","accent":"accent: yes","input":"input: yes","marker":"[5/6 19:00]","unread":"[unread]","message":"Lee: Still here?","reply":"me: Yes","continuation":"  At the door.","image":"Lee: ![Badge](images/badge.svg)","location":"Lee: @ Studio"}},
+  "messages/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","persona":"persona: Lee speaks softly.","pinned":"pinned: yes","with":"with: Lee, Jo","accent":"accent: yes","input":"input: yes","marker":"[5/6 19:00]","unread":"[unread]","message":"Lee: Still here?","reply":"me: Yes","continuation":"  At the door.","image":"Lee: ![Badge](images/badge.svg)","location":"Lee: @ Studio"}},
   "notes": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
   "notes/note": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","pinned":"pinned: yes","deleted":"deleted: 5/6","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"}},
   "photos": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
@@ -94,6 +96,6 @@ JSON keys name ## sections or app/item scopes. Required and optional map fields 
   "tweets": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json","picture":"picture: images/lee.svg","user":"user: Lee","about":"about: Night shift","followers":"followers: 12","following":"following: 3"}},
   "tweets/post": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","date":"date: 5/6","by":"by: Lee","place":"place: Studio","likes":"likes: 7","views":"views: 90","reposts":"reposts: 2","story":"story: yes","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day","comment":"- Lee: Again?"}},
   "ai": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
-  "ai/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","question":"me: What now?","answer":"ai: Go home.","continuation":"  It’s late."}}
+  "ai/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","persona":"persona: Give short answers.","question":"me: What now?","answer":"ai: Go home.","continuation":"  It’s late."}}
 }
 ```

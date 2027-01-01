@@ -1,7 +1,7 @@
 {
   "name": "phone-anything",
   "version": "0.1.0",
-  "description": "Write a playable found-phone story, romance or mystery in one text file. 글 파일 하나로 폰 속 이야기를 쓰는 것을 돕는 skill.",
+  "description": "Write a playable found-phone story, romance or mystery in one text file. 처음에는 phone-anything-setup으로 폰 속 이야기를 준비합니다.",
   "author": { "name": "taejs" },
   "homepage": "https://github.com/taejs/Phone-Anything",
   "repository": "https://github.com/taejs/Phone-Anything",

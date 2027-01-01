@@ -118,7 +118,7 @@ export function build(work, out, { trial = false, url: address } = {}) {
   let { files } = work
   if (trial) {
     const cut = work.stories.map((one) => parse(one.source, { trial: true }))
-    stories = cut.map((c) => c.story)
+    stories = cut.map((c, i) => ({ ...c.story, llm: work.stories[i].story.llm }))
     const themes = [work.theme, ...appThemes(stories).flatMap((file) => work.appThemes.get(file)?.theme ?? [])]
     const kept = new Set([...cut.flatMap((c) => c.pictures.map((p) => p.file)), ...themes.flatMap((theme) => Object.values(theme.font?.files ?? {}))])
     files = files.filter((file) => kept.has(file))

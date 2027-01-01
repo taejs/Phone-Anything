@@ -1,5 +1,7 @@
 # Phone-Anything
 
+처음이라면 [phone-anything-setup](skills/phone-anything-setup/SKILL.md)으로 시작한다. [AI 대화](docs/LLM.md)는 기본으로 꺼져 있다.
+
 Node 20 이상에서 한 문장을 폰 속 이야기로 만든다. 설치했다면 아래 pa 대신 phone-anything을 쓴다. 저장소에서 시작한다면 맨 위 폴더에서 다음 두 줄을 실행하고 작업 폴더로 옮긴다.
 
 ```sh
@@ -40,7 +42,7 @@ rehearsal/dist/index.html을 연다. 저장하면서 보려면 pa dev rehearsal�
 
 wait 3s, typing 수 4s, time 06:00 다음 날, time +20m, battery 1%, 믿음 +1, unlock 일기, ending 새벽을 쓴다. call 수 아래에 > answer와 > decline을 둔다. 끊으면 받은 쪽의 남은 줄을 건너뛴다. scene 사무실과 stand 수 images/su.svg left로 무대를 세운다. in 수로 비밀 톡을 보내고 in stage로 대사창에 돌아온다. scene off로 폰을 다시 쓴다. 무대만 쓰면 앱이 없어도 된다.
 
-플레이어는 오프라인에서 돈다. 통화, 음성 메시지, 검색 기록, 챗봇 답은 미리 쓴 글이다. 네트워크 서비스, 실제 로그인, 실시간 챗봇, 영상과 음성 재생은 지원하지 않는다. 배터리는 사건에서 바꾼다. 그림과 글꼴은 작품 안에 둔다. 암호는 내보낸 데이터에 보이는 퍼즐이다. 인물은 지어낸 성인으로 쓴다.
+플레이어는 기본으로 오프라인에서 돈다. 통화, 음성 메시지, 검색 기록, 챗봇 답은 미리 쓴 글이다. AI 대화는 작가가 설정하고 플레이어가 동의한 방에서만 쓴다. 배터리는 사건에서 바꾼다. 그림과 글꼴은 작품 안에 둔다. 암호는 내보낸 데이터에 보이는 퍼즐이다. 인물은 지어낸 성인으로 쓴다.
 
 ## 앱별 항목
 
@@ -53,7 +55,7 @@ JSON의 키는 ## 제목 또는 앱/항목이다. required는 필수, optional�
   "home": {"optional":{"picture":"picture: images/lee.svg"}},
   "ending": {"required":{"name":"## ending Dawn"},"optional":{"hint":"hint: Stay late","picture":"picture: images/lee.svg","text":"The sun came up."}},
   "messages": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
-  "messages/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","pinned":"pinned: yes","with":"with: Lee, Jo","accent":"accent: yes","input":"input: yes","marker":"[5/6 19:00]","unread":"[unread]","message":"Lee: Still here?","reply":"me: Yes","continuation":"  At the door.","image":"Lee: ![Badge](images/badge.svg)","location":"Lee: @ Studio"}},
+  "messages/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","persona":"persona: Lee speaks softly.","pinned":"pinned: yes","with":"with: Lee, Jo","accent":"accent: yes","input":"input: yes","marker":"[5/6 19:00]","unread":"[unread]","message":"Lee: Still here?","reply":"me: Yes","continuation":"  At the door.","image":"Lee: ![Badge](images/badge.svg)","location":"Lee: @ Studio"}},
   "notes": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
   "notes/note": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","pinned":"pinned: yes","deleted":"deleted: 5/6","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day"}},
   "photos": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
@@ -72,6 +74,6 @@ JSON의 키는 ## 제목 또는 앱/항목이다. required는 필수, optional�
   "tweets": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json","picture":"picture: images/lee.svg","user":"user: Lee","about":"about: Night shift","followers":"followers: 12","following":"following: 3"}},
   "tweets/post": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","picture":"picture: images/lee.svg","date":"date: 5/6","by":"by: Lee","place":"place: Studio","likes":"likes: 7","views":"views: 90","reposts":"reposts: 2","story":"story: yes","text":"Keep the receipt.","check":"- [x] Call Lee","bodyImage":"![Badge](images/badge.svg) First day","button":"> Send","condition":"if open calendar/First day","comment":"- Lee: Again?"}},
   "ai": {"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","theme":"theme: themes/blue.json"}},
-  "ai/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","question":"me: What now?","answer":"ai: Go home.","continuation":"  It’s late."}}
+  "ai/chat": {"required":{"name":"### Shift"},"optional":{"code":"code: 0506","hint":"hint: First day, MMDD","clue":"clue: calendar/First day","show":"show: open calendar/First day","date":"date: 5/6","persona":"persona: Give short answers.","question":"me: What now?","answer":"ai: Go home.","continuation":"  It’s late."}}
 }
 ```

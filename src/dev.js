@@ -5,7 +5,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { bundle, page, paperFiles, playerCss, storyScript } from './build.js'
 import { explain } from './messages.js'
-import { hasErrors, readWork, themeReports } from './work.js'
+import { hasErrors, readWork, themeReports, WorkError } from './work.js'
 
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
 const LISTEN = `new EventSource('__changes').onmessage = () => location.reload()\n`
@@ -47,7 +47,7 @@ export function dev(dir, { port = 4173, theme } = {}) {
       if (work.files.includes(file)) return send(TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream', fs.readFileSync(path.join(dir, file)))
       send('text/plain', 'not found', 404)
     } catch (cause) {
-      send('text/plain; charset=utf-8', String(cause.message), 500)
+      send('text/plain; charset=utf-8', cause instanceof WorkError ? cause.message : String(cause.message), 500)
     }
   })
 

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { explore } from './explore.js'
 import { explain, tell } from './messages.js'
+import { MAX_TURNS, looksSecret } from './llm.js'
 import { parse } from './parse.js'
 import { mismatch } from './save.js'
 import { DEFAULT_THEME, parseTheme } from './theme.js'
@@ -25,11 +26,42 @@ export class WorkError extends Error {
   }
 }
 
+/** @returns {import('./llm.js').Config | undefined} */
+function publicConfig(value) {
+  const { provider, model, auth, maxTurns = 8, url } = value
+  if (Object.keys(value).some((key) => !['provider', 'model', 'auth', 'maxTurns', 'url'].includes(key))) return
+  if (!['openai-compatible', 'anthropic'].includes(provider) || !['player', 'proxy', 'none'].includes(auth)) return
+  if (typeof model !== 'string' || !/^[\w][\w./:-]{0,99}$/.test(model) || looksSecret(model)) return
+  if (!Number.isInteger(maxTurns) || maxTurns < 1 || maxTurns > MAX_TURNS) return
+  if (typeof url !== 'string' && url !== undefined) return
+  if (auth === 'proxy' && !url) return
+  if (auth === 'none' && provider !== 'openai-compatible') return
+  const endpoint = url ?? (auth === 'none' ? 'http://localhost:11434/v1/chat/completions'
+    : provider === 'anthropic' ? 'https://api.anthropic.com/v1/messages' : 'https://api.openai.com/v1/chat/completions')
+  if (!/^https?:\/\/[\w.:-]+(?:\/[\w./-]*)?$/.test(endpoint) || looksSecret(endpoint)) return
+  const target = new URL(endpoint)
+  const local = ['localhost', '127.0.0.1'].includes(target.hostname)
+  if (target.protocol !== 'https:' && !local) return
+  if (auth === 'none' && !local) return
+  if (auth === 'player' && local) return
+  return { provider, model, auth, maxTurns, url: target.href }
+}
+
 /** @param {string} dir @param {{theme?: string}} [options] @returns {Work} */
 export function readWork(dir, { theme: themePath } = {}) {
   if (!fs.existsSync(dir)) throw new WorkError(`폴더가 없습니다: ${dir}`, `There is no folder ${dir}`)
   const names = fs.readdirSync(dir).filter((name) => /^story(\.[a-z-]+)?\.md$/i.test(name)).sort()
   if (!names.length) throw new WorkError(`${dir}에 story.md가 없습니다. 새로 만들려면: phone-anything init <폴더>`, `There is no story.md in ${dir}. To make one: phone-anything init <folder>`)
+  const config = path.join(dir, 'llm.json')
+  let llm
+  if (fs.existsSync(config)) {
+    try {
+      llm = publicConfig(JSON.parse(fs.readFileSync(config, 'utf8')))
+    } catch {
+      // 설정에 적힌 값은 오류에도 내보내지 않는다.
+    }
+    if (!llm) throw new WorkError('llm.json의 설정을 확인하세요. 키는 넣지 마세요.', 'Check llm.json. Keep keys out of this file.')
+  }
   const files = new Set()
   const inFolder = (file) => fs.existsSync(path.join(dir, file)) && fs.statSync(path.join(dir, file)).isFile()
 
@@ -49,6 +81,7 @@ export function readWork(dir, { theme: themePath } = {}) {
   const stories = names.map((name) => {
     const source = fs.readFileSync(path.join(dir, name), 'utf8')
     const { story, problems, pictures, themes } = parse(source)
+    if (llm) story.llm = llm
     for (const { file, line } of themes) {
       if (!inFolder(file)) problems.push({ level: 'error', line, code: 'missingTheme', file })
       else if (!appThemes.has(file)) appThemes.set(file, readTheme(path.join(dir, file)))

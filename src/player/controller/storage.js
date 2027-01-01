@@ -1,6 +1,7 @@
 import { begin, isOpen, isShown, load, replay } from '../../engine.js'
 import { decode, mismatch, translate } from '../../save.js'
 import { appThemes } from '../../theme.js'
+import { cancelTalk, setupTalk } from '../dialogue.js'
 import { PLAIN } from '../look.js'
 
 const TICK = 50
@@ -54,6 +55,7 @@ export function createPlayer(root, { stories, dev = false }, params) {
     s: begin(games[language]), now: 0, said: '', manual: params.get('clock') === 'manual',
     ui, look, lookBefore: look, quiet: false,
   }
+  setupTalk(p)
   if (kept?.lang && kept.lang !== p.story.lang) p.kept = moveTo(p, language, kept)
   return p
 }
@@ -85,6 +87,7 @@ export function save(p) {
 
 /** 적어 둔 일을 다시 돌려 그 지점을 만든다. */
 export function restore(p, save) {
+  cancelTalk(p)
   p.log = save.log
   p.s = replay(p.game, p.log, save.t)
   p.now = p.s.t

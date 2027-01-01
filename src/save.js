@@ -7,8 +7,10 @@
  * @typedef {{t: number, log: [number, Action][], found: number[]}} Save t는 플레이 시간(ms), found는 도감에 모은 엔딩 번호
  */
 
+import { MAX_REPLY, MAX_TEXT } from './llm.js'
+
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
-const KINDS = ['unlock', 'open', 'leave', 'choose', 'type', 'press', 'answer', 'decline', 'hangup']
+const KINDS = ['unlock', 'open', 'leave', 'choose', 'type', 'press', 'answer', 'decline', 'hangup', 'dialogue', 'ai-choice']
 const TICK = 50
 
 /** 6비트씩 쓴다. 32 이상이면 다음 글자로 이어진다. */
@@ -35,20 +37,24 @@ const check = (text) => short(text).slice(0, 2)
 /** 다음에 시간을 이만큼 단위로 자른다. 코드에 적은 때와 실제로 한 때가 같아야 다시 돌려도 같다. */
 export const tick = (/** @type {number} */ t) => Math.ceil(t / TICK) * TICK
 
+function pack(text) {
+  const bytes = [...new TextEncoder().encode(text)]
+  return number(bytes.length) + bytes.map((b) => ALPHABET[b >> 6] + ALPHABET[b & 63]).join('')
+}
+
 /** @param {Save} save @param {number} [language] 몇 번째 언어로 하던 이야기인가 */
 export function encode(save, language = 0) {
   let out = number(language) + number(save.found.reduce((sum, i) => sum + 2 ** i, 0))
   let before = 0
   for (const [t, a] of save.log) {
-    out += number(Math.round((t - before) / TICK)) + ALPHABET[KINDS.indexOf(a.do)]
+    const kind = a.do === 'choose' && a.ai ? 'ai-choice' : a.do
+    out += number(Math.round((t - before) / TICK)) + ALPHABET[KINDS.indexOf(kind)]
     before = t
     if (a.do === 'unlock' || a.do === 'open') out += short(a.id)
     if (a.do === 'choose') out += short(a.event) + number(a.i)
     if (a.do === 'press') out += short(a.id) + number(a.i)
-    if (a.do === 'type') {
-      const bytes = [...new TextEncoder().encode(a.text)]
-      out += short(a.chat) + number(bytes.length) + bytes.map((b) => ALPHABET[b >> 6] + ALPHABET[b & 63]).join('')
-    }
+    if (a.do === 'type' || a.do === 'dialogue') out += short(a.chat) + pack(a.text)
+    if (a.do === 'dialogue') out += pack(a.reply)
   }
   out += number(Math.round((save.t - before) / TICK)) + ALPHABET[63]
   return `L1${check(out)}${out}`
@@ -69,6 +75,14 @@ export function decode(games, code) {
       if (digit < 32) return n
     }
   }
+  function unpack(limit = Infinity) {
+    const length = read()
+    if (length > limit * 3 || length > (body.length - at) / 2) throw new Error('long text')
+    const bytes = Array.from({ length }, () => ALPHABET.indexOf(body[at++]) * 64 + ALPHABET.indexOf(body[at++]))
+    const text = new TextDecoder().decode(new Uint8Array(bytes))
+    if (text.length > limit) throw new Error('long text')
+    return text
+  }
   const language = read()
   const game = games[language]
   if (!game) return null
@@ -87,13 +101,11 @@ export function decode(games, code) {
       if (kind === ALPHABET[63]) return { language, t, log, found }
       const action = { do: KINDS[ALPHABET.indexOf(kind)] }
       if (action.do === 'unlock' || action.do === 'open') Object.assign(action, { id: name() })
+      if (action.do === 'ai-choice') Object.assign(action, { do: 'choose', ai: true })
       if (action.do === 'choose') Object.assign(action, { event: name(), i: read() })
       if (action.do === 'press') Object.assign(action, { id: name(), i: read() })
-      if (action.do === 'type') {
-        const chat = name()
-        const bytes = Array.from({ length: read() }, () => ALPHABET.indexOf(body[at++]) * 64 + ALPHABET.indexOf(body[at++]))
-        Object.assign(action, { chat, text: new TextDecoder().decode(new Uint8Array(bytes)) })
-      }
+      if (action.do === 'type') Object.assign(action, { chat: name(), text: unpack() })
+      if (action.do === 'dialogue') Object.assign(action, { chat: name(), text: unpack(MAX_TEXT), reply: unpack(MAX_REPLY) })
       log.push([t, action])
     }
   } catch {
@@ -135,7 +147,7 @@ export function translate(from, to, save) {
     log: save.log.map(([t, a]) => {
       const { text, ...rest } = /** @type {any} */ (a)
       if (a.do === 'choose') return [t, { ...rest, event: events.get(a.event) }]
-      if (a.do === 'type') return [t, { ...a, chat: items.get(a.chat) }]
+      if (a.do === 'type' || a.do === 'dialogue') return [t, { ...a, chat: items.get(a.chat) }]
       return [t, 'id' in a && a.id ? { ...a, id: items.get(a.id) } : a]
     }),
   }

@@ -1,6 +1,7 @@
 import { clock } from '../../engine.js'
 import { encode } from '../../save.js'
 import { render } from '../dom.js'
+import { cancelTalk, current } from '../dialogue.js'
 import { view } from '../views.js'
 import { lockDay, time, WORDS } from '../words.js'
 import { appNames } from '../registry.js'
@@ -8,6 +9,7 @@ import { snapshot } from './storage.js'
 
 export function draw(p) {
   const { root, game, story, s, ui, look, now, stories, skins, found, dev, said, kept, store } = p
+  if (ui.talk?.pending && !current(p)) cancelTalk(p)
   const words = { ...WORDS[story.lang], apps: appNames(story.lang) }
   const notices = root.querySelector('.notices')
   const oldTop = notices?.offsetTop

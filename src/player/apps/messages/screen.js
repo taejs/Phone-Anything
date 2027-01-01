@@ -1,4 +1,5 @@
 import { canType, choices, clock, isOpen } from '../../../engine.js'
+import { talking, talkForm, turnLimit } from '../../talk.js'
 import { h } from '../../dom.js'
 import { icon } from '../../icons.js'
 import { deco, img, lines, nav, searchBar, title, tools } from '../../ui.js'
@@ -61,6 +62,7 @@ function chatRoom(app, chat) {
   }
   const asked = choices(game, s).filter((c) => c.chat === chat.id && c.options.length)
   const free = canType(game, s, chat.id)
+  const typing = room.typing ?? (app.ui.talk?.pending?.chat === chat.id ? chat.with[0] ?? chat.name : null)
   return h('div', { class: `room ${chat.accent ? 'accented' : ''}` },
     nav(app.words, words.apps.messages, h('div', { class: 'nav-face' }, face(chat), h('h1', { class: 'glass' }, chat.name, isGroup(chat) && h('small', null, chat.with.length + 1), icon('next')))),
     h('div', { class: 'log', role: 'log', 'aria-live': 'polite', 'data-stick': chat.id, tabindex: '0' },
@@ -84,12 +86,13 @@ function chatRoom(app, chat) {
               m.unseen && (words.sentMark === '1' || !all[i + 1]?.unseen) && h('span', { class: 'one', 'aria-label': words.notReadYet }, words.sentMark),
               fading.has(i) && h('span', { class: 'one fading', 'aria-hidden': 'true' }, words.newMark))))]
       }),
-      room.typing && h('div', { class: 'message first last', key: 'typing' },
-        chat.with.length > 1 && h('span', { class: 'speaker' }, room.typing),
-        h('p', { class: 'bubble typing', 'aria-label': words.typingBy(room.typing) }, dots()))),
+      typing && h('div', { class: 'message first last', key: 'typing' },
+        chat.with.length > 1 && h('span', { class: 'speaker' }, typing),
+        h('p', { class: 'bubble typing', 'aria-label': words.typingBy(typing) }, dots()))),
     h('div', { class: 'reply' },
       asked.map(optionButtons),
-      free
+      turnLimit(app, chat),
+      talking(app, chat.id) ? talkForm(app, chat.id) : free
         ? h('form', { 'data-do': 'type', 'data-id': chat.id }, h('span', { class: 'glass round-button', 'aria-hidden': 'true' }, icon('plus')), h('input', { name: 'text', placeholder: words.write, 'aria-label': words.write, autocomplete: 'off', enterkeyhint: 'send', maxlength: '200' }), h('button', { class: 'send', 'aria-label': words.send }, icon('send')))
         : h('div', { class: 'no-type' }, h('span', { class: 'glass round-button', 'aria-hidden': 'true' }, icon('plus')), h('p', { class: 'glass nothing' }, asked.length ? words.pickOne : words.nothingToSay))))
 }

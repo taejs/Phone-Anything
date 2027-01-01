@@ -27,7 +27,7 @@ import { APPS } from './apps.js'
  *   lock?: {code?: string, hint?: string, picture?: string, clue?: string[]}, home: {picture?: string},
  *   apps: App[], events: {id: string, when: Cond, body: Step[], line?: number}[],
  *   endings: {name: string, hint?: string, picture?: string, body: string[], line?: number}[],
- *   trial?: string[], isTrial?: boolean
+ *   llm?: import('./llm.js').Config, trial?: string[], isTrial?: boolean
  * }} Story
  */
 
@@ -47,11 +47,11 @@ const SETTINGS = {
   app: [...COMMON, 'theme'],
   map: [...COMMON, 'theme', 'picture'],
   feed: [...COMMON, 'theme', 'user', 'about', 'picture', 'followers', 'following'],
-  messages: [...COMMON, 'pinned', 'with', 'accent', 'input', 'picture'],
+  messages: [...COMMON, 'pinned', 'with', 'accent', 'input', 'picture', 'persona'],
   photos: [...COMMON, 'date'],
   notes: [...COMMON, 'date', 'pinned', 'deleted'],
   post: [...COMMON, 'by', 'picture', 'date', 'place', 'likes', 'views', 'reposts', 'story'],
-  ai: [...COMMON, 'date'],
+  ai: [...COMMON, 'date', 'persona'],
   entry: ['show'],
   ending: ['hint', 'picture'],
 }
@@ -361,7 +361,7 @@ export function parse(source, { trial = false } = {}) {
       const others = splitWords(found.with?.value ?? '')
       const chat = addItem(app, name, n, true, {
         with: others, pinned: isYes(found.pinned?.value), accent: isYes(found.accent?.value), input: isYes(found.input?.value),
-        picture: picture(found.picture), log: [], unread: 0,
+        persona: found.persona?.value, picture: picture(found.picture), log: [], unread: 0,
       })
       common(chat, found)
       for (const person of [name, ...others]) people.add(person)
@@ -444,7 +444,7 @@ export function parse(source, { trial = false } = {}) {
     /** 챗봇과 주고받은 말. 다른 줄은 올 수 없다. */
     ai(app, { name, n, lines: list }) {
       const { found, body } = settings(list, 'ai')
-      const talk = addItem(app, name, n, true, { date: found.date?.value, turns: [] })
+      const talk = addItem(app, name, n, true, { persona: found.persona?.value, date: found.date?.value, turns: [] })
       common(talk, found)
       for (const node of nest(body)) {
         if (!node.text) continue

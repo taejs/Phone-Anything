@@ -7,6 +7,7 @@ One story is one folder. A story file (`story.md`) is enough to run it.
 ```
 my-story/
   story.md          The story file. For two languages: story.ko.md and story.en.md
+  llm.json          Optional AI chat settings
   theme.json        Colors, fonts, corners, spacing (optional)
   images/           Pictures (svg, png, jpg, webp)
 ```
@@ -168,6 +169,7 @@ ai: Start with what you are sorry for.
 | `pinned` | Chats, notes | `yes` keeps it at the top |
 | `with` | Chats | The people who talk in this chat. Needed for group chats, or when the chat has a different name from the person |
 | `accent` | Chats | `yes` puts the accent color on the other person's bubbles |
+| `persona` | A `###` room in Messages or AI | Describe the character’s voice and knowledge on one line. See [optional AI chat](LLM.en.md) |
 | `input` | Chats | `yes` lets the player type and send anything at any time |
 | `date` | Notes, albums, posts, chats with the AI | The date shown in the list |
 | `deleted` | Notes | Moves the note to Recently deleted. The value is the date it was deleted |

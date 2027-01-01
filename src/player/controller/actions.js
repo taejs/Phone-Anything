@@ -1,5 +1,6 @@
 import { begin, clock, isOpen, nextWake } from '../../engine.js'
 import { decode, encode, mismatch } from '../../save.js'
+import { cancelTalk, consent, converse, forget, hasKey } from '../dialogue.js'
 import { drawCard } from '../card.js'
 import { appOf } from '../bits.js'
 import { apps } from '../registry.js'
@@ -22,6 +23,7 @@ function sure(p, what) {
 }
 
 export function startOver(p) {
+  cancelTalk(p)
   p.kept = null
   p.log = []
   p.now = 0
@@ -171,9 +173,26 @@ export function actions(p) {
       if (next !== null) flow(p, next - p.now + 50, true)
       draw(p)
     },
+    'ai-on'(_, form) {
+      consent(p, form)
+      draw(p)
+    },
+    'ai-off'() {
+      cancelTalk(p)
+      ui.talk.on = false
+      draw(p)
+    },
+    'forget-key'() {
+      cancelTalk(p)
+      forget(p)
+      draw(p)
+    },
+    dialogue({ id }, form) {
+      return converse(p, id, form.elements.text, perform, draw)
+    },
     type({ id }, form) {
       const box = form.elements.text
-      if (box.value.trim() && perform(p, { do: 'type', chat: id, text: box.value })) box.value = ''
+      if (box.value.trim() && !hasKey(p, box.value) && perform(p, { do: 'type', chat: id, text: box.value })) box.value = ''
     },
     open({ id }) {
       if (isOpen(p.game, p.s, '')) open(p, id)
@@ -221,7 +240,7 @@ export function actions(p) {
     },
     /** 마지막으로 고르거나 쓴 자리로 돌아간다. 고르지 않고 끝났으면 30초 전으로 간다. */
     rewind() {
-      const at = p.log.findLastIndex(([, a]) => ['choose', 'type', 'press', 'decline', 'answer'].includes(a.do))
+      const at = p.log.findLastIndex(([, a]) => ['choose', 'type', 'dialogue', 'press', 'decline', 'answer'].includes(a.do))
       const t = at < 0 ? Math.max(0, p.s.t - 30000) : p.log[at][0]
       restore(p, { log: at < 0 ? p.log.filter(([when]) => when < t) : p.log.slice(0, at), t: floor(t) })
       save(p)

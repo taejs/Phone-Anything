@@ -2,6 +2,7 @@
 // 누를 수 있는 것에는 모두 data-do가 있고, main.js가 그것만 듣는다. 자동 플레이도 이 속성을 쓴다.
 
 import { choices, clock, isOpen } from '../engine.js'
+import { talkSettings } from './talk.js'
 import { h } from './dom.js'
 import { icon } from './icons.js'
 import { img } from './ui.js'
@@ -226,6 +227,7 @@ const SHEETS = {
         ui.confirm?.startsWith('lang') && h('p', { role: 'alert' }, words.languageWarn)),
       h('section', null, h('h3', null, words.speed),
         h('div', { class: 'segments' }, Object.entries(words.speeds).map(([n, name]) => h('button', { key: n, 'data-do': 'speed', 'data-speed': n, 'aria-pressed': String(ui.speed === Number(n)) }, name)))),
+      talkSettings(app),
       h('section', null, h('h3', null, words.keep),
         h('p', { class: storage ? 'dim' : '' }, storage ? words.keepHelp : words.noStorage),
         h('p', { class: 'code-text', tabindex: '0', 'data-code': true }, code()),
