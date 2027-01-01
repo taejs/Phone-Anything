@@ -1,0 +1,13 @@
+{
+  "color": {
+    "background": "#101522",
+    "surface": "#1c2436",
+    "text": "#f6f7ff",
+    "muted": "#aebbd2",
+    "accent": "#80cbff",
+    "bubble": "#345bd2",
+    "bubbleText": "#ffffff"
+  },
+  "radius": { "bubble": 17 },
+  "space": 7
+}

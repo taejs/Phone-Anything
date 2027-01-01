@@ -28,12 +28,25 @@ jobs:
         env:
           SITE: ${{ steps.pages.outputs.base_url }}
         run: |
-          node bin/phone-anything.js build demo/swapped --out _site --url "$SITE/"
+          node bin/phone-anything.js build demo/cancel --out _site --url "$SITE/"
+          node bin/phone-anything.js build demo/swapped --out _site/swapped --url "$SITE/swapped/"
           node bin/phone-anything.js build examples/moving --out _site/moving --url "$SITE/moving/"
           node bin/phone-anything.js build examples/hello --out _site/hello --url "$SITE/hello/"
           node bin/phone-anything.js build demo/romeo --out _site/romeo --url "$SITE/romeo/"
           node bin/phone-anything.js build examples/stage --out _site/stage --url "$SITE/stage/"
+          # 같은 플레이어는 한 벌만 올린다. 작품별 그림과 글은 각 폴더에서 읽는다.
+          for dir in swapped moving hello romeo stage; do
+            for file in player.js player.css; do
+              if cmp -s "_site/$file" "_site/$dir/$file"; then
+                sed -i "s|\"$file\"|\"../$file\"|" "_site/$dir/index.html"
+                sed -i "/^$file$/d" "_site/$dir/.nojekyll"
+                rm "_site/$dir/$file"
+              fi
+            done
+          done
           cp -R site/. _site/
+          # 바뀐 폰의 한국어 링크 카드와 바로 가기는 옛 주소에서 유지한다.
+          sed -i 's|[.][.]/?lang=ko|../swapped/?lang=ko|g; s|/Phone-Anything/images/|/Phone-Anything/swapped/images/|g' _site/ko/index.html
       - uses: actions/upload-pages-artifact@v5
       - uses: actions/deploy-pages@v5
         id: deployment
