@@ -1,7 +1,7 @@
 # Cancel Anyway?
 
 lang: en
-about: You just got home from work. Four AI subscriptions renew at midnight. Your card can cover one. Why are you in their group chat?
+about: The four AI apps you pay for have a secret group chat. They just added you, thinking you’re a new AI. You can only afford to keep one after tonight. Play along, listen in, and decide who stays.
 start: 2026-03-31 23:52
 battery: 18%
 stats: suspicion 0, caught 0, lies 0, guest 0, pick 0
@@ -26,6 +26,8 @@ Groggy: our human asked if “thanks.” sounds rude
 Chappy: I said try an exclamation point!
 Jemina: Here’s what they sent their boss.
 Jemina: Thanks! I quit.
+Clody: I heard only one of us stays after midnight.
+Jemina: I added the new AI. Definitely not a human.
 
 ### Subscriptions
 picture: images/card.webp
@@ -144,7 +146,7 @@ anonymous tip: someone in middle management asked four AIs for a warmer way to s
 // 방 이름은 그대로다. 머릿수만 늘었다.
 ## when start
 in Subscriptions
-Subscriptions: 4 renewals at midnight. Funds for 1.
+Subscriptions: 4 AI apps renew at midnight. You can afford 1.
 in No Humans (4)
 Groggy: why are there five of us
 
