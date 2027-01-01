@@ -1,5 +1,5 @@
 name: Whose phone should be next? / 다음은 누구 폰?
-description: Suggest a phone, or show one you made. 보고 싶은 폰을 말하거나 만든 폰을 보여 주세요.
+description: Suggest a fictional phone. 보고 싶은 가상의 폰을 알려 주세요.
 title: "Phone: "
 labels: [phone]
 body:
@@ -15,7 +15,3 @@ body:
     id: secret
     attributes:
       label: What would the player find? / 뒤지면 무엇이 나오나?
-  - type: input
-    id: link
-    attributes:
-      label: Link, if you made it / 만들었다면 주소
