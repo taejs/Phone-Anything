@@ -9,12 +9,12 @@ stats: trust 0, lies 0, traces 0, act 1, talk 0
 cover: images/cover.png
 
 ## lock
-picture: images/lock.svg
+picture: images/lock.webp
 code: 0921
 hint: the first time i saw you
 
 ## home
-picture: images/home.svg
+picture: images/home.webp
 
 // ----- What was already on the phone -----
 

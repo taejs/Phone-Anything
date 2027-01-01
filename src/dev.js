@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { bundle, page, playerCss, storyScript } from './build.js'
+import { bundle, page, paperFiles, playerCss, storyScript } from './build.js'
 import { explain } from './messages.js'
 import { hasErrors, readWork, themeReports } from './work.js'
 
@@ -38,6 +38,8 @@ export function dev(dir, { port = 4173, theme } = {}) {
       }
       if (pathname === '/player.js') return send('text/javascript; charset=utf-8', bundle() + LISTEN)
       if (pathname === '/player.css') return send('text/css; charset=utf-8', playerCss())
+      const paper = paperFiles.get(pathname.slice(1))
+      if (paper) return send('image/webp', fs.readFileSync(paper))
       const work = readWork(dir, { theme })
       if (pathname === '/story.js') return send('text/javascript; charset=utf-8', storyScript(work.stories.map((s) => s.story), { dev: true }))
       if (pathname === '/' || pathname === '/index.html') return send('text/html; charset=utf-8', hasErrors(work) ? errorPage(work) : page(work.stories.map((s) => s.story), work.theme, { appThemes: work.appThemes }))

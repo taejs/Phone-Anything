@@ -4,10 +4,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from './parse.js'
+import { PAPERS, paperFile } from './player/look.js'
 import { apps } from './player/registry.js'
 import { appThemes, isStock, variables } from './theme.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
+
+// 미리보기와 내보내기가 같은 배경 파일을 쓴다.
+export const paperFiles = new Map(PAPERS.map(paperFile).map((file) => [file, path.join(here, 'player', file)]))
 
 /**
  * import로 이어진 우리 파일들을 스크립트 하나로 묶는다. 파일마다 함수로 감싸서 이름이 섞이지 않는다.
@@ -119,6 +123,11 @@ export function build(work, out, { trial = false, url: address } = {}) {
     const kept = new Set([...cut.flatMap((c) => c.pictures.map((p) => p.file)), ...themes.flatMap((theme) => Object.values(theme.font?.files ?? {}))])
     files = files.filter((file) => kept.has(file))
   }
+  const assets = new Map(paperFiles)
+  for (const file of files) {
+    if (assets.has(file)) throw new Error(`Reserved wallpaper path: ${file}`)
+    assets.set(file, path.join(work.dir, file))
+  }
   const written = {
     'index.html': page(stories, work.theme, { url: address, appThemes: work.appThemes }),
     'story.js': storyScript(stories),
@@ -126,7 +135,7 @@ export function build(work, out, { trial = false, url: address } = {}) {
     'player.css': playerCss(),
   }
   // GitHub Pages가 파일을 그대로 내보내게 하는 표시. 다음에 만들 때 지울 우리 파일의 목록도 겸한다.
-  written['.nojekyll'] = `${[...Object.keys(written), ...files].join('\n')}\n`
+  written['.nojekyll'] = `${[...Object.keys(written), ...assets.keys()].join('\n')}\n`
   clean(out)
   fs.mkdirSync(out, { recursive: true })
   let bytes = 0
@@ -136,13 +145,14 @@ export function build(work, out, { trial = false, url: address } = {}) {
     bytes += Buffer.byteLength(content)
     first += Buffer.byteLength(content)
   }
-  for (const file of files) {
+  const firstPaper = stories[0].lock?.picture ?? paperFile('1')
+  for (const [file, source] of assets) {
     const target = path.join(out, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
-    fs.copyFileSync(path.join(work.dir, file), target)
+    fs.copyFileSync(source, target)
     const { size } = fs.statSync(target)
     bytes += size
-    if (file === stories[0].lock?.picture || Object.values(work.theme.font?.files ?? {}).includes(file)) first += size
+    if (file === firstPaper || Object.values(work.theme.font?.files ?? {}).includes(file)) first += size
   }
   return { bytes, first }
 }

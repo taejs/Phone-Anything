@@ -55,7 +55,7 @@ export function screen(app, path, own) {
       })), tabs)
   }
   return h('div', { class: 'twitter bottomed' },
-    h('header', { class: 'tw-top' }, h('button', { 'data-do': 'go', 'data-id': 'tweets/~me', 'aria-label': words.profile }, avatar(names(ownerOf(own)).name, own.picture)), h('h1', { class: 'tw-logo' }, 'Y'), h('span')),
+    h('header', { class: 'tw-top' }, h('button', { 'data-do': 'go', 'data-id': 'tweets/~me', 'aria-label': words.profile }, avatar(names(ownerOf(own)).name, own.picture)), h('h1', { class: 'tw-logo' }, 'Xy'), h('span')),
     h('div', { class: 'tw-tabs', 'aria-hidden': 'true' }, h('b', null, words.forYou), h('span', null, words.following)),
     h('ul', null, all.map((one) => tweet(app, own, one))),
     h('span', { class: 'tw-new', 'aria-hidden': 'true' }, icon('plus')), tabs)

@@ -9,12 +9,12 @@ stats: 신뢰 0, 거짓말 0, 흔적 0, 막 1, 대화 0
 cover: images/cover.png
 
 ## lock
-picture: images/lock.svg
+picture: images/lock.webp
 code: 0921
 hint: 처음 본 날
 
 ## home
-picture: images/home.svg
+picture: images/home.webp
 
 // ───── 폰 안에 있던 것 ─────
 
