@@ -1,6 +1,7 @@
 // 이야기의 상태. 순수 함수만 있다. 같은 이야기와 같은 행동은 언제나 같은 상태를 만든다.
 // 화면, check의 엔딩 탐색, 자동 플레이, 저장(행동을 다시 돌림)이 모두 이 파일을 쓴다.
 
+import { MAX_REPLY, MAX_TEXT, looksSecret } from './llm.js'
 import { plain } from './text.js'
 
 /**
@@ -12,7 +13,8 @@ import { plain } from './text.js'
  * @typedef {{do: 'unlock', id: string}      잠금을 푼다. ''은 폰 잠금. 비밀번호는 codeFits로 먼저 확인한다
  *   | {do: 'open', id: string}              앱이나 항목을 연다
  *   | {do: 'leave'}                         보던 대화방에서 나온다
- *   | {do: 'choose', event: string, i: number, text?: string} text가 있으면 순서가 바뀌어도 그 글을 고른다
+ *   | {do: 'choose', event: string, i: number, text?: string, ai?: boolean} text가 있으면 순서가 바뀌어도 그 글을 고른다
+ *   | {do: 'dialogue', chat: string, text: string, reply: string}
  *   | {do: 'type', chat: string, text: string}
  *   | {do: 'press', id: string, i: number}  항목 안의 버튼
  *   | {do: 'answer'} | {do: 'decline'} | {do: 'hangup'}} Action
@@ -32,7 +34,7 @@ import { plain } from './text.js'
  * }} Stage
  *
  * @typedef {{
- *   t: number, base: number, baseT: number, battery: number,
+ *   turns?: number, t: number, base: number, baseT: number, battery: number,
  *   stats: Record<string, number>, facts: Record<string, number>, typed: string[],
  *   chats: Record<string, ChatState>, viewing: string | null,
  *   runs: Run[], seq: number, dirty: boolean,
@@ -147,8 +149,13 @@ export function begin(game) {
     chats: {}, viewing: null, runs: [], seq: 0, dirty: true,
     call: null, calls: [], caption: null, passage: null, stage: null, lines: [], notices: [], ending: null,
   }
-  for (const chat of story.apps.find((a) => a.id === 'messages')?.items ?? []) {
-    s.chats[chat.id] = { log: [], unread: chat.unread, seen: 0, typing: null, holder: null, readAt: -1, readCount: 0 }
+  const rooms = story.apps.find((a) => a.id === 'messages')?.items.slice() ?? []
+  if (story.llm) {
+    s.turns = 0
+    rooms.push(...(story.apps.find((a) => a.id === 'ai')?.items.filter((item) => item.persona) ?? []))
+  }
+  for (const chat of rooms) {
+    s.chats[chat.id] = { log: [], unread: chat.unread ?? 0, seen: 0, typing: null, holder: null, readAt: -1, readCount: 0 }
   }
   settle(game, s)
   return s
@@ -221,6 +228,13 @@ export function choices(game, s) {
 
 /** 보고 있는 이 방에 아무 말이나 써서 보낼 수 있는가. 잠긴 폰에서는 선택지만 고를 수 있다. */
 export const canType = (game, s, chat) => s.viewing === chat && (game.items.get(chat)?.input || choices(game, s).some((c) => c.chat === chat && c.typed.length > 0))
+
+/** 대화는 지금 열어 보고 있는 방에서만 한다. 대본의 입력과는 별개다. */
+export function canTalk(game, s, chat) {
+  return Boolean(game.story.llm && s.turns < game.story.llm.maxTurns && s.viewing === chat &&
+    s.chats[chat] && game.items.get(chat)?.persona && s.ending === null && !s.call && !s.stage && !s.passage &&
+    isOpen(game, s, '') && isShown(game, s, chat) && isOpen(game, s, chat))
+}
 
 export const canPress = (game, s, id, i) => `open:${id}` in s.facts && isShown(game, s, id) && isOpen(game, s, id) && !(`press:${id}>${i}` in s.facts) && reachable(s, game.items.get(id).body, game.buttons.get(id)[i])
 const reachable = (s, body, button) => body.some((step) => step === button || (step.k === 'if' && reachable(s, branchOf(s, step), button)))
@@ -306,18 +320,34 @@ function apply(game, s, action) {
         return news || left
       }
       s.viewing = id
-      read(s, id)
+      if (id.startsWith('messages/')) read(s, id)
       return true
     }
     case 'leave':
       if (s.viewing === null) return false
       s.viewing = null
       return true
+    case 'dialogue': {
+      const { chat, text, reply } = action
+      if (!canTalk(game, s, chat)) return false
+      if (typeof text !== 'string' || typeof reply !== 'string' || !text.trim() || !reply.trim() ||
+        text.length > MAX_TEXT || reply.length > MAX_REPLY || looksSecret(text) || looksSecret(reply)) return false
+      const room = s.chats[chat]
+      const item = game.items.get(chat)
+      const from = item.turns ? 'ai' : item.with[0] ?? item.name
+      // 답을 받아도 read, typed, said 조건은 생기지 않는다.
+      room.log.push({ from: 'me', text, at: clock(s), t: s.t }, { from, text: reply, at: clock(s), t: s.t })
+      room.seen = room.log.length
+      s.turns++
+      return true
+    }
     case 'choose': {
       const run = s.runs.find((r) => r.waiting === 'choice' && r.event === action.event)
       const op = run && game.programs.get(run.event)[run.pc]
-      const option = op?.options.find((o) => o.text !== undefined && o.text === action.text) ?? op?.options[action.i]
+      if (action.ai && (!canTalk(game, s, op?.chat) || !Number.isInteger(action.i))) return false
+      const option = action.ai ? op.options[action.i] : op?.options.find((o) => o.text !== undefined && o.text === action.text) ?? op?.options[action.i]
       if (!option || !['say', 'act'].includes(option.kind) || !holds(s, option.cond) || !canAnswer(game, s, op)) return false
+      if (action.ai) s.turns++
       const aloud = option.kind === 'say'
       if (op.place === 'call') s.call?.lines.push({ from: 'me', text: option.text })
       else if (op.place === 'stage') aloud && speak(s, 'me', option.text)
@@ -329,6 +359,7 @@ function apply(game, s, action) {
     case 'type': {
       const text = action.text.trim()
       if (!text || !s.chats[action.chat] || !canType(game, s, action.chat)) return false
+      if (game.story.llm && (!action.chat.startsWith('messages/') || looksSecret(text))) return false
       send(s, action.chat, { from: 'me', text })
       s.typed.push(plain(text))
       s.dirty = true

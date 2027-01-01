@@ -1,4 +1,5 @@
 import { codeFits, isOpen, isShown } from '../../engine.js'
+import { cancelTalk } from '../dialogue.js'
 import { appOf } from '../bits.js'
 import { lift, move } from '../motion.js'
 import { apps } from '../registry.js'
@@ -10,6 +11,7 @@ const still = (p) => p.quiet || p.manual || p.params.has('still')
 
 export function go(p, path, pulled = 0) {
   const from = p.ui.path
+  if (from !== path) cancelTalk(p)
   const visible = p.ui.on && !p.ui.pad && isOpen(p.game, p.s, '') && p.root.querySelector('.phone')?.getAttribute('data-screen') === (from ?? 'home')
   move(p.root, { from, to: path, still: still(p) || !visible, inline: apps[appOf(path)]?.inline, pulled }, () => show(p, path))
 }

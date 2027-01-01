@@ -19,7 +19,7 @@ Read https://github.com/taejs/Phone-Anything/blob/main/AGENTS.md and make an Eng
 
 **Is this an AI that controls my phone?** No. You play a story on a fictional phone in your browser.
 
-We used AI tools to build Phone-Anything. No AI runs during play.
+We used AI tools to build Phone-Anything. [AI chat](docs/LLM.en.md) is off by default. The [setup skill](skills/phone-anything-setup/SKILL.md) walks you through your first story.
 
 ## Make your own
 

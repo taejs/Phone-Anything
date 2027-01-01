@@ -39,7 +39,7 @@ export const fields = {
   'messages/chat': {
     required: heading,
     optional: {
-      ...common, ...picture, pinned: 'pinned: yes', with: 'with: Lee, Jo', accent: 'accent: yes', input: 'input: yes',
+      ...common, ...picture, persona: 'persona: Lee speaks softly.', pinned: 'pinned: yes', with: 'with: Lee, Jo', accent: 'accent: yes', input: 'input: yes',
       marker: '[5/6 19:00]', unread: '[unread]', message: 'Lee: Still here?', reply: 'me: Yes', continuation: '  At the door.',
       image: 'Lee: ![Badge](images/badge.svg)', location: 'Lee: @ Studio',
     },
@@ -62,7 +62,7 @@ export const fields = {
   tweets: { optional: feed },
   'tweets/post': { required: heading, optional: post },
   ai: { optional: app },
-  'ai/chat': { required: heading, optional: { ...common, ...date, question: 'me: What now?', answer: 'ai: Go home.', continuation: '  It’s late.' } },
+  'ai/chat': { required: heading, optional: { ...common, ...date, persona: 'persona: Give short answers.', question: 'me: What now?', answer: 'ai: Go home.', continuation: '  It’s late.' } },
 }
 
 // 예제에 쓰인 장치 외에 글에서 쓸 수 있는 조건과 사건도 함께 보인다.

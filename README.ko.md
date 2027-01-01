@@ -19,7 +19,7 @@ https://github.com/taejs/Phone-Anything/blob/main/AGENTS.md 를 읽고 가상 �
 
 **내 폰을 조작하는 AI인가요?** 아니요. 브라우저 안에서 가상의 폰을 열어 보는 이야기 게임입니다.
 
-Phone-Anything을 만들 때 AI 도구를 썼습니다. 플레이 중에는 AI가 실행되지 않습니다.
+Phone-Anything을 만들 때 AI 도구를 썼습니다. [AI 대화](docs/LLM.md)는 기본으로 꺼져 있습니다. [세팅 스킬](skills/phone-anything-setup/SKILL.md)로 첫 작품을 준비해 보세요.
 
 ## 직접 만들기
 

@@ -15,4 +15,11 @@
 .ask .icon { color: var(--text) }
 .ask i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text) }
 .ask i .icon { color: var(--background); width: 20px; height: 20px }
+.gpt:has(.talk-ask) { height: 100% }
+.gpt .turns[data-stick] { overflow-y: auto; min-height: 0 }
+.gpt:has(.talk-ask) .typing { margin: 0 16px 12px }
+.ask.talk-ask { flex-direction: column; height: auto; padding: 6px 8px; gap: 0 }
+.talk-ask form { width: 100%; position: relative }
+.talk-ask input { width: 100%; padding: 0 50px 0 10px; height: 40px; color: var(--text) }
+.talk-ask .send .icon { color: var(--bubble-text) }
 .gpt-note { padding: 7px 0 24px; color: var(--muted); font-size: 11.500px; text-align: center }
