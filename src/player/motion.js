@@ -25,7 +25,7 @@ function copy(el) {
 }
 /** 복제본은 처음으로 올라가 있으므로 원래 자리를 적어 두었다가 내려 준다. */
 function scrolls(el) {
-  const all = (root) => [root, ...root.querySelectorAll('.stage, .log, .strip, .slides')]
+  const all = (root) => [root, ...root.querySelectorAll('.stage, .log, .strip, .slides, .notices')]
   const spots = all(el).map(({ scrollTop, scrollLeft }) => ({ scrollTop, scrollLeft }))
   return (twin) => all(twin).forEach((one, i) => Object.assign(one, spots[i]))
 }
@@ -35,18 +35,17 @@ const iconOf = (body, app) => body.querySelector(`[data-do="open"][data-id="${ap
 /** 폰 안에서의 자리 */
 function spot(el, phone) {
   const a = el.getBoundingClientRect(), b = phone.getBoundingClientRect()
-  return { x: a.left - b.left - phone.clientLeft, y: a.top - b.top - phone.clientTop, w: a.width, h: a.height }
+  const scale = b.width / phone.offsetWidth
+  return { x: (a.left - b.left) / scale - phone.clientLeft, y: (a.top - b.top) / scale - phone.clientTop, w: a.width / scale, h: a.height / scale }
 }
 /** 폰만 한 화면을 네모 r에 맞게 줄이고 아래쪽을 잘라 낸 모양 */
 const shape = (r, W, H, round) => {
   const scale = r.w / W
   return { transform: `translate(${r.x}px, ${r.y}px) scale(${scale})`, clipPath: `inset(0 0 ${Math.max(0, H - r.h / scale)}px 0 round ${round / scale}px)`, transformOrigin: '0 0' }
 }
-/** 창 뒤의 홈. 배경은 그대로 화면을 채우고 아이콘만 살짝 물러난다. */
+/** 창 뒤의 홈은 아이콘 자리를 지키며 어두워진다. */
 function behind(body, seconds, draw) {
-  const blur = (p) => `blur(${mix(0, 18, p)}px) brightness(${mix(1, 0.8, p)})`
-  const moves = [['.wallpaper', 1.12], ['.stage', 0.93]].map(([part, scale]) => play(body.querySelector(part), seconds, (t) => ({ filter: blur(draw(t)), transform: `scale(${mix(1, scale, draw(t))})` })))
-  return Promise.allSettled(moves.map((one) => one.finished))
+  return play(body, seconds, (t) => ({ filter: `brightness(${mix(1, 0.8, draw(t))})` })).finished.catch(() => {})
 }
 
 /**
@@ -84,9 +83,9 @@ export function move(root, { from, to, still, inline, pulled = 0 }, change) {
       play(tiles, 0.5, (t) => ({ opacity: 1 - Math.min(1, t / 0.13) })).finished.then(() => tiles.remove(), () => tiles.remove())
       play(body, 0.5, (t, end) => {
         if (end) return { transform: 'none', clipPath: 'inset(0 0 0 0 round 0px)', transformOrigin: '0 0' }
-        const wide = spring(t, 0.28), tall = spring(t, 0.36, 0.95)
+        const wide = spring(t, 0.28), tall = spring(t, 0.36)
         const w = mix(rect.w, W, wide), h = mix(rect.h, H, tall)
-        return shape({ x: mix(rect.x + rect.w / 2, W / 2, tall) - w / 2, y: mix(rect.y, 0, tall), w, h }, W, H, mix(rect.w * 0.27, 52, wide))
+        return shape({ x: mix(rect.x + rect.w / 2, W / 2, tall) - w / 2, y: mix(rect.y, 0, tall), w, h }, W, H, mix(rect.w * 0.27, 52, wide) * (1 - tall))
       })
       return
     }
@@ -107,9 +106,10 @@ export function move(root, { from, to, still, inline, pulled = 0 }, change) {
       ghost.remove()
       target.style.visibility = ''
     }
-    play(ghost, 0.46, (t) => {
-      const wide = spring(t, 0.4), tall = spring(t, 0.34, 0.92)
-      const w = mix(start.w, home.w, wide), h = Math.max(mix(start.h, home.h, tall), home.h * 0.98)
+    play(ghost, 0.46, (t, end) => {
+      if (end) return shape(home, W, H, home.w * 0.27)
+      const wide = spring(t, 0.4), tall = spring(t, 0.34)
+      const w = mix(start.w, home.w, wide), h = mix(start.h, home.h, tall)
       return shape({ x: mix(start.x + start.w / 2, home.x + home.w / 2, wide) - w / 2, y: mix(start.y, home.y, tall), w, h }, W, H, mix(52, home.w * 0.27, wide))
     }).finished.then(done, done)
     return
@@ -150,8 +150,10 @@ export function lift(root, still, change) {
   const body = phone.querySelector('.body')
   if (still || calm() || !body.animate) return change()
   const ghost = copy(body)
+  const settle = scrolls(body)
   change()
   phone.append(ghost)
+  settle(ghost)
   const gone = () => ghost.remove()
   play(ghost, 0.5, (t) => ({ transform: `translateY(${-101 * spring(t, 0.42)}%)`, borderRadius: '0 0 52px 52px', overflow: 'hidden' })).finished.then(gone, gone)
   const middle = phone.clientWidth / 2
@@ -159,7 +161,7 @@ export function lift(root, still, change) {
     const { x, y, w, h } = spot(el, phone)
     const dx = (x + w / 2 - middle) * 0.35, dy = (y + h / 2 - phone.clientHeight / 2) * 0.22
     play(el, 0.7, (t) => {
-      const p = spring(t - 0.04, 0.46, 0.86)
+      const p = spring(t - 0.04, 0.46)
       return { transform: `translate(${mix(dx, 0, p)}px, ${mix(dy, 0, p)}px) scale(${mix(1.35, 1, p)})`, opacity: Math.min(1, t / 0.18) }
     })
   })

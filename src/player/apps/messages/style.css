@@ -53,9 +53,9 @@
 .one { color: var(--accent-ink); font-weight: 600 }
 .under .one { color: var(--muted) }
 .one.fading { display: inline-block; animation: gone 1.6s .5s ease-in forwards }
-.message.new { transform-origin: 0 100%; animation: pop .42s var(--spring) }
+.message.new { transform-origin: 0 100%; animation: pop .4s var(--spring-flat) }
 .message.mine.new { transform-origin: 100% 100%; animation-name: send }
-.typing { display: inline-block; padding: 12px 15px }
+.typing { display: flex; align-items: center; width: fit-content; height: 40px }
 
 
 .reply { flex: none; max-height: 60%; padding: 7px 16px 28px; overflow-y: auto }
@@ -71,7 +71,7 @@ input:placeholder-shown + .send { opacity: .35 }
 .no-type p { padding: 0 16px; line-height: 40px; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
 @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.7) } }
-@keyframes send { from { opacity: .4; transform: translateY(46px) scale(1.04) } }
+@keyframes send { from { opacity: .4; transform: translateY(46px) } }
 @keyframes gone { to { opacity: 0 } }
 
 @media (prefers-reduced-motion: reduce) { .one.fading { display: none } }

@@ -3,6 +3,10 @@
 .lock-day { min-height: 32px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 32px; text-align: center; opacity: .92; text-shadow: 0 0 14px rgb(0 0 0 / .18) }
 /* 유리로 된 숫자: 뒤 그림이 비치고 가장자리만 밝다 */
 .lock-time { --size: min(calc(122px * var(--grow, 1)), calc(30cqw * var(--grow, 1)), 34cqw); margin: -5px -10px 0; font-size: var(--size); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink, #fff) 58%, transparent); text-shadow: 0 0 22px rgb(0 0 0 / .1) }
+@container (max-height: 700px) {
+  .lock-day { font-size: 17px; line-height: 22px; min-height: 22px }
+  .lock-time { --size: min(calc(76px * var(--grow, 1)), 28cqw, calc(76px - var(--safe-top) / 2)) }
+}
 .lock-time.solid { color: var(--ink, #fff) }
 .face-0 { font-family: ui-rounded, 'SF Pro Rounded', var(--font-ui) }
 .face-1 { font-family: ui-rounded, 'SF Pro Rounded', var(--font-ui); font-weight: 300 !important }

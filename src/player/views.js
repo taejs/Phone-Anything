@@ -18,7 +18,7 @@ export function view(app) {
   const screen = !ui.on ? 'start' : s.ending !== null ? 'ending' : !isOpen(app.game, s, '') ? 'lock' : ui.path ?? 'home'
   return [
     side(app),
-    h('div', { class: 'phone', 'data-screen': screen, lang: app.story.lang },
+    h('div', { class: window.self === window.top ? 'phone' : 'phone embedded', 'data-screen': screen, lang: app.story.lang },
       screen === 'start' ? startScreen(app)
         : screen === 'ending' ? endingScreen(app)
           : phone(app, screen),
@@ -146,7 +146,7 @@ function lockScreen(app) {
   return h('div', { class: 'lock', 'data-hold': 'look' },
     h('p', { class: 'lock-day' }, app.dayText),
     lockTime(app, time(at)),
-    h('ul', { class: 'notices', 'aria-live': 'polite' }, rooms.map((room) => {
+    h('ul', { class: 'notices', 'data-stick': 'notices', 'aria-live': 'polite' }, rooms.map((room) => {
       const notes = s.notices.filter((n) => (n.chat ?? `call ${n.from}`) === room)
       const choice = asked.find((c) => c.chat === room)
       const name = game.items.get(room)?.name ?? notes[0]?.from

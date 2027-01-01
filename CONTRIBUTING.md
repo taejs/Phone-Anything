@@ -23,6 +23,8 @@ npm run dev
 
 `npm test` runs every test. `npm run dev` opens the example in `examples/hello`.
 
+With Playwright installed outside the repo, run `PLAYWRIGHT_DIR=/path/to/playwright-project node tools/steady.mjs` to check the demo and a short dialogue story in Chromium. The script builds both in a temporary folder, serves them on loopback, and samples each frame through ten seconds on the lock screen, unlocking, app transitions, chat, and dialogue. It reports movement in CSS pixels and exits with an error for unexpected movement, distorted frames, overflowing layouts, or clipped controls across desktop, mobile, landscape, and iframe sizes.
+
 - If you change the story format, change `docs/FORMAT.md` and `docs/FORMAT.en.md` in the same pull request. A test reads the examples in both files.
 - If you change what players see, attach a screenshot at 360 px wide.
 - Do not add real brands, real people, or login and payment screens to the examples.

@@ -11,4 +11,3 @@ html { --spring: cubic-bezier(.3, 1.35, .5, 1); --spring-flat: cubic-bezier(.2, 
 
 .phone { --status: 54px; --foot: 34px; --tint: var(--accent-ink) }
 .stock .phone { --tint: var(--accent) }
-@media (max-width: 699px) { .phone { --status: 44px } }

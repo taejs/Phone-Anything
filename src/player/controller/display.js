@@ -9,11 +9,18 @@ import { snapshot } from './storage.js'
 export function draw(p) {
   const { root, game, story, s, ui, look, now, stories, skins, found, dev, said, kept, store } = p
   const words = { ...WORDS[story.lang], apps: appNames(story.lang) }
+  const notices = root.querySelector('.notices')
+  const oldTop = notices?.offsetTop
   render(root, view({
     game, story, s, ui, look, clockText: time(clock(s)), dayText: lockDay(story.lang, clock(s)), now, stories, skins, found, dev, said, words,
     saved: Boolean(kept?.log?.length || kept?.t > 3000), storage: store.works, code: () => encode(snapshot(p), p.language),
   }))
   follow(root)
+  // 같은 알림에 한 줄이 더 붙을 때도 위로 부드럽게 밀어 올린다.
+  if (notices?.isConnected && oldTop !== notices.offsetTop && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const shift = oldTop - notices.offsetTop
+    notices.animate([{ translate: `0 ${shift}px` }, { translate: 'none' }], { duration: 260, easing: 'ease-out', composite: 'add' })
+  }
   document.documentElement.lang = story.lang
   document.title = story.title
 }

@@ -5,6 +5,12 @@ import { back, go, showPad } from './navigation.js'
 
 export function bindGestures(p, DO) {
   const { root, ui } = p
+  // 창을 줄여도 손가락이 폰 안에서 움직인 거리는 같다.
+  const amount = (far) => Math.min(1, Math.max(0, far - 6) / 420)
+  const distance = (event) => {
+    const phone = root.querySelector('.phone')
+    return (swipe.y - event.clientY) * phone.offsetHeight / phone.getBoundingClientRect().height
+  }
   // 홈 막대는 눌러도 되고 쓸어 올려도 된다. 앱에서는 창이 손가락을 따라 줄어든다.
   /** @type {{y: number, inApp: boolean} | null} */
   let swipe = null
@@ -13,11 +19,12 @@ export function bindGestures(p, DO) {
   root.addEventListener('pointerdown', (event) => {
     const at = /** @type {Element} */ (event.target)
     swipe = at.closest('.foot') && ui.on && p.s.ending === null && !ui.pad && !ui.look ? { y: event.clientY, inApp: isOpen(p.game, p.s, '') } : null
+    if (swipe) at.setPointerCapture?.(event.pointerId)
     if (at.closest('[data-hold]') && !at.closest('button')) hold = window.setTimeout(DO.look, 520)
   })
   root.addEventListener('pointermove', (event) => {
     if (Math.abs(event.movementX) + Math.abs(event.movementY) > 6) drop()
-    if (swipe?.inApp && ui.path !== null) pull(root, Math.min(1, Math.max(0, swipe.y - event.clientY - 6) / 420))
+    if (swipe?.inApp && ui.path !== null) pull(root, amount(distance(event)))
   })
   addEventListener('pointercancel', () => {
     drop()
@@ -27,12 +34,12 @@ export function bindGestures(p, DO) {
   addEventListener('pointerup', (event) => {
     drop()
     if (!swipe) return
-    const { y, inApp } = swipe
-    const far = y - event.clientY
+    const { inApp } = swipe
+    const far = distance(event)
     swipe = null
     if (far < 30) return pull(root, 0)
     if (!inApp) showPad(p, '')
-    else if (ui.path !== null) go(p, null, Math.min(1, far / 420))
+    else if (ui.path !== null) go(p, null, amount(far))
   })
   root.addEventListener('contextmenu', (event) => { if (/** @type {Element} */ (event.target).closest('[data-hold]')) event.preventDefault() })
   root.addEventListener('input', ({ target }) => {
