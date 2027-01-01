@@ -1,0 +1,52 @@
+name: Share your phone
+description: Submit a playable Phone-Anything story for the gallery. 작품 모음에 내 폰을 소개해 주세요.
+title: "Gallery: "
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Public play link / 플레이 주소
+      placeholder: "https://example.org/my-story/"
+    validations:
+      required: true
+  - type: input
+    id: story_title
+    attributes:
+      label: Story title / 작품 제목
+    validations:
+      required: true
+  - type: input
+    id: hook
+    attributes:
+      label: One line about the story / 한 줄 소개
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Maker credit as it should appear / 작품 모음에 표시할 제작자 이름이나 필명
+    validations:
+      required: true
+  - type: textarea
+    id: ai_use
+    attributes:
+      label: AI use / AI 사용
+      description: Describe where you used AI tools, including writing, art or code, or say none. 글, 그림, 코드 등 AI를 쓴 범위를 적어 주세요. 쓰지 않았다면 없다고 적어 주세요.
+    validations:
+      required: true
+  - type: input
+    id: age_rating
+    attributes:
+      label: Age rating and content notes / 이용 연령과 주의할 내용
+      placeholder: "All ages, mild suspense / 전체 이용가, 약한 긴장감"
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission and story rules / 허락과 창작 규칙
+      options:
+        - label: I have permission to share this work and authorize Phone-Anything to list the link, title, description, credit, AI use and age rating in both galleries. 공유 권한이 있으며 한영 작품 모음에 주소, 제목, 소개, 제작자, AI 사용 범위와 이용 연령을 싣는 데 동의합니다.
+          required: true
+        - label: The story uses fictional adults and invented accounts. It contains no real people, brands, logos, login or payment screens. 지어낸 성인과 계정만 쓰고 실존 인물, 실제 상표와 로고, 로그인·결제 화면을 넣지 않았습니다.
+          required: true
