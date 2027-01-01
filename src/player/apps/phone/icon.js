@@ -1,8 +1,11 @@
 import { appIcon, p, fade, ground } from '../../icons.js'
 
 const draw = () => {
-  const [def, fill] = fade('#ffffff', '#b2ebb9', 11, 49)
-  return [ground('#58f46f', '#22bd3b'), def, p('M14.600 11.700c1.700-1 3.400-.8 4.400.8l4.100 6.700c.8 1.300.7 2.500 0 3.900l-1.700 3.200c-.5 1-.4 1.900.2 2.800 2.600 3.800 6 7.200 9.800 9.700 1.100.7 2 .7 3.200.1l3-1.700c1.300-.7 2.500-.7 3.700.1l6.600 4.200c1.500 1 1.900 2.600.9 4.300-1.500 2.400-4 3.600-6.700 3.400C29.300 48.300 12 32 11 17.700c-.200-2.600 1.200-4.700 3.600-6z', { fill, stroke: '#fff', 'stroke-opacity': 0.7, 'stroke-width': 0.6 })]
+  const [def, fill] = fade('#ffffff', '#d5f6db', 11, 49)
+  const shape = 'M14 11Q17 9 19 12L24 20Q25 22 23.5 24L21 27Q25 34 33 39L36 36.5Q38 35 40 36L48 41Q51 43 49 46Q46 51 40 49.5C27 46 13 32 10.5 20Q9 14 14 11Z'
+  return [ground('#5cf56d', '#12cd2f'), def,
+    p(shape, { fill: '#048e17', opacity: 0.22, transform: 'translate(0 1.2)' }),
+    p(shape, { fill, stroke: '#fff', 'stroke-opacity': 0.7, 'stroke-width': 0.6 })]
 }
 
 export const icon = () => appIcon(draw(), 'phone')

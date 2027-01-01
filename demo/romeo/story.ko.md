@@ -9,12 +9,12 @@ stats: 믿음 0
 cover: images/cover.png
 
 ## lock
-picture: images/lock.svg
+picture: images/lock.webp
 code: 0731
 hint: 걔 생일
 
 ## home
-picture: images/home.svg
+picture: images/home.webp
 
 // ───── 폰 안에 있던 것 ─────
 
@@ -109,7 +109,7 @@ me: 응
 
 ### 최근
 date: 7월 13일
-![발코니](images/lock.svg) 여기 올라감
+![발코니](images/lock.webp) 여기 올라감
 ![못생긴 가면](images/mask.svg) 머큐쇼가 골랐음
 
 ## notes
@@ -152,7 +152,7 @@ following: 1
 date: 7월 12일
 place: 캐풀렛네
 likes: 48
-![밤에 불 켜진 발코니](images/lock.svg)
+![밤에 불 켜진 발코니](images/lock.webp)
 별 이유 없음
 - benvolio_m: 저거 누구네 집이야
 - mercutio.exe: 저거 누구네 집이야 ㅋㅋㅋ

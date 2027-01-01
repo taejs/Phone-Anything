@@ -1,14 +1,19 @@
 import { h } from '../../dom.js'
-import { appIcon, p, fade } from '../../icons.js'
+import { appIcon, p, fade, ground } from '../../icons.js'
 
 const draw = () => {
-  const [def, road] = fade('#ffffff', '#ebebec')
-  return [def, h('rect', { width: 60, height: 60, fill: road }),
-    p('M0 6.500V0h13.500v11.500c0 1.300-1 1.900-2 1.300z', { fill: '#3fd858' }), p('M31.500 0H60v45.200L31.500 27z', { fill: '#3fd858' }),
-    h('g', { fill: 'none', stroke: '#fff' }, p('M60 20.500C49 20.500 39.500 12 39.500 0', { 'stroke-width': 6, 'stroke-opacity': 0.45 }), p('M60 20.500C49 20.500 39.500 12 39.500 0', { 'stroke-width': 2, 'stroke-opacity': 0.5 })),
-    p('M16.200 0h12.600v30H16.200z', { fill: '#0f86ff' }), p('M0 23.500L13.500 32v28H0z', { fill: '#ff86cd' }), p('M31.500 60V45l21 15z', { fill: '#ffcd1c' }),
-    h('circle', { cx: 22.500, cy: 36.700, r: 17.100, fill: '#fff' }), h('circle', { cx: 22.500, cy: 36.700, r: 13.600, fill: '#1689ff' }),
-    p('M21.300 27.400c.4-1.100 2-1.100 2.400 0l6 15.200c.4 1.200-.8 2-1.700 1.300L22.500 39l-5.500 4.900c-.9.700-2.100-.1-1.700-1.300z', { fill: '#eef6ff' })]
+  const [def, blue] = fade('#009dff', '#006cf8', 23, 51)
+  return [ground('#fff', '#e7e7e8'), def,
+    p('M0 0H13V13L0 5Z M31.5 0H60V45L31.5 27Z', { fill: '#35d454' }),
+    p('M60 21A21 21 0 0 1 39 0 M60 14A14 14 0 0 1 46 0', { stroke: '#ffffff66', 'stroke-width': 2 }),
+    p('M60 18A18 18 0 0 1 42 0', { stroke: '#fff', 'stroke-width': 3 }),
+    p('M16.2 0H28.8V31H16.2Z', { fill: '#0084ff' }),
+    p('M0 23L13.5 32V60H0Z', { fill: '#f378be' }),
+    p('M31.5 60V46L54 60Z', { fill: '#ffce00' }),
+    h('circle', { cx: 22.5, cy: 36.5, r: 17.1, fill: '#ffffff77', stroke: '#ffffffb3', 'stroke-width': 0.8 }),
+    h('circle', { cx: 22.5, cy: 37.5, r: 13.6, fill: '#0456ac55' }),
+    h('circle', { cx: 22.5, cy: 36.5, r: 13.6, fill: blue, stroke: '#7ad0ff', 'stroke-width': 0.6 }),
+    p('M21.3 27.6Q22.5 25 23.7 27.6L29.7 43Q30.1 45.4 28 44L22.5 38.7 17 44Q14.9 45.4 15.3 43Z', { fill: '#fff' })]
 }
 
 export const icon = () => appIcon(draw(), 'map')

@@ -67,7 +67,7 @@ Sol says this only to a player who opened J's message. `>` is an answer the play
 ![Ten screens of the phone: lock screen, home, messages, a photo feed, short posts, a chatbot, calendar, photos, maps and a browser](docs/assets/apps.en.png)
 
 - **It feels like a phone.** Sizes, colors and spacing were measured on real iOS screens, and apps open and swipe away with spring motion. Every icon is drawn for this project.
-- **Ten apps.** Messages, Phone, Calendar, Photos, Notes, Maps, and four you will recognize: Outstagram, Y, ChatGBT and Savanna.
+- **Ten apps.** Messages, Phone, Calendar, Photos, Notes, Maps, and four you will recognize: Outstagram, Xy, ChatGBT and Savanna.
 - **Clues across apps.** The passcode is in the calendar, the date is in a photo, and the reason is in a deleted note.
 - **Lock screen editor.** Press and hold to change the wallpaper, clock font and color.
 - **Visual novel mode.** Backgrounds, standing characters and a dialogue box, in the same file. [How to write a scene](docs/FORMAT.en.md)

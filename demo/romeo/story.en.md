@@ -9,12 +9,12 @@ stats: belief 0
 cover: images/cover.png
 
 ## lock
-picture: images/lock.svg
+picture: images/lock.webp
 code: 0731
 hint: her birthday
 
 ## home
-picture: images/home.svg
+picture: images/home.webp
 
 // ----- What was already on the phone -----
 
@@ -109,7 +109,7 @@ Mom: Your father says hello. He didn't. But he looked at your chair.
 
 ### Recents
 date: July 13
-![The balcony](images/lock.svg) Climbed this
+![The balcony](images/lock.webp) Climbed this
 ![The ugly mask](images/mask.svg) Mercutio picked it
 
 ## notes
@@ -152,7 +152,7 @@ following: 1
 date: July 12
 place: Capulet house
 likes: 48
-![A lit balcony at night](images/lock.svg)
+![A lit balcony at night](images/lock.webp)
 no reason
 - benvolio_m: WHOSE HOUSE IS THAT
 - mercutio.exe: whose house is that (laughing)
