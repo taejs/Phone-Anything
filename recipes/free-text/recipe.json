@@ -1,0 +1,19 @@
+{
+  "id": "free-text",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "type",
+    "fallback"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "오늘의 메뉴",
+    "en": "Today’s special"
+  },
+  "when": {
+    "ko": "직접 쓴 답에서 낱말을 찾고 나머지도 받을 때",
+    "en": "Match keywords and catch every other typed answer."
+  }
+}

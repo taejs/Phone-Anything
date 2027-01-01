@@ -1,0 +1,19 @@
+{
+  "id": "search-history",
+  "apps": [
+    "browser"
+  ],
+  "mechanics": [
+    "open",
+    "show"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "빈 손",
+    "en": "Empty hands"
+  },
+  "when": {
+    "ko": "검색 순서로 거짓말을 드러낼 때",
+    "en": "Let successive searches expose a lie."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "voicemail",
+  "apps": [
+    "phone"
+  ],
+  "mechanics": [
+    "call",
+    "decline",
+    "show",
+    "voicemail",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "빈집",
+    "en": "Empty house"
+  },
+  "when": {
+    "ko": "전화를 놓쳐도 음성 메시지로 단서를 줄 때",
+    "en": "Leave a written voicemail after a missed call."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "comment-war",
+  "apps": [
+    "insta"
+  ],
+  "mechanics": [
+    "comments",
+    "open",
+    "choice"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "공동 작품",
+    "en": "Joint work"
+  },
+  "when": {
+    "ko": "사진 한 장을 두고 댓글에서 다투게 할 때",
+    "en": "Start a fight in the comments under a photo."
+  }
+}

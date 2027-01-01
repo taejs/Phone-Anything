@@ -1,0 +1,20 @@
+{
+  "id": "group-chat",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "with",
+    "show",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "송별회",
+    "en": "Farewell party"
+  },
+  "when": {
+    "ko": "비공개 단체방을 뒤늦게 보여 줄 때",
+    "en": "Reveal a group chat after a private message."
+  }
+}

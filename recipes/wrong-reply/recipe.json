@@ -1,0 +1,19 @@
+{
+  "id": "wrong-reply",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "in",
+    "choice"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "동명이인",
+    "en": "Two Sams"
+  },
+  "when": {
+    "ko": "같은 이름의 두 방을 오갈 때",
+    "en": "Send a reply to the wrong person with the same name."
+  }
+}

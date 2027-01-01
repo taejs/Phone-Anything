@@ -1,0 +1,20 @@
+{
+  "id": "affection",
+  "apps": [
+    "messages"
+  ],
+  "mechanics": [
+    "stats",
+    "if",
+    "choice"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "두 자리",
+    "en": "Two seats"
+  },
+  "when": {
+    "ko": "숨은 호감도에 따라 초대가 달라지게 할 때",
+    "en": "Route an invitation by hidden affection."
+  }
+}

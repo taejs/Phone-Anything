@@ -1,0 +1,22 @@
+{
+  "id": "calendar-code",
+  "apps": [
+    "calendar",
+    "notes"
+  ],
+  "mechanics": [
+    "code",
+    "clue",
+    "unlock",
+    "open"
+  ],
+  "minutes": 1,
+  "title": {
+    "ko": "첫 출근",
+    "en": "First day"
+  },
+  "when": {
+    "ko": "일정의 날짜로 메모를 열 때",
+    "en": "Use a date on the calendar to unlock a note."
+  }
+}

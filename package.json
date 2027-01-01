@@ -17,7 +17,7 @@
     "./look.css": "./src/player/look.css"
   },
   "bin": { "phone-anything": "bin/phone-anything.js" },
-  "files": ["bin", "src", "docs/*.md", "examples", "tools/theme", "skills"],
+  "files": ["bin", "src", "docs/*.md", "examples", "tools/theme", "skills", "recipes", "AGENTS.md", "llms.txt"],
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/*.test.js tools/theme/test/*.test.js skills/*/test/*.test.js",
